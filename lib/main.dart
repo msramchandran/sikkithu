@@ -3356,6 +3356,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
               _buildBankingModeCard(),
 
+              if (!_serviceActive) const SizedBox(height: 16),
+              if (!_serviceActive) _buildAccessibilityWarningCard(),
+
               const SizedBox(height: 16),
 
               _buildAdbWirelessCard(),
@@ -3417,13 +3420,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
               _buildLastActivityCard(),
 
-              const SizedBox(height: 14),
-
-              if (!_serviceActive) _buildAccessibilityWarningCard(),
-
-              if (!_serviceActive) const SizedBox(height: 16),
-
-
+              const SizedBox(height: 20),
 
               // ── 4 App Cards ──
 

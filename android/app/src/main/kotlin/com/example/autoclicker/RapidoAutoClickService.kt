@@ -343,121 +343,71 @@ class RapidoAutoClickService : AccessibilityService() {
 
 
 
-        // Outer Container Pill
-
+        // Outer Container Pill (Completely transparent so it never casts a black overlay over rides)
         hudContainer = LinearLayout(this).apply {
-
             orientation = LinearLayout.HORIZONTAL
-
             gravity = Gravity.CENTER_VERTICAL
-
-            val bg = GradientDrawable().apply {
-
-                shape = GradientDrawable.RECTANGLE
-
-                cornerRadius = 32f
-
-                setColor(Color.parseColor("#E6141414")) // Sleek translucent dark
-
-                setStroke(2, Color.parseColor("#44FFFFFF"))
-
-            }
-
-            background = bg
-
-            setPadding(8, 6, 8, 6)
-
+            setBackgroundColor(Color.TRANSPARENT)
+            setPadding(4, 4, 4, 4)
         }
-
-
 
         // 1. Live Status Text View (Left side)
-
+        val screenW = resources.displayMetrics.widthPixels
         hudStatusText = TextView(this).apply {
-
             text = "🧭 Way 2 Right path"
-
             setTextColor(Color.WHITE)
-
             textSize = 12f
-
             typeface = Typeface.DEFAULT_BOLD
-
             gravity = Gravity.CENTER
-
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxWidth = (screenW * 0.72f).toInt()
             setPadding(18, 10, 18, 10)
-
             val stBg = GradientDrawable().apply {
-
                 shape = GradientDrawable.RECTANGLE
-
                 cornerRadius = 24f
-
                 setColor(Color.parseColor("#88000000"))
-
             }
-
             background = stBg
-
         }
-
-
 
         // Spacer between status and button
-
         val spacer = View(this).apply {
-
             layoutParams = LinearLayout.LayoutParams(10, 1)
-
         }
-
-
 
         // 2. OFF Accessibility Button (Right side)
-
         hudOffButton = TextView(this).apply {
-
             text = "⏻ OFF accessibility"
-
             setTextColor(Color.WHITE)
-
             textSize = 11f
-
             typeface = Typeface.DEFAULT_BOLD
-
             gravity = Gravity.CENTER
-
             setPadding(18, 10, 18, 10)
-
             val btnBg = GradientDrawable().apply {
-
                 shape = GradientDrawable.RECTANGLE
-
                 cornerRadius = 24f
-
                 setColor(Color.parseColor("#C62828")) // Distinct Red Button
-
                 setStroke(1, Color.parseColor("#FF5252"))
-
             }
-
             background = btnBg
-
             setOnClickListener {
-
                 disableForBanking(this@RapidoAutoClickService)
-
             }
-
         }
 
+        val statusParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        val buttonParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
 
-
-        hudContainer?.addView(hudStatusText)
-
+        hudContainer?.addView(hudStatusText, statusParams)
         hudContainer?.addView(spacer)
-
-        hudContainer?.addView(hudOffButton)
+        hudContainer?.addView(hudOffButton, buttonParams)
 
 
 
