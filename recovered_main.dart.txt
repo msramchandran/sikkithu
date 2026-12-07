@@ -1347,7 +1347,7 @@ The following code has been modified to include a line number before every line,
 
 715:                 children: [
 
-716:                   Text('Show Floating Icon',
+716:                   Text('Floating Icon',
 
 717:                       style: TextStyle(
 

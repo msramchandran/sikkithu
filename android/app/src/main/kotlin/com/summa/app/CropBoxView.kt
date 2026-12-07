@@ -1,4 +1,4 @@
-package com.example.autoclicker
+package com.summa.app
 
 import android.content.Context
 import android.graphics.*

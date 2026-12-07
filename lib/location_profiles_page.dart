@@ -71,7 +71,7 @@ class LocationProfilesPage extends StatefulWidget {
 }
 
 class _LocationProfilesPageState extends State<LocationProfilesPage> {
-  static const _channel = MethodChannel('com.example.autoclicker/accessibility');
+  static const _channel = MethodChannel('com.summa.app/core');
   late List<LocationProfile> _profiles;
   bool _hasUnsavedChanges = false;
   bool _isSaving = false;

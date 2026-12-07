@@ -1,8 +1,8 @@
-import 'package:app_links/app_links.dart';
-
 import 'dart:async';
 
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 
@@ -10,18 +10,20 @@ import 'package:flutter/services.dart';
 
 import 'package:http/http.dart' as http;
 
-import 'package:image_picker/image_picker.dart';
-
-import 'package:gal/gal.dart';
-
 import 'package:package_info_plus/package_info_plus.dart';
 
-import 'package:url_launcher/url_launcher.dart';
+import 'package:android_id/android_id.dart'; // 🔒 Device Binding
+import 'widgets/app_update_dialog.dart';
+import 'payment_page.dart';
+
+
 
 import 'login_page.dart';
 
 import 'profile_page.dart';
 import 'location_profiles_page.dart';
+import 'adb_setup_page.dart';
+import 'setup_checkup_page.dart';
 
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
@@ -33,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 bool isTamil = false;
 bool isDarkMode = true;
 final ValueNotifier<bool> isDarkModeNotifier = ValueNotifier<bool>(true);
+final ValueNotifier<Map<String, dynamic>?> adbAutoSetupUpdateNotifier = ValueNotifier<Map<String, dynamic>?>(null);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Unified Dynamic App Theme Colors (Guarantees Perfect Contrast in Both Modes)
@@ -41,31 +44,31 @@ class AppThemeColors {
   static bool get isDark => isDarkMode;
 
   // Scaffold & App Bar
-  static Color get scaffoldBg => isDark ? const Color(0xFF0F0F0F) : const Color(0xFFF6F8FA);
-  static Color get appBarBg => isDark ? const Color(0xFF1A1A1A) : Colors.white;
+  static Color get scaffoldBg => isDark ? const Color(0xFF070D18) : const Color(0xFFF0F4F8);
+  static Color get appBarBg => isDark ? const Color(0xFF070D18) : Colors.white;
   static Color get appBarTitle => isDark ? Colors.white : const Color(0xFF111827);
 
   // Cards & Containers
-  static Color get cardBg => isDark ? const Color(0xFF1A1A1A) : Colors.white;
-  static Color get cardInnerBg => isDark ? const Color(0xFF252525) : const Color(0xFFF8FAFC);
-  static Color get cardBorder => isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E4E8);
+  static Color get cardBg => isDark ? const Color(0xFF0B1426) : Colors.white;
+  static Color get cardInnerBg => isDark ? const Color(0xFF0F1B33) : const Color(0xFFF8FAFC);
+  static Color get cardBorder => isDark ? const Color(0xFF1E355B) : const Color(0xFFE2E4E8);
 
   // Selectors (Language / Theme buttons)
-  static Color get selectorBg => isDark ? const Color(0xFF1A1A1A) : const Color(0xFFEDF0F3);
-  static Color get selectorBorder => isDark ? const Color(0xFF2A2A2A) : const Color(0xFFD1D5DB);
-  static Color get selectorUnselectedText => isDark ? Colors.white : const Color(0xFF1E293B);
+  static Color get selectorBg => isDark ? const Color(0xFF0C172C) : const Color(0xFFEDF0F3);
+  static Color get selectorBorder => isDark ? const Color(0xFF00E5FF).withOpacity(0.3) : const Color(0xFFD1D5DB);
+  static Color get selectorUnselectedText => isDark ? const Color(0xFF38BDF8) : const Color(0xFF1E293B);
 
   // Typography
   static Color get textPrimary => isDark ? Colors.white : const Color(0xFF111827);
-  static Color get textSecondary => isDark ? const Color(0xFFB3B3B3) : const Color(0xFF64748B);
-  static Color get textMuted => isDark ? Colors.white54 : const Color(0xFF94A3B8);
+  static Color get textSecondary => isDark ? const Color(0xFF8FA0B8) : const Color(0xFF64748B);
+  static Color get textMuted => isDark ? const Color(0xFF5A6E85) : const Color(0xFF94A3B8);
 
   // Badges
-  static Color get activeBadgeBg => isDark ? const Color(0xFF152A15) : const Color(0xFFE8F5E9);
-  static Color get inactiveBadgeBg => isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F3F5);
+  static Color get activeBadgeBg => isDark ? const Color(0xFF00E5FF).withOpacity(0.15) : const Color(0xFFE0F7FA);
+  static Color get inactiveBadgeBg => isDark ? const Color(0xFF142442) : const Color(0xFFF1F3F5);
 
   // Dialogs
-  static Color get dialogBg => isDark ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color get dialogBg => isDark ? const Color(0xFF0C172C) : Colors.white;
 }
 
 
@@ -74,8 +77,8 @@ final Map<String, String> _ta = {
 
   'Dark Mode': 'டார்க் மோட்',
   'Light Mode': 'லைட் மோட்',
-  'Way 2 Right path': 'Way 2 Right path',
-  'Azhai Auto Clicker': 'ஆட்டோ கிளிக்கர்',
+  'SUMMA': 'SUMMA',
+  'Azhai SUMMA': 'SUMMA',
 
   'Open Profile': 'புரொஃபைல்',
 
@@ -180,7 +183,7 @@ void main() async {
 
   final bool isLoggedIn = prefs.getString('driverId') != null;
 
-  runApp(RapidoAutoClickerApp(home: isLoggedIn ? const HomePage() : const LoginPage()));
+  runApp(SummaApp(home: isLoggedIn ? const HomePage() : const LoginPage()));
 
 }
 
@@ -194,9 +197,9 @@ void main() async {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-class RapidoAutoClickerApp extends StatelessWidget {
+class SummaApp extends StatelessWidget {
   final Widget home;
-  const RapidoAutoClickerApp({super.key, required this.home});
+  const SummaApp({super.key, required this.home});
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +207,7 @@ class RapidoAutoClickerApp extends StatelessWidget {
       valueListenable: isDarkModeNotifier,
       builder: (context, isDark, child) {
         return MaterialApp(
-          title: 'Way 2 Right path',
+          title: 'SUMMA',
           debugShowCheckedModeBanner: false,
           themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
           theme: ThemeData(
@@ -226,14 +229,14 @@ class RapidoAutoClickerApp extends StatelessWidget {
           darkTheme: ThemeData(
             brightness: Brightness.dark,
             colorScheme: const ColorScheme.dark(
-              primary: Color(0xFFFFCC00),
-              onPrimary: Color(0xFF0F0F0F),
-              surface: Color(0xFF1E1E1E),
+              primary: Color(0xFF00E5FF),
+              onPrimary: Color(0xFF070D18),
+              surface: Color(0xFF0B1426),
               onSurface: Colors.white,
             ),
-            scaffoldBackgroundColor: const Color(0xFF0F0F0F),
+            scaffoldBackgroundColor: const Color(0xFF070D18),
             appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFF1A1A1A),
+              backgroundColor: Color(0xFF070D18),
               foregroundColor: Colors.white,
               elevation: 0,
             ),
@@ -331,28 +334,20 @@ const List<AppInfo> kApps = [
   ),
 
   AppInfo(
-
-    id: 'azhai',
-
-    name: 'Azhai Partner',
-
-    emoji: '🟢',
-
-    primaryColor: Color(0xFF00C853),
-
-    cardColor: Color(0xFF0D2B0D),
-
-    acceptButtonName: '"ACCEPT ORDER" button',
-
-  ),
-
-  AppInfo(
     id: 'ola',
     name: 'OLA',
     emoji: '🟡',
     primaryColor: Color(0xFFF7C31C),
     cardColor: Color(0xFF2A1F00),
     acceptButtonName: '"Accept in X" button',
+  ),
+  AppInfo(
+    id: 'porter',
+    name: 'Porter',
+    emoji: '🚚',
+    primaryColor: Color(0xFF2962FF),
+    cardColor: Color(0xFF0A1B3D),
+    acceptButtonName: '"Accept in Xs" slider',
   ),
   AppInfo(
     id: 'zomato',
@@ -368,7 +363,7 @@ const List<AppInfo> kApps = [
 
 // LocationProfile model is imported from location_profiles_page.dart
 
-const _channel = MethodChannel('com.example.autoclicker/accessibility');
+const _channel = MethodChannel('com.summa.app/core');
 
 
 
@@ -434,7 +429,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         'triggerAtMillis': triggerAtMillis,
 
-        'title': isTamil ? 'Auto Clicker - 12 மணி நேர தடை முடிந்தது!' : 'Auto Clicker - 12hr Block Ended',
+        'title': isTamil ? 'SUMMA - 12 மணி நேர தடை முடிந்தது!' : 'SUMMA - 12hr Block Ended',
 
         'message': isTamil
 
@@ -480,13 +475,45 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   bool _isHUDEnabled = true;
 
+  bool _autoDeclineEnabled = false;
+
+  int _currentNavIndex = 0;
+  final GlobalKey<_RideHistoryPageState> _rideHistoryKey = GlobalKey<_RideHistoryPageState>();
+  final ScrollController _homeScrollController = ScrollController();
+  final ScrollController _settingsScrollController = ScrollController();
+  bool _isResumingRefresh = false;
+  DateTime? _lastResumeRefreshAt;
+
+  void _switchToTab(int index) {
+    setState(() => _currentNavIndex = index);
+    if (index == 1) {
+      _rideHistoryKey.currentState?.refreshHistory();
+    }
+  }
+
+  bool _avoidDropEnabled = false;
+  List<String> _avoidDropLocations = [];
+  final TextEditingController _avoidDropController = TextEditingController();
+
+  static const bool _showDisconnectAdbButton = false;
   bool _isAdbConnected = false;
   int _adbConnectPort = -1;
-  bool _olaDevBypassEnabled = true;
+  bool _isTcpip5555 = false;
+  bool _olaDevBypassEnabled = false;
   bool _isDevOptionsActive = false;
   bool _hasSecureSettingsPermission = false;
 
-  bool _isAppPurchased = false;
+  bool _isFreeByAdmin = false;
+  String _subscriptionPlan = 'none';
+  int _expiryTimestampMs = 0;
+  int _serverTimeOffsetMs = 0;
+  bool _isSubscriptionLoaded = false;
+  Timer? _subscriptionCountdownTimer;
+  int _remainingSeconds = 0;
+
+  int get _currentServerNowMs => DateTime.now().millisecondsSinceEpoch + _serverTimeOffsetMs;
+  bool get _isPaidSubscriptionActive => !_isFreeByAdmin && _expiryTimestampMs > _currentServerNowMs;
+  bool get _hasActiveAccess => _isFreeByAdmin || (_expiryTimestampMs > _currentServerNowMs);
 
   int _totalAccepted = 0;
 
@@ -509,11 +536,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   String _currentAppVersion = gAppVersion;
 
-  bool _isForceUpdateShowing = false;
-
   bool _isDailyLimitDialogShowing = false;
 
-  bool _isAdRequired = true;
+  bool _isAdRequired = false;
 
   double _adHoursRemaining = 0.0;
 
@@ -550,6 +575,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   List<LocationProfile> _profiles = [];
   final Map<String, bool> _hasUnsavedFilters = {};
 
+  // Rapido Custom Click Speed / Delay: 0ms, 1ms, 10ms, or 50ms (default: 50ms)
+  int _rapidoClickDelay = 50;
+
+  // Setup Checkup live status summary
+  int _setupMissingCount = 0;
+  bool _isSetupCheckupLoaded = false;
+  final GlobalKey _appsSectionKey = GlobalKey();
+  final GlobalKey _globalFilterCardKey = GlobalKey();
+
 
 
   @override
@@ -559,6 +593,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     super.initState();
 
     _initDriverId();
+
+    _syncDeviceSilently(); // 🔒 Device Binding: Home Screen silent sync
 
     WidgetsBinding.instance.addObserver(this);
 
@@ -582,10 +618,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     _checkAdbStatus();
     _checkOlaDevBypassStatus();
+    _checkSetupSummary();
 
     _loadAppVersion();
-
-    _initAdDeepLink();
 
     _requestNotificationPermission();
 
@@ -612,7 +647,59 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   }
 
-  
+  // 🔒 Device Binding: Home Screen-ல் உள்ள பழைய users-க்கு silent sync
+  // FORCE_LOGOUT வந்தால் மட்டுமே logout செய்யும் — network error இருந்தாலும் user-ஐ kick out செய்யாது
+  Future<void> _syncDeviceSilently() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final phone = prefs.getString('driverPhone') ?? prefs.getString('driverId') ?? '';
+      if (phone.isEmpty) return;
+
+      // ANDROID_ID எடு
+      String deviceId = '';
+      try {
+        const androidIdPlugin = AndroidId();
+        final id = await androidIdPlugin.getId();
+        deviceId = id ?? prefs.getString('deviceId') ?? '';
+      } catch (_) {
+        deviceId = prefs.getString('deviceId') ?? '';
+      }
+      if (deviceId.isEmpty) return;
+
+      final response = await http.post(
+        Uri.parse('http://43.205.135.3:3000/api/sync-device'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'phone': phone, 'device_id': deviceId}),
+      ).timeout(const Duration(seconds: 12));
+
+      final data = jsonDecode(response.body);
+
+      if (data['action'] == 'FORCE_LOGOUT') {
+        await prefs.clear();
+        if (mounted) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const LoginPage()),
+            (route) => false,
+          );
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                data['message']?.toString() ??
+                    'வேற கருவியில் Login ஆனது. மீண்டும் Login செய்யவும்.',
+              ),
+              backgroundColor: Colors.redAccent,
+              duration: const Duration(seconds: 5),
+            ),
+          );
+        }
+      }
+      // 200 OK / action:'OK' → எதுவும் செய்ய வேண்டாம்
+    } catch (e) {
+      // Network error → silent fail — user-ஐ தொந்தரவு செய்ய வேண்டாம்
+      debugPrint('[SyncDevice] Silent fail (network error): $e');
+    }
+  }
 
   void _initSocketAndDriver() {
 
@@ -650,23 +737,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
 
-    _socket?.on('clickerPaymentStatus', (data) {
-
-      if (data['status'] == 'paid') {
-
-        _unlockApp(showDialogMessage: true);
-
-      } else {
-
-        setState(() => _isAppPurchased = false);
-
-        _handleUnpaidStatus();
-
+    _socket?.on('subscriptionUpdated', (data) {
+      if (mounted && data is Map) {
+        _applySubscriptionPayload(Map<String, dynamic>.from(data));
       }
-
     });
-
-
 
     _socket?.on('clickerBlockStatus', (data) {
 
@@ -683,20 +758,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _socket?.on('forceLogout', (data) {
 
       _handleLogout(data['message'] ?? 'Logged in from another device.');
-
-    });
-
-
-
-    _socket?.on('clickerFreeTrialEnd', (data) {
-
-      if (mounted) {
-
-        setState(() => _isAppPurchased = false);
-
-        _enforcePaywallIfNeeded();
-
-      }
 
     });
 
@@ -786,7 +847,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         _showAppNotification(
 
-          isTamil ? 'Auto Clicker - தடை நீக்கப்பட்டது!' : 'Auto Clicker - Block Removed',
+          isTamil ? 'SUMMA - தடை நீக்கப்பட்டது!' : 'SUMMA - Block Removed',
 
           msg,
 
@@ -854,8 +915,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           if (needsAd) {
 
-            _disableAllApps();
-
             if (!_isAdDialogShowing) {
 
               _showWatchAdDialog(hoursRem);
@@ -907,292 +966,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
   void _showWatchAdDialog(double hoursRemaining) {
-
-    if (!mounted || _isAdDialogShowing) return;
-
-    _isAdDialogShowing = true;
-
-    _disableAllApps();
-
-
-
-    showDialog(
-
-      context: context,
-
-      barrierDismissible: false,
-
-      builder: (ctx) {
-
-        return WillPopScope(
-
-          onWillPop: () async => false,
-
-          child: AlertDialog(
-
-            backgroundColor: AppThemeColors.dialogBg,
-
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-
-            title: Row(
-
-              children: [
-
-                const Icon(Icons.play_circle_filled, color: Color(0xFF00C853), size: 28),
-
-                const SizedBox(width: 8),
-
-                Expanded(
-
-                  child: Text(
-
-                    isTamil ? 'விளம்பரம் பார்க்கவும்' : 'Watch Ad to Continue',
-
-                    style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
-
-                  ),
-
-                ),
-
-              ],
-
-            ),
-
-            content: Column(
-
-              mainAxisSize: MainAxisSize.min,
-
-              children: [
-
-                Container(
-
-                  padding: const EdgeInsets.all(12),
-
-                  decoration: BoxDecoration(
-
-                    color: const Color(0xFF0D2B0D),
-
-                    borderRadius: BorderRadius.circular(10),
-
-                    border: Border.all(color: const Color(0xFF00C853).withOpacity(0.5)),
-
-                  ),
-
-                  child: Column(
-
-                    children: [
-
-                      const Icon(Icons.info_outline, color: Color(0xFF00C853), size: 24),
-
-                      const SizedBox(height: 8),
-
-                      Text(
-
-                        isTamil
-
-                            ? 'AutoClicker தொடர்ந்து பயன்படுத்த Azhai Partner செயலியில் ஒரு குறுகிய விளம்பரம் பார்க்கவும்.'
-
-                            : 'Watch a short Rewarded AD in Azhai Partner to continue using AutoClicker.',
-
-                        style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 13),
-
-                        textAlign: TextAlign.center,
-
-                      ),
-
-                      const SizedBox(height: 6),
-
-                      Text(
-
-                        isTamil
-
-                            ? '⚡ ஒரு முறை பார்த்தால் 6 மணி நேரம் பயன்பாடு கிடைக்கும்.'
-
-                            : '⚡ Once watched, you get 6 hours of full access.',
-
-                        style: const TextStyle(color: Color(0xFF00C853), fontSize: 12, fontWeight: FontWeight.bold),
-
-                        textAlign: TextAlign.center,
-
-                      ),
-
-                    ],
-
-                  ),
-
-                ),
-
-                const SizedBox(height: 12),
-
-                Container(
-
-                  padding: const EdgeInsets.all(8),
-
-                  decoration: BoxDecoration(
-
-                    color: Colors.red.withOpacity(0.15),
-
-                    borderRadius: BorderRadius.circular(8),
-
-                    border: Border.all(color: Colors.redAccent.withOpacity(0.4)),
-
-                  ),
-
-                  child: Row(
-
-                    children: [
-
-                      const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 20),
-
-                      const SizedBox(width: 8),
-
-                      Expanded(
-
-                        child: Text(
-
-                          isTamil
-
-                              ? 'விளம்பரம் பார்க்காமல் செயலியை பயன்படுத்த முடியாது.'
-
-                              : 'All services disabled until AD is watched.',
-
-                          style: const TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.w600),
-
-                        ),
-
-                      ),
-
-                    ],
-
-                  ),
-
-                ),
-
-              ],
-
-            ),
-
-            actions: [
-
-              SizedBox(
-
-                width: double.infinity,
-
-                child: ElevatedButton.icon(
-
-                  style: ElevatedButton.styleFrom(
-
-                    backgroundColor: const Color(0xFF00C853),
-
-                    foregroundColor: AppThemeColors.textPrimary,
-
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-
-                  ),
-
-                  icon: const Icon(Icons.open_in_new, size: 20),
-
-                  label: Text(
-
-                    isTamil ? '▶️ விளம்பரம் பார் (Azhai Partner)' : '▶️ Watch AD on Azhai Partner',
-
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-
-                  ),
-
-                  onPressed: _openAzhaiPartnerForAd,
-
-                ),
-
-              ),
-
-            ],
-
-          ),
-
-        );
-
-      },
-
-    );
-
+    return;
   }
 
 
-
-  Future<void> _openAzhaiPartnerForAd() async {
-
-    final driverId = _driverId ?? '';
-
-    try {
-
-      final uri = Uri.parse('azhai://watch-ad?driverId=$driverId');
-
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-
-      if (!launched && mounted) {
-
-        ScaffoldMessenger.of(context).showSnackBar(
-
-          const SnackBar(
-
-            content: Text('Azhai Partner ஆப் திறக்க முடியவில்லை. நிறுவியுள்ளீர்களா என சரிபார்க்கவும்.'),
-
-            backgroundColor: Colors.red,
-
-          ),
-
-        );
-
-      }
-
-    } catch (e) {
-
-      debugPrint('[AD] Cannot open Azhai Partner: $e');
-
-    }
-
-  }
-
-
-
-  void _initAdDeepLink() {
-
-    try {
-
-      final appLinks = AppLinks();
-
-      appLinks.uriLinkStream.listen((uri) {
-
-        debugPrint('[AutoClicker DeepLink] Received: $uri');
-
-        if (uri.scheme == 'autoclicker' && uri.host == 'ad-complete') {
-
-          _handleAdComplete();
-
-        }
-
-      });
-
-      appLinks.getInitialLink().then((uri) {
-
-        if (uri != null && uri.scheme == 'autoclicker' && uri.host == 'ad-complete') {
-
-          _handleAdComplete();
-
-        }
-
-      });
-
-    } catch (e) {
-
-      debugPrint('[AutoClicker DeepLink] Init error: $e');
-
-    }
-
-  }
 
 
 
@@ -1222,7 +999,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     _showAppNotification(
 
-      isTamil ? 'Auto Clicker - சலுகை கிடைத்தது! 🎬' : 'Auto Clicker - Reward Unlocked! 🎬',
+      isTamil ? 'SUMMA - சலுகை கிடைத்தது! 🎬' : 'SUMMA - Reward Unlocked! 🎬',
 
       isTamil
 
@@ -1244,7 +1021,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           isTamil
 
-              ? '✅ விளம்பரம் முடிந்தது! இப்போது AutoClicker பயன்படுத்தலாம்.'
+              ? '✅ விளம்பரம் முடிந்தது! இப்போது SUMMA பயன்படுத்தலாம்.'
 
               : '✅ Ad watched! Now you can use the app (6 hrs access).',
 
@@ -1299,33 +1076,52 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
   @override
-
   void dispose() {
-
+    _homeScrollController.dispose();
+    _settingsScrollController.dispose();
+    _avoidDropController.dispose();
     _dailyLimitCountdownTimer?.cancel();
-
+    _subscriptionCountdownTimer?.cancel();
     _socket?.disconnect();
-
     _socket?.dispose();
-
     WidgetsBinding.instance.removeObserver(this);
-
     super.dispose();
-
   }
 
-
-
   @override
-
   void didChangeAppLifecycleState(AppLifecycleState state) {
-
-    if (state == AppLifecycleState.resumed) {
-      _checkServiceStatus();
-      _checkAdStatus();
-      _fetchAcceptedTripsFromDB();
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      return;
     }
 
+    if (state == AppLifecycleState.resumed) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      final now = DateTime.now();
+      if (_isResumingRefresh ||
+          (_lastResumeRefreshAt != null &&
+              now.difference(_lastResumeRefreshAt!) < const Duration(milliseconds: 350))) {
+        return;
+      }
+      _isResumingRefresh = true;
+      _lastResumeRefreshAt = now;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) {
+          _isResumingRefresh = false;
+          return;
+        }
+        try {
+          await Future.wait([
+            _checkServiceStatus(),
+            _checkAdbStatus(),
+            _fetchAcceptedTripsFromDB(),
+            _checkSetupSummary(),
+          ]);
+        } finally {
+          _isResumingRefresh = false;
+        }
+      });
+    }
   }
 
 
@@ -1451,6 +1247,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         setState(() => _lastActivity = '⏳ [$appName] $info');
 
+      } else if (call.method == 'onAdbAutoSetupUpdate') {
+        final raw = call.arguments as Map? ?? {};
+        adbAutoSetupUpdateNotifier.value = Map<String, dynamic>.from(raw);
       }
 
     });
@@ -1505,11 +1304,37 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           _isHUDEnabled = result['isHUDEnabled'] as bool? ?? true;
 
+          _autoDeclineEnabled = result['auto_decline_enabled'] as bool? ?? false;
+
+          _hasSecureSettingsPermission = result['hasSecureSettings'] == true;
+          _isAdbConnected = result['isAdbConnected'] == true;
+          _isTcpip5555 = result['isTcpip5555'] == true;
+          _olaDevBypassEnabled = result['ola_dev_bypass_enabled'] == true;
+
+          _avoidDropEnabled = result['avoid_drop_enabled'] as bool? ?? false;
+          final rawAvoidJson = result['avoid_drop_locations'] as String? ?? '[]';
+          try {
+            final List decodedAvoid = jsonDecode(rawAvoidJson);
+            _avoidDropLocations = decodedAvoid
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
+          } catch (_) {
+            _avoidDropLocations = [];
+          }
+          final anySmartFareOn = _smartFareModeEnabled.values.any((v) => v);
+          if (!anySmartFareOn && _avoidDropEnabled) {
+            _avoidDropEnabled = false;
+            _saveAvoidDropSettings();
+          }
+
           for (final app in kApps) {
 
             _smartFareModeEnabled[app.id] = result['${app.id}_smartFareMode'] as bool? ?? false;
 
           }
+
+          _rapidoClickDelay = (result['rapido_click_delay'] as num?)?.toInt() ?? 50;
 
 
 
@@ -1549,6 +1374,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           });
 
           _fetchAcceptedTripsFromDB();
+          _checkAdbStatus();
+          _checkSetupSummary();
 
         }
 
@@ -1602,23 +1429,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         final data = jsonDecode(response.body);
 
-        if (data['status'] == 'logout') {
-
-          _handleLogout(data['message'] ?? 'Logged in from another device.');
-
+        if (data['status'] == 'update_required') {
+          _disableAllApps();
+          final latestVer = (data['latestVersion'] ?? '').toString();
+          final apkUrl = (data['apkUrl'] ?? '').toString();
+          _showForceUpdateDialog(latestVer, apkUrl);
           return;
+        }
 
+        if (data['status'] == 'logout') {
+          final msg = (data['message'] ?? '').toString();
+          if (msg.toLowerCase().contains('update') || msg.toLowerCase().contains('outdated')) {
+            _disableAllApps();
+            final latestVer = (data['latestVersion'] ?? '').toString();
+            final apkUrl = (data['apkUrl'] ?? '').toString();
+            _showForceUpdateDialog(latestVer, apkUrl);
+            return;
+          }
+          _handleLogout(msg.isNotEmpty ? msg : 'Logged in from another device.');
+          return;
         }
 
         if (data['status'] == 'success') {
 
-          final acceptedTrips = data['profile']['acceptedTrips'] ?? 0;
+          final profileMap = Map<String, dynamic>.from(data['profile']);
+          final acceptedTrips = profileMap['acceptedTrips'] ?? 0;
 
-          final hasPaid = data['profile']['hasPaidForClicker'] ?? false;
-
-
-
-          if (data['profile']['isBlocked'] == true) {
+          if (profileMap['isBlocked'] == true) {
 
             _handleLogout('Access Blocked by Admin. Please contact support.');
 
@@ -1626,25 +1463,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           }
 
+          final bool dailyActive = profileMap['isDailyLimitActive'] ?? false;
 
+          final int dailyEnd = profileMap['dailyLimitEndTime'] ?? 0;
 
-          final bool dailyActive = data['profile']['isDailyLimitActive'] ?? false;
+          final int dailyTrips = profileMap['dailyTripCount'] ?? 0;
 
-          final int dailyEnd = data['profile']['dailyLimitEndTime'] ?? 0;
-
-          final int dailyTrips = data['profile']['dailyTripCount'] ?? 0;
-
-          final double dailyEarn = (data['profile']['dailyEarnings'] as num?)?.toDouble() ?? 0.0;
-          final bool isAdPassActive = data['profile']['isAdPassActive'] ?? false;
-          final double adHoursRem = (data['profile']['adPassHoursRemaining'] as num?)?.toDouble() ?? 0.0;
-
-
+          final double dailyEarn = (profileMap['dailyEarnings'] as num?)?.toDouble() ?? 0.0;
+          final bool isAdPassActive = profileMap['isAdPassActive'] ?? false;
+          final double adHoursRem = (profileMap['adPassHoursRemaining'] as num?)?.toDouble() ?? 0.0;
 
           setState(() {
 
             _totalAccepted = acceptedTrips;
-
-            _isAppPurchased = hasPaid;
 
             _dailyTripCount = dailyTrips;
             _isAdRequired = !isAdPassActive;
@@ -1654,11 +1485,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           });
 
-          if (!isAdPassActive) {
-            _disableAllApps();
-          }
-
-
+          _applySubscriptionPayload(profileMap);
 
           if (dailyActive && dailyEnd > DateTime.now().millisecondsSinceEpoch) {
 
@@ -1676,210 +1503,126 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
 
-  void _enforcePaywallIfNeeded() {
-
-    if (!_isAppPurchased) {
-
-      for (final app in kApps) {
-
-        if (_appEnabled[app.id] == true) {
-
-          _setAppEnabled(app.id, false);
-
-        }
-
-      }
-
-      
-
-      if (!mounted) return;
-
-      showDialog(
-
-        context: context,
-
-        barrierDismissible: false,
-
-        builder: (context) {
-
-          bool isUploading = false;
-
-          return StatefulBuilder(
-
-            builder: (context, setDialogState) {
-
-              return WillPopScope(
-
-                onWillPop: () async => false,
-
-                child: AlertDialog(
-
-                  backgroundColor: AppThemeColors.dialogBg,
-
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-
-                  title: Text('Free Trial Ended', style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold)),
-
-                  content: SingleChildScrollView(
-
-                    child: Column(
-
-                      mainAxisSize: MainAxisSize.min,
-
-                      children: [
-
-                        const Text(
-
-                          'Your free trial has ended.\n\nPlease pay ₹100 via UPI to continue using AutoClicker.\n',
-
-                          style: TextStyle(color: Colors.white70),
-
-                          textAlign: TextAlign.center,
-
-                        ),
-
-                        Container(
-
-                          decoration: BoxDecoration(border: Border.all(color: Colors.white24, width: 2)),
-
-                          child: Image.asset('assets/images/qr_code.jpg', width: 200, height: 200, fit: BoxFit.cover),
-
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        const Text(
-
-                          'After paying, upload the screenshot of the success page below for Admin verification.',
-
-                          style: TextStyle(color: Colors.yellow, fontSize: 12),
-
-                          textAlign: TextAlign.center,
-
-                        ),
-
-                      ],
-
-                    ),
-
-                  ),
-
-                  actions: [
-
-                      isUploading ? const SizedBox.shrink() : ElevatedButton.icon(
-
-                        onPressed: () async {
-
-                          try {
-
-                            final byteData = await rootBundle.load('assets/images/qr_code.jpg');
-
-                            final bytes = byteData.buffer.asUint8List();
-
-                            await Gal.putImageBytes(bytes);
-
-                            if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('QR Code saved to Gallery!')));
-
-                          } catch (e) {
-
-                            if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to save QR Code')));
-
-                          }
-
-                        },
-
-                        icon: const Icon(Icons.download, color: Colors.black),
-
-                        label: const Text('Download QR', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-
-                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFCC00)),
-
-                      ),
-
-                      isUploading 
-
-                    ? const Padding(
-
-                        padding: EdgeInsets.all(8.0),
-
-                        child: CircularProgressIndicator(),
-
-                      )
-
-                    : ElevatedButton.icon(
-
-                      style: ElevatedButton.styleFrom(
-
-                        backgroundColor: Colors.green,
-
-                        foregroundColor: AppThemeColors.textPrimary,
-
-                      ),
-
-                      onPressed: () async {
-
-                        final picker = ImagePicker();
-
-                        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-
-                        if (image != null) {
-
-                           setDialogState(() => isUploading = true);
-
-                           try {
-
-                             var request = http.MultipartRequest('POST', Uri.parse('http://43.205.135.3:3000/api/clicker-payment/upload'));
-
-                             request.fields['driver_id'] = _driverId ?? '';
-
-                             request.files.add(await http.MultipartFile.fromPath('screenshot', image.path));
-
-                             var res = await request.send();
-
-                             if (res.statusCode == 200) {
-
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Screenshot sent! Please wait for Admin approval.')));
-
-                             } else {
-
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to upload screenshot.')));
-
-                             }
-
-                           } catch (e) {
-
-                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ' + e.toString())));
-
-                           }
-
-                           setDialogState(() => isUploading = false);
-
-                        }
-
-                      },
-
-                      icon: const Icon(Icons.upload_file),
-
-                      label: const Text('Upload Screenshot'),
-
-                    ),
-
-                  ],
-
-                ),
-
-              );
-
-            }
-
-          );
-
-        },
-
-      );
-
+  void _applySubscriptionPayload(Map<String, dynamic> payload) {
+    final bool isFree = payload['isFreeByAdmin'] == true;
+    final String plan = (payload['subscriptionPlan'] ?? 'none').toString();
+    int expiryMs = (payload['expiryTimestamp'] as num?)?.toInt() ?? 0;
+    if (expiryMs == 0 && payload['expiryDate'] != null) {
+      final parsed = DateTime.tryParse(payload['expiryDate'].toString());
+      if (parsed != null) expiryMs = parsed.millisecondsSinceEpoch;
+    }
+    final int serverTime = (payload['serverTime'] as num?)?.toInt() ?? 0;
+    if (serverTime > 0) {
+      _serverTimeOffsetMs = serverTime - DateTime.now().millisecondsSinceEpoch;
     }
 
+    if (!mounted) return;
+    setState(() {
+      _isFreeByAdmin = isFree;
+      _subscriptionPlan = plan;
+      _expiryTimestampMs = expiryMs;
+      _isSubscriptionLoaded = true;
+      _remainingSeconds = _isPaidSubscriptionActive
+          ? ((_expiryTimestampMs - _currentServerNowMs) / 1000).ceil().clamp(0, 99999999)
+          : 0;
+    });
+
+    if (!_hasActiveAccess) {
+      _disableAllApps();
+    }
+
+    _syncSubscriptionToNative();
+    _startSubscriptionCountdownTimer();
+    _checkSetupSummary();
+  }
+
+  Future<void> _syncSubscriptionToNative() async {
+    try {
+      await _channel.invokeMethod('setSubscriptionState', {
+        'active': _hasActiveAccess,
+        'isFreeByAdmin': _isFreeByAdmin,
+        'expiryTimestampMs': _expiryTimestampMs,
+      });
+    } catch (e) {
+      debugPrint('[SubscriptionSync] Native sync error: $e');
+    }
+  }
+
+  void _startSubscriptionCountdownTimer() {
+    _subscriptionCountdownTimer?.cancel();
+    if (!_isPaidSubscriptionActive) return;
+
+    _subscriptionCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_isFreeByAdmin) {
+        timer.cancel();
+        return;
+      }
+      final diffMs = _expiryTimestampMs - _currentServerNowMs;
+      if (diffMs <= 0) {
+        timer.cancel();
+        setState(() {
+          _remainingSeconds = 0;
+        });
+        _disableAllApps();
+        _syncSubscriptionToNative();
+        _showSnack(
+          isTamil
+              ? 'உங்கள் Subscription காலம் முடிந்துவிட்டது. தொடர மீண்டும் Subscribe செய்யவும்.'
+              : 'Your subscription has expired. Please subscribe to continue.',
+        );
+      } else {
+        setState(() {
+          _remainingSeconds = (diffMs / 1000).ceil();
+        });
+      }
+    });
+  }
+
+  String _formatRemainingDuration(int totalSeconds) {
+    if (totalSeconds <= 0) return '00:00:00';
+    final int days = totalSeconds ~/ 86400;
+    final int hours = (totalSeconds % 86400) ~/ 3600;
+    final int mins = (totalSeconds % 3600) ~/ 60;
+    final int secs = totalSeconds % 60;
+    final hStr = hours.toString().padLeft(2, '0');
+    final mStr = mins.toString().padLeft(2, '0');
+    final sStr = secs.toString().padLeft(2, '0');
+    if (days > 0) {
+      return '${days}d ${hStr}h ${mStr}m ${sStr}s';
+    }
+    return '$hStr:$mStr:$sStr';
+  }
+
+  Future<void> _openPaymentPage() async {
+    final driverId = _driverId;
+    if (driverId == null || driverId.isEmpty) {
+      _showSnack(isTamil ? 'முதலில் Login செய்யவும்.' : 'Please login first.');
+      return;
+    }
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PaymentPage(
+          driverId: driverId,
+          isTamil: isTamil,
+          isDarkMode: isDarkMode,
+          hasActivePaidPlan: _isPaidSubscriptionActive,
+          currentPlan: _subscriptionPlan,
+          expiryTimestampMs: _expiryTimestampMs,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _checkServiceStatus();
+    if (result is Map) {
+      _applySubscriptionPayload(Map<String, dynamic>.from(result));
+    } else {
+      _fetchAcceptedTripsFromDB();
+    }
   }
 
 
@@ -2003,169 +1746,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
   void _showForceUpdateDialog(String version, String apkUrl) {
-
-    if (!mounted || _isForceUpdateShowing) return;
-
-    _isForceUpdateShowing = true;
-
-
-
-    showDialog(
-
-      context: context,
-
-      barrierDismissible: false,
-
-      builder: (ctx) {
-
-        return WillPopScope(
-
-          onWillPop: () async => false,
-
-          child: AlertDialog(
-
-            backgroundColor: AppThemeColors.dialogBg,
-
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-
-            title: Row(
-
-              children: [
-
-                const Icon(Icons.system_update, color: Colors.blueAccent, size: 28),
-
-                const SizedBox(width: 8),
-
-                Text(
-
-                  isTamil ? 'புதிய அப்டேட் தேவை!' : 'Update Required!',
-
-                  style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold),
-
-                ),
-
-              ],
-
-            ),
-
-            content: Column(
-
-              mainAxisSize: MainAxisSize.min,
-
-              children: [
-
-                const Icon(Icons.cloud_download_outlined, color: Colors.blueAccent, size: 50),
-
-                const SizedBox(height: 12),
-
-                Text(
-
-                  'v$version',
-
-                  style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
-
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-
-                  isTamil
-
-                      ? 'தொடர்ந்து பயன்படுத்த புதிய பதிப்பிற்கு அப்டேட் செய்யவும்.'
-
-                      : 'Please update to the latest version to continue using AutoClicker.',
-
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
-
-                  textAlign: TextAlign.center,
-
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-
-                  isTamil ? 'தற்போதைய பதிப்பு: v$_currentAppVersion' : 'Current installed: v$_currentAppVersion',
-
-                  style: const TextStyle(color: Colors.white38, fontSize: 11),
-
-                ),
-
-              ],
-
-            ),
-
-            actions: [
-
-              SizedBox(
-
-                width: double.infinity,
-
-                child: ElevatedButton.icon(
-
-                  style: ElevatedButton.styleFrom(
-
-                    backgroundColor: Colors.blueAccent,
-
-                    foregroundColor: AppThemeColors.textPrimary,
-
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-
-                  ),
-
-                  icon: const Icon(Icons.download),
-
-                  label: Text(
-
-                    isTamil ? 'இப்போதே அப்டேட் செய்' : 'Update Now',
-
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-
-                  ),
-
-                  onPressed: () async {
-
-                    if (apkUrl.isNotEmpty) {
-
-                      try {
-
-                        final uri = Uri.parse(apkUrl);
-
-                        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-
-                        if (!launched) {
-
-                          await launchUrl(uri, mode: LaunchMode.platformDefault);
-
-                        }
-
-                      } catch (e) {
-
-                        debugPrint('Could not launch apkUrl: $e');
-
-                      }
-
-                    }
-
-                  },
-
-                ),
-
-              ),
-
-            ],
-
-          ),
-
-        );
-
-      },
-
-    );
-
+    if (!mounted) return;
+    _disableAllApps();
+    AppUpdateDialog.show(context, latestVersion: version, apkUrl: apkUrl);
   }
 
 
@@ -2250,7 +1833,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         _showAppNotification(
 
-          isTamil ? 'Auto Clicker - 12 மணி நேர தடை முடிந்தது!' : 'Auto Clicker - 12hr Block Ended',
+          isTamil ? 'SUMMA - 12 மணி நேர தடை முடிந்தது!' : 'SUMMA - 12hr Block Ended',
 
           isTamil
 
@@ -2460,7 +2043,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                           ? '12 மணி நேரம் முடியும் வரை ஆட்டோ கிளிக்கர் இயங்காது.'
 
-                          : 'AutoClicker is disabled for 12 hours. Please wait.',
+                          : 'SUMMA is disabled for 12 hours. Please wait.',
 
                       style: const TextStyle(color: Colors.white38, fontSize: 11),
 
@@ -2510,107 +2093,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
 
-  void _unlockApp({bool showDialogMessage = false}) async {
-
-    setState(() {
-
-      _isAppPurchased = true;
-
-      _totalAccepted = 0;
-
-    });
-
-    await _channel.invokeMethod('setAppPurchased', {'purchased': true});
-
-    if (mounted && Navigator.canPop(context)) {
-
-      Navigator.pop(context); // Close the dialog
-
-    }
-
-    if (showDialogMessage && mounted) {
-
-      showDialog(
-
-        context: context,
-
-        builder: (context) => AlertDialog(
-
-          backgroundColor: AppThemeColors.dialogBg,
-
-          title: const Text('Payment Successful', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
-
-          content: const Text('Your payment was received. Auto Clicker is now unlocked!', style: TextStyle(color: Colors.white)),
-
-          actions: [
-
-            TextButton(
-
-              onPressed: () => Navigator.pop(context),
-
-              child: const Text('OK', style: TextStyle(color: Color(0xFFFFCC00))),
-
-            )
-
-          ]
-
-        )
-
-      );
-
-    }
-
-  }
-
-
-
-  void _handleUnpaidStatus() {
-
-    if (mounted && Navigator.canPop(context)) {
-
-      Navigator.pop(context); // Close any existing dialog
-
-    }
-
-    if (mounted) {
-
-      showDialog(
-
-        context: context,
-
-        builder: (context) => AlertDialog(
-
-          backgroundColor: AppThemeColors.dialogBg,
-
-          title: const Text('Payment Failed', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-
-          content: const Text('Your payment was not received or please try again or contact the admin via WhatsApp.', style: TextStyle(color: Colors.white)),
-
-          actions: [
-
-            TextButton(
-
-              onPressed: () {
-
-                Navigator.pop(context);
-
-                _enforcePaywallIfNeeded();
-
-              },
-
-              child: const Text('OK', style: TextStyle(color: Color(0xFFFFCC00))),
-
-            )
-
-          ]
-
-        )
-
-      );
-
-    }
-
-  }
+  // Old manual QR unlock/unpaid dialogs removed; handled by _applySubscriptionPayload & PaymentPage.
 
 
 
@@ -2628,6 +2111,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     }
 
+  }
+
+  Future<void> _setAccessibilityEnabled(bool value) async {
+    try {
+      final res = await _channel.invokeMethod<Map>('setAccessibilityEnabled', {'enabled': value});
+      if (mounted && res != null) {
+        setState(() => _serviceActive = res['isEnabled'] == true);
+      }
+    } catch (_) {}
+    _checkSetupSummary();
   }
 
 
@@ -2690,6 +2183,46 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   }
 
+  Future<void> _setAutoDeclineEnabled(bool value) async {
+    setState(() => _autoDeclineEnabled = value);
+    try {
+      await _channel.invokeMethod('setAutoDecline', {'enabled': value});
+    } catch (_) {}
+  }
+
+  Future<void> _saveAvoidDropSettings() async {
+    try {
+      await _channel.invokeMethod('setAvoidDropSettings', {
+        'enabled': _avoidDropEnabled,
+        'locationsJson': jsonEncode(_avoidDropLocations),
+      });
+    } catch (_) {}
+  }
+
+  void _addAvoidDropLocation() {
+    final text = _avoidDropController.text.trim();
+    if (text.isEmpty) return;
+    final alreadyExists = _avoidDropLocations.any(
+      (e) => e.toLowerCase() == text.toLowerCase(),
+    );
+    if (!alreadyExists) {
+      setState(() {
+        _avoidDropLocations.add(text);
+        _avoidDropController.clear();
+      });
+      _saveAvoidDropSettings();
+    } else {
+      _avoidDropController.clear();
+    }
+  }
+
+  void _removeAvoidDropLocation(String loc) {
+    setState(() {
+      _avoidDropLocations.remove(loc);
+    });
+    _saveAvoidDropSettings();
+  }
+
 
 
   // ── Profile Methods ──
@@ -2739,6 +2272,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     if (updatedProfiles != null && mounted) {
       final hasActive = updatedProfiles.any((p) => p.isActive);
+      bool shouldSyncAvoidDrop = false;
       setState(() {
         _profiles = updatedProfiles;
         if (hasActive) {
@@ -2749,10 +2283,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               _setSmartFareMode(app.id, false);
             }
           }
+          if (_avoidDropEnabled) {
+            _avoidDropEnabled = false;
+            shouldSyncAvoidDrop = true;
+          }
         }
       });
+      if (shouldSyncAvoidDrop) {
+        _saveAvoidDropSettings();
+      }
       _saveProfiles();
     }
+    _checkSetupSummary();
   }
 
   void _showAppEnableConfirmationDialog(AppInfo app) {
@@ -2922,7 +2464,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             content: Text(
               isTamil
-                  ? 'எந்த Location Profile-ம் ஆன்-ல் இல்லை! Auto Clicker இயங்க குறைந்தபட்சம் ஒரு Profile ஆன்-ல் இருக்க வேண்டும், அல்லது Smart Fare Mode-ஐப் பயன்படுத்தவும்.'
+                  ? 'எந்த Location Profile-ம் ஆன்-ல் இல்லை! SUMMA இயங்க குறைந்தபட்சம் ஒரு Profile ஆன்-ல் இருக்க வேண்டும், அல்லது Smart Fare Mode-ஐப் பயன்படுத்தவும்.'
                   : 'No Location Profile is turned ON! You must activate at least one profile to accept rides, or enable Smart Fare Mode.',
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
@@ -2942,7 +2484,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   _openLocationProfilesPage();
                 },
                 child: Text(
-                  isTamil ? 'Profiles திற' : 'Open Profiles',
+                  isTamil ? 'Profiles' : 'Profiles',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -3078,21 +2620,27 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       await _channel.invokeMethod('setAppEnabled', {'appId': appId, 'enabled': value});
 
+      if (appId == 'rapido' && value) {
+        await _channel.invokeMethod('setRapidoClickDelay', {'delayMs': _rapidoClickDelay});
+      }
+
     } catch (_) {}
+    _checkSetupSummary();
 
-    // Auto-enable HUD floating icon when any app toggle is turned on
-    if (value) {
-      if (!_isHUDEnabled) {
-        _setHUDEnabled(true);
-      }
-    } else {
-      // Auto-hide HUD when all app automations are turned off
-      final anyActive = _appEnabled.values.any((v) => v);
-      if (!anyActive && _isHUDEnabled) {
-        _setHUDEnabled(false);
-      }
+    // Note: HUD Floating icon auto-enable disabled per user request (kept off until manually enabled).
+
+  }
+
+  // Rapido Custom Click Speed / Delay (0ms, 1ms, 10ms, 50ms)
+  Future<void> _setRapidoClickDelay(int delayMs) async {
+    setState(() => _rapidoClickDelay = delayMs);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('rapido_click_delay', delayMs);
+    try {
+      await _channel.invokeMethod('setRapidoClickDelay', {'delayMs': delayMs});
+    } catch (e) {
+      debugPrint('[RapidoClickDelay] Error: $e');
     }
-
   }
 
 
@@ -3105,13 +2653,24 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Future<void> _setSmartFareMode(String appId, bool value) async {
 
-    setState(() => _smartFareModeEnabled[appId] = value);
+    bool shouldSyncAvoidDrop = false;
+    setState(() {
+      _smartFareModeEnabled[appId] = value;
+      if (!value && !_smartFareModeEnabled.values.any((v) => v) && _avoidDropEnabled) {
+        _avoidDropEnabled = false;
+        shouldSyncAvoidDrop = true;
+      }
+    });
 
     try {
 
       await _channel.invokeMethod('setSmartFareMode', {'appId': appId, 'enabled': value});
+      if (shouldSyncAvoidDrop) {
+        await _saveAvoidDropSettings();
+      }
 
     } catch (_) {}
+    _checkSetupSummary();
 
   }
 
@@ -3241,6 +2800,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       setState(() {
         _hasUnsavedGlobalFilters = false;
       });
+      _checkSetupSummary();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3269,6 +2829,206 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   }
 
+  Future<void> _checkSetupSummary() async {
+    try {
+      final res = await _channel.invokeMethod<Map>('getSetupCheckupStatus');
+      if (!mounted || res == null) return;
+
+      final bool isAccessibility = res['isAccessibilityEnabled'] == true;
+      final bool isBatteryOk = res['isBatteryOptimizationDisabled'] == true;
+      final bool isOverlayOk = res['canDrawOverlays'] == true;
+      final bool isNotifOk = res['isNotificationGranted'] == true;
+      final bool isAnimationsOk = res['areAnimationsDisabled'] == true;
+      final bool isSubOk = _hasActiveAccess || (res['hasActiveSubscription'] == true);
+
+      final rawApps = res['enabledAppIds'];
+      final List<String> enabledApps = rawApps is List
+          ? rawApps.map((e) => e.toString()).toList()
+          : <String>[];
+      final bool isAnyAppOn = enabledApps.isNotEmpty;
+      final bool isAdbAppOn = enabledApps.contains('ola') || enabledApps.contains('uber');
+      final bool isHardwareOk = res['isAdbConnected'] == true;
+
+      final int activeLocCount = (res['activeLocationsCount'] as num?)?.toInt() ?? 0;
+      final bool isSmartFare = res['isSmartFareActive'] == true;
+      final bool isFilterReady = (activeLocCount > 0 || isSmartFare) && !_hasUnsavedGlobalFilters;
+
+      int missing = 0;
+      if (!isAccessibility) missing++;
+      if (!isBatteryOk) missing++;
+      if (!isOverlayOk) missing++;
+      if (!isSubOk) missing++;
+      if (!isAnyAppOn) missing++;
+      if (!isFilterReady) missing++;
+      if (!isNotifOk) missing++;
+      if (!isAnimationsOk) missing++;
+      if (isAdbAppOn && !isHardwareOk) missing++;
+
+      setState(() {
+        _setupMissingCount = missing;
+        _isSetupCheckupLoaded = true;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _openSetupCheckupPage() async {
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SetupCheckupPage(
+          onOpenPayment: _openPaymentPage,
+          onOpenLocationProfiles: _openLocationProfilesPage,
+          initialHasActiveSubscription: _hasActiveAccess,
+          initialHasUnsavedGlobalFilters: _hasUnsavedGlobalFilters,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _checkServiceStatus();
+    await _checkAdbStatus();
+    await _checkSetupSummary();
+
+    if (result == 'scroll_apps' || result == 'scroll_filters') {
+      if (_currentNavIndex != 0) {
+        setState(() => _currentNavIndex = 0);
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final targetContext = result == 'scroll_apps'
+            ? _appsSectionKey.currentContext
+            : _globalFilterCardKey.currentContext;
+        if (targetContext != null) {
+          Scrollable.ensureVisible(
+            targetContext,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
+  }
+
+  Widget _buildSetupCheckupCard() {
+    final bool allReady = _isSetupCheckupLoaded && _setupMissingCount == 0;
+    final Color accentColor = !_isSetupCheckupLoaded
+        ? const Color(0xFF00E5FF)
+        : (allReady ? const Color(0xFF00E676) : const Color(0xFFFF5252));
+
+    return InkWell(
+      onTap: _openSetupCheckupPage,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: !_isSetupCheckupLoaded
+                ? (isDarkMode
+                    ? [const Color(0xFF0B1426), const Color(0xFF10203A)]
+                    : [Colors.white, const Color(0xFFF0F9FF)])
+                : (allReady
+                    ? (isDarkMode
+                        ? [const Color(0xFF062518), const Color(0xFF0B1426)]
+                        : [const Color(0xFFECFDF5), Colors.white])
+                    : (isDarkMode
+                        ? [const Color(0xFF281016), const Color(0xFF161326)]
+                        : [const Color(0xFFFEF2F2), const Color(0xFFFFF7ED)])),
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: accentColor.withValues(alpha: 0.7), width: 1.4),
+          boxShadow: [
+            BoxShadow(
+              color: accentColor.withValues(alpha: 0.12),
+              blurRadius: 10,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accentColor.withValues(alpha: 0.16),
+                border: Border.all(color: accentColor.withValues(alpha: 0.5)),
+              ),
+              child: Icon(
+                !_isSetupCheckupLoaded
+                    ? Icons.fact_check_rounded
+                    : (allReady ? Icons.verified_rounded : Icons.build_circle_rounded),
+                color: accentColor,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isTamil ? 'Setup Checkup (தயார் நிலை)' : 'Setup Checkup',
+                    style: TextStyle(
+                      color: AppThemeColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    !_isSetupCheckupLoaded
+                        ? (isTamil ? 'அமைப்புகள் சரிபார்க்கப்படுகின்றன...' : 'Checking permissions & setup...')
+                        : (allReady
+                            ? (isTamil
+                                ? '✅ அனைத்தும் தயார்! Auto Clicker இயங்கத் தயாராக உள்ளது'
+                                : '✅ All Set! Ready to auto-accept rides')
+                            : (isTamil
+                                ? '⚠️ $_setupMissingCount அமைப்புகள் சரிசெய்ய வேண்டும்'
+                                : '⚠️ $_setupMissingCount item${_setupMissingCount == 1 ? '' : 's'} need attention')),
+                    style: TextStyle(
+                      color: !_isSetupCheckupLoaded
+                          ? AppThemeColors.textSecondary
+                          : (allReady
+                              ? (isDarkMode ? const Color(0xFF86EFAC) : const Color(0xFF166534))
+                              : (isDarkMode ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C))),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: accentColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    !_isSetupCheckupLoaded || allReady
+                        ? (isTamil ? 'பார்க்க' : 'Check')
+                        : (isTamil ? 'சரி செய்' : 'Fix Now'),
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.black, size: 16),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
 
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -3283,264 +3043,732 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget build(BuildContext context) {
 
-        return Scaffold(
-      backgroundColor: isDarkMode ? const Color(0xFF0F0F0F) : const Color(0xFFF6F7F9),
-      appBar: AppBar(
-        title: Text(t('Way 2 Right path'), style: TextStyle(fontWeight: FontWeight.bold, color: AppThemeColors.appBarTitle)),
+        return PopScope(
+      canPop: _currentNavIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentNavIndex != 0) {
+          _switchToTab(0);
+        }
+      },
+      child: Scaffold(
+      backgroundColor: AppThemeColors.scaffoldBg,
+      appBar: _currentNavIndex == 0
+          ? AppBar(
+        titleSpacing: 16,
         backgroundColor: AppThemeColors.appBarBg,
-        elevation: isDarkMode ? 0 : 0.5,
+        elevation: 0,
         systemOverlayStyle: isDarkMode ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF00E5FF).withOpacity(0.15),
+                border: Border.all(color: const Color(0xFF00E5FF), width: 1.5),
+              ),
+              child: const Icon(Icons.person, color: Color(0xFF00E5FF), size: 20),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'SUMMA',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 19,
+                color: AppThemeColors.appBarTitle,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ],
+        ),
         actions: [
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            child: InkWell(
+              onTap: _openSetupCheckupPage,
+              borderRadius: BorderRadius.circular(20),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF162544),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: (_isSetupCheckupLoaded && _setupMissingCount > 0)
+                            ? const Color(0xFFFF5252).withValues(alpha: 0.7)
+                            : const Color(0xFF00E5FF).withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.fact_check_rounded,
+                      color: (_isSetupCheckupLoaded && _setupMissingCount > 0)
+                          ? const Color(0xFFFF5252)
+                          : const Color(0xFF00E676),
+                      size: 18,
+                    ),
+                  ),
+                  if (_isSetupCheckupLoaded && _setupMissingCount > 0)
+                    Positioned(
+                      right: -2,
+                      top: -2,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFF5252),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '$_setupMissingCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.only(right: 16),
+            child: InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ProfilePage(
+                      initialDriverId: _driverId,
+                      initialIsDailyLimitActive: _isDailyLimitActive,
+                      initialDailyLimitEndTime: _dailyLimitEndTime,
+                      initialIsAdRequired: _isAdRequired,
+                      initialAdHoursRemaining: _adHoursRemaining,
+                    ),
+                  ),
+                );
+              },
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF162544),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.35)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.person, color: Color(0xFF38BDF8), size: 16),
+                    const SizedBox(width: 6),
+                    Text(
+                      t('Open Profile'),
+                      style: const TextStyle(
+                        color: Color(0xFF38BDF8),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      )
+          : null,
+      body: IndexedStack(
+        index: _currentNavIndex,
+        children: [
+          SafeArea(
+            child: SingleChildScrollView(
+              key: const PageStorageKey('home_scroll'),
+              controller: _homeScrollController,
+              primary: false,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
 
-          TextButton.icon(
+                  const SizedBox(height: 16),
 
-            onPressed: () {
+                  _buildBankingModeCard(),
 
-              Navigator.push(
+                  if (_hasSecureSettingsPermission) ...[
+                    const SizedBox(height: 16),
+                    _buildAccessibilityToggleCard(),
+                  ] else if (!_serviceActive) ...[
+                    const SizedBox(height: 16),
+                    _buildAccessibilityWarningCard(),
+                  ],
 
-                context,
+                  const SizedBox(height: 16),
 
-                MaterialPageRoute(
+                  _buildProfilesCard(),
 
-                  builder: (context) => ProfilePage(
+                  const SizedBox(height: 16),
 
-                    initialDriverId: _driverId,
-
-                    initialIsDailyLimitActive: _isDailyLimitActive,
-
-                    initialDailyLimitEndTime: _dailyLimitEndTime,
-
-                    initialIsAdRequired: _isAdRequired,
-
-                    initialAdHoursRemaining: _adHoursRemaining,
-
+                  Container(
+                    key: _globalFilterCardKey,
+                    child: _buildGlobalFilterCard(),
                   ),
 
+                  const SizedBox(height: 20),
+
+                  // ── Apps Section Header ──
+                  Text(
+                    t('Apps'),
+                    key: _appsSectionKey,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF00E5FF),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  ...kApps.where((app) => app.id != 'zomato').map((app) => Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _buildAppCard(app),
+                      )),
+
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+          ),
+          RideHistoryPage(
+            key: _rideHistoryKey,
+            isEmbeddedTab: true,
+          ),
+          _buildSettingsTab(),
+        ],
+      ),
+      bottomNavigationBar: _buildBottomNavBar(),
+      ),
+    );
+  }
+
+  Widget _buildSettingsTab() {
+    return SafeArea(
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppThemeColors.appBarBg,
+              border: Border(
+                bottom: BorderSide(
+                  color: isDarkMode
+                      ? const Color(0xFF00E5FF).withValues(alpha: 0.15)
+                      : const Color(0xFFE2E8F0),
+                  width: 1,
                 ),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.settings_rounded, color: Color(0xFF00E5FF), size: 22),
+                const SizedBox(width: 10),
+                Text(
+                  isTamil ? 'அமைப்புகள்' : 'Settings',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppThemeColors.appBarTitle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              key: const PageStorageKey('settings_scroll'),
+              controller: _settingsScrollController,
+              primary: false,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildCompactControlsRow(),
 
-              );
+                  const SizedBox(height: 16),
 
+                  _buildSubscriptionStatusBanner(),
+
+                  const SizedBox(height: 16),
+
+                  _buildSetupCheckupCard(),
+
+                  const SizedBox(height: 16),
+
+                  _buildAdbWirelessCard(),
+
+                  const SizedBox(height: 16),
+
+                  _buildHUDToggleCard(),
+
+                  const SizedBox(height: 16),
+
+                  _buildAutoDeclineCard(),
+
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomNavBar() {
+    return Container(
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF0B1426) : Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: isDarkMode
+                ? const Color(0xFF00E5FF).withValues(alpha: 0.2)
+                : const Color(0xFFE2E8F0),
+            width: 1,
+          ),
+        ),
+      ),
+      child: BottomNavigationBar(
+        currentIndex: _currentNavIndex,
+        onTap: _switchToTab,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFF00E5FF),
+        unselectedItemColor: isDarkMode ? Colors.white54 : const Color(0xFF64748B),
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11.5),
+        items: [
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.home_outlined),
+            activeIcon: const Icon(Icons.home_rounded),
+            label: isTamil ? 'முகப்பு' : 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.history_outlined),
+            activeIcon: const Icon(Icons.history_rounded),
+            label: isTamil ? 'சவாரி வரலாறு' : 'Ride History',
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.settings_outlined),
+            activeIcon: const Icon(Icons.settings_rounded),
+            label: isTamil ? 'அமைப்புகள்' : 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompactControlsRow() {
+    final cardBg = isDarkMode ? const Color(0xFF0B1426) : Colors.white;
+    final borderColor = isDarkMode ? const Color(0xFF00E5FF).withOpacity(0.35) : const Color(0xFFCBD5E1);
+
+    return Row(
+      children: [
+        // ── Language Toggle (1-Tap) ──
+        Expanded(
+          child: GestureDetector(
+            onTap: () async {
+              setState(() => isTamil = !isTamil);
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool('isTamil', isTamil);
             },
-
-            icon: const Icon(Icons.person, color: Color(0xFFFFCC00)),
-
-            label: Text(t('Open Profile'), style: TextStyle(color: Color(0xFFFFCC00), fontWeight: FontWeight.bold)),
-
-          ),
-
-        ],
-
-      ),
-
-      body: SafeArea(
-
-        child: SingleChildScrollView(
-
-          padding: const EdgeInsets.all(16),
-
-          child: Column(
-
-            crossAxisAlignment: CrossAxisAlignment.start,
-
-            children: [
-
-              _buildLanguageSelector(),
-              const SizedBox(height: 8),
-              _buildThemeSelector(),
-              const SizedBox(height: 12),
-
-              _buildHeader(),
-
-              const SizedBox(height: 16),
-
-              _buildBankingModeCard(),
-
-              if (!_serviceActive) const SizedBox(height: 16),
-              if (!_serviceActive) _buildAccessibilityWarningCard(),
-
-              const SizedBox(height: 16),
-
-              _buildAdbWirelessCard(),
-
-              const SizedBox(height: 16),
-
-              _buildHUDToggleCard(),
-
-              const SizedBox(height: 16),
-
-              _buildProfilesCard(),
-
-              const SizedBox(height: 16),
-
-              _buildGlobalFilterCard(),
-
-              const SizedBox(height: 16),
-
-              SizedBox(
-
-                width: double.infinity,
-
-                child: ElevatedButton.icon(
-
-                  icon: const Icon(Icons.history, size: 18),
-
-                  label: Text(t('Open Ride History Page'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFCC00),
-                    foregroundColor: Colors.black,
-
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: borderColor, width: 1.2),
+                boxShadow: isDarkMode
+                    ? [BoxShadow(color: const Color(0xFF00E5FF).withOpacity(0.08), blurRadius: 6)]
+                    : null,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.translate_rounded, size: 16, color: Color(0xFF00E5FF)),
+                  const SizedBox(width: 6),
+                  Text(
+                    isTamil ? 'தமிழ்' : 'English',
+                    style: TextStyle(
+                      color: AppThemeColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12.5,
+                    ),
                   ),
-
-                  onPressed: () {
-
-                    Navigator.push(
-
-                      context,
-
-                      MaterialPageRoute(builder: (context) => const RideHistoryPage()),
-
-                    );
-
-                  },
-
-                ),
-
+                  const SizedBox(width: 5),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF00E5FF).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      isTamil ? 'TA' : 'EN',
+                      style: const TextStyle(
+                        color: Color(0xFF00E5FF),
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+            ),
+          ),
+        ),
 
-              const SizedBox(height: 16),
+        const SizedBox(width: 10),
 
-              _buildOverallStatusCard(),
+        // ── Theme Toggle (1-Tap) ──
+        Expanded(
+          child: GestureDetector(
+            onTap: () async {
+              final newTheme = !isDarkMode;
+              setState(() {
+                isDarkMode = newTheme;
+                isDarkModeNotifier.value = newTheme;
+              });
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool('isDarkMode', newTheme);
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: borderColor, width: 1.2),
+                boxShadow: isDarkMode
+                    ? [BoxShadow(color: const Color(0xFF00E5FF).withOpacity(0.08), blurRadius: 6)]
+                    : null,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                    size: 16,
+                    color: isDarkMode ? const Color(0xFF38BDF8) : const Color(0xFFF59E0B),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    isDarkMode ? t('Dark Mode') : t('Light Mode'),
+                    style: TextStyle(
+                      color: AppThemeColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-              const SizedBox(height: 14),
+  Widget _buildSubscriptionStatusBanner() {
+    if (!_isSubscriptionLoaded) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppThemeColors.cardBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppThemeColors.cardBorder),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00E5FF)),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              isTamil ? 'Subscription நிலை சரிபார்க்கப்படுகிறது...' : 'Checking subscription status...',
+              style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 13),
+            ),
+          ],
+        ),
+      );
+    }
 
-              _buildLastActivityCard(),
-
-              const SizedBox(height: 20),
-
-              // ── 4 App Cards ──
-
-              Text(
-
-                t('Apps'),
-
+    // Case 1: Admin Free Access is ON
+    if (_isFreeByAdmin) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: isDarkMode
+                ? [const Color(0xFF06291A), const Color(0xFF082032)]
+                : [const Color(0xFFECFDF5), const Color(0xFFE0F2FE)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFF00E676), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF00E676).withOpacity(0.15),
+              blurRadius: 12,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF00E676).withOpacity(0.16),
+                border: Border.all(color: const Color(0xFF00E676).withOpacity(0.6)),
+              ),
+              child: const Icon(Icons.verified_user_rounded, color: Color(0xFF00E676), size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isTamil ? 'Admin இலவச அனுமதி வழங்கப்பட்டுள்ளது' : 'Free Access Enabled by Admin',
+                    style: TextStyle(
+                      color: AppThemeColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isTamil
+                        ? 'கட்டணம் தேவையில்லை • அனைத்து அம்சங்களும் திறக்கப்பட்டுள்ளன'
+                        : 'Full unlimited access active • No payment required',
+                    style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF00E676).withOpacity(0.2),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFF00E676)),
+              ),
+              child: const Text(
+                'FREE',
                 style: TextStyle(
-
-                    fontSize: 18, fontWeight: FontWeight.bold, color: AppThemeColors.textPrimary),
-
+                  color: Color(0xFF00E676),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10.5,
+                  letterSpacing: 0.6,
+                ),
               ),
-
-              const SizedBox(height: 12),
-
-              ...kApps.map((app) => Padding(
-
-                    padding: const EdgeInsets.only(bottom: 12),
-
-                    child: _buildAppCard(app),
-
-                  )),
-
-
-
-              const SizedBox(height: 8),
-
-              _buildHowItWorksCard(),
-
-              const SizedBox(height: 24),
-
-            ],
-
-          ),
-
+            ),
+          ],
         ),
+      );
+    }
 
-      ),
+    // Case 2: Paid & Active — Live Countdown Timer
+    if (_isPaidSubscriptionActive) {
+      final planLabel = _subscriptionPlan == 'weekly'
+          ? (isTamil ? 'Weekly Plan (₹49)' : 'Weekly Plan • ₹49')
+          : (isTamil ? 'Daily Plan (₹9)' : 'Daily Plan • ₹9');
+      final countdownText = _formatRemainingDuration(_remainingSeconds);
 
-    );
-
-  }
-
-
-
-  Widget _buildLanguageSelector() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppThemeColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFE2E4E8)),
-      ),
-      child: SegmentedButton<bool>(
-        style: ButtonStyle(
-          backgroundColor: MaterialStateProperty.resolveWith<Color>((Set<MaterialState> states) {
-            if (states.contains(MaterialState.selected)) return const Color(0xFFFFCC00);
-            return Colors.transparent;
-          }),
-          foregroundColor: MaterialStateProperty.resolveWith<Color>((Set<MaterialState> states) {
-            if (states.contains(MaterialState.selected)) return Colors.black;
-            return isDarkMode ? Colors.white : const Color(0xFF111827);
-          }),
-        ),
-        segments: const [
-          ButtonSegment(value: false, label: Text('English', style: TextStyle(fontWeight: FontWeight.bold))),
-          ButtonSegment(value: true, label: Text('தமிழ்', style: TextStyle(fontWeight: FontWeight.bold))),
-        ],
-        selected: {isTamil},
-        onSelectionChanged: (Set<bool> newSelection) async {
-          setState(() {
-            isTamil = newSelection.first;
-          });
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('isTamil', isTamil);
-        },
-      ),
-    );
-  }
-
-  Widget _buildThemeSelector() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppThemeColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFE2E4E8)),
-      ),
-      child: SegmentedButton<bool>(
-        style: ButtonStyle(
-          backgroundColor: MaterialStateProperty.resolveWith<Color>((Set<MaterialState> states) {
-            if (states.contains(MaterialState.selected)) return const Color(0xFFFFCC00);
-            return Colors.transparent;
-          }),
-          foregroundColor: MaterialStateProperty.resolveWith<Color>((Set<MaterialState> states) {
-            if (states.contains(MaterialState.selected)) return Colors.black;
-            return isDarkMode ? Colors.white : const Color(0xFF111827);
-          }),
-        ),
-        segments: [
-          ButtonSegment(
-            value: true,
-            icon: const Icon(Icons.dark_mode, size: 16),
-            label: Text(t('Dark Mode'), style: const TextStyle(fontWeight: FontWeight.bold)),
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: isDarkMode
+                ? [const Color(0xFF0A1E38), const Color(0xFF0B1426)]
+                : [const Color(0xFFE0F7FA), Colors.white],
           ),
-          ButtonSegment(
-            value: false,
-            icon: const Icon(Icons.light_mode, size: 16),
-            label: Text(t('Light Mode'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFF00E5FF), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF00E5FF).withOpacity(0.14),
+              blurRadius: 12,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF00E5FF).withOpacity(0.15),
+                border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.6)),
+              ),
+              child: const Icon(Icons.timer_rounded, color: Color(0xFF00E5FF), size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00E5FF).withOpacity(0.16),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          planLabel,
+                          style: const TextStyle(
+                            color: Color(0xFF00E5FF),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        isTamil ? 'செயலில்' : 'ACTIVE',
+                        style: const TextStyle(
+                          color: Color(0xFF00E676),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    countdownText,
+                    style: TextStyle(
+                      color: AppThemeColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.0,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  Text(
+                    isTamil ? 'மீதமுள்ள நேரம் (Live Countdown)' : 'Remaining subscription time',
+                    style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: _openPaymentPage,
+              style: TextButton.styleFrom(
+                backgroundColor: const Color(0xFF00E5FF).withOpacity(0.14),
+                foregroundColor: const Color(0xFF00E5FF),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              child: Text(
+                isTamil ? 'நீட்டிக்க' : 'Extend',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Case 3: Unpaid / Expired — Subscribe Now Banner
+    return InkWell(
+      onTap: _openPaymentPage,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: isDarkMode
+                ? [const Color(0xFF2B1205), const Color(0xFF1A0F1E)]
+                : [const Color(0xFFFFF7ED), const Color(0xFFFEF2F2)],
           ),
-        ],
-        selected: {isDarkMode},
-        onSelectionChanged: (Set<bool> newSelection) async {
-          setState(() {
-            isDarkMode = newSelection.first;
-            isDarkModeNotifier.value = isDarkMode;
-          });
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('isDarkMode', isDarkMode);
-        },
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFFF9800), width: 1.6),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFFF9800).withOpacity(0.18),
+              blurRadius: 12,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFFF9800).withOpacity(0.18),
+                border: Border.all(color: const Color(0xFFFF9800).withOpacity(0.6)),
+              ),
+              child: const Icon(Icons.lock_outline_rounded, color: Color(0xFFFF9800), size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isTamil ? 'Auto-Clicker பூட்டப்பட்டுள்ளது' : 'Subscription Required',
+                    style: TextStyle(
+                      color: AppThemeColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    isTamil
+                        ? 'தொடர Daily ₹9 (24 மணி) அல்லது Weekly ₹49 (7 நாட்கள்) தேர்வு செய்க'
+                        : 'Unlock now • Daily ₹9 (24h) or Weekly ₹49 (7 days)',
+                    style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: _openPaymentPage,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFF9800),
+                foregroundColor: Colors.black,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Text(
+                isTamil ? 'Subscribe' : 'Subscribe Now',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -3548,246 +3776,168 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Widget _buildHeader() {
     final activeCount = _appEnabled.values.where((v) => v).length;
 
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                t('Way 2 Right path'),
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: AppThemeColors.textPrimary,
-                ),
-              ),
-              Text(
-                t('Smart Route Assistant'),
-                style: TextStyle(fontSize: 13, color: AppThemeColors.textSecondary),
-              ),
-            ],
-          ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF0B1426) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFF00E5FF).withOpacity(0.4),
+          width: 1.2,
         ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: activeCount > 0 ? AppThemeColors.activeBadgeBg : AppThemeColors.inactiveBadgeBg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: activeCount > 0 ? const Color(0xFF4CAF50) : AppThemeColors.cardBorder,
+        boxShadow: isDarkMode
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF00E5FF).withOpacity(0.08),
+                  blurRadius: 10,
+                  spreadRadius: 1,
+                )
+              ]
+            : null,
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF00E5FF).withOpacity(0.12),
+              border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.6), width: 1.5),
+            ),
+            child: const Icon(Icons.settings_suggest_rounded, color: Color(0xFF00E5FF), size: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Smart Automator',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppThemeColors.textPrimary,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Optimized Clicking Companion',
+                  style: TextStyle(fontSize: 11.5, color: AppThemeColors.textSecondary),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: activeCount > 0 ? const Color(0xFF4CAF50) : AppThemeColors.textMuted,
-                  shape: BoxShape.circle,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(0xFF142442),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.4)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF00E5FF),
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '$activeCount ${t("Active")}',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: activeCount > 0
-                      ? (isDarkMode ? const Color(0xFF4CAF50) : const Color(0xFF1B5E20))
-                      : AppThemeColors.textMuted,
+                const SizedBox(width: 6),
+                Text(
+                  '$activeCount Active',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF00E5FF),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildBankingModeCard() {
-
-    if (!_serviceActive) {
-
-      return Container(
-
-        width: double.infinity,
-
-        padding: const EdgeInsets.all(14),
-
-        decoration: BoxDecoration(
-
-          color: isDarkMode ? const Color(0xFF142414) : const Color(0xFFE8F5E9),
-
-          borderRadius: BorderRadius.circular(14),
-
-          border: Border.all(color: isDarkMode ? const Color(0xFF1B5E20) : const Color(0xFF81C784)),
-
-        ),
-
-        child: Row(
-
-          children: [
-
-            const Icon(Icons.account_balance, color: Color(0xFF4CAF50), size: 24),
-
-            const SizedBox(width: 12),
-
-            Expanded(
-
-              child: Column(
-
-                crossAxisAlignment: CrossAxisAlignment.start,
-
-                children: [
-
-                  Text(
-
-                    isTamil ? '🏦 பேங்கிங் மோட் தயார் (GPay / PhonePe)' : '🏦 Banking Mode Ready (GPay / PhonePe)',
-
-                    style: const TextStyle(color: Color(0xFF4CAF50), fontWeight: FontWeight.bold, fontSize: 13),
-
-                  ),
-
-                  const SizedBox(height: 2),
-
-                  Text(
-
-                    isTamil
-
-                        ? 'Accessibility நிறுத்தப்பட்டுள்ளது. வங்கி செயலிகளை தடையின்றி பயன்படுத்தலாம்.'
-
-                        : 'Accessibility is turned off. Banking apps will open without warnings.',
-
-                    style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 11),
-
-                  ),
-
-                ],
-
-              ),
-
-            ),
-
-          ],
-
-        ),
-
-      );
-
-    }
-
-
-
     return Container(
-
       width: double.infinity,
-
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-
-        color: AppThemeColors.cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isDarkMode ? const Color(0xFF2E3A4E) : const Color(0xFFE2E4E8)),
-
-      ),
-
-      child: Row(
-
-        children: [
-
-          Container(
-
-            padding: const EdgeInsets.all(8),
-
-            decoration: BoxDecoration(
-
-              color: const Color(0xFF2196F3).withValues(alpha: 0.15),
-
-              shape: BoxShape.circle,
-
-            ),
-
-            child: const Icon(Icons.account_balance, color: Color(0xFF2196F3), size: 22),
-
-          ),
-
-          const SizedBox(width: 12),
-
-          Expanded(
-
-            child: Column(
-
-              crossAxisAlignment: CrossAxisAlignment.start,
-
-              children: [
-
-                Text(
-
-                  isTamil ? 'வங்கி செயலிகள் (Banking Mode)' : 'Banking Apps (GPay / PhonePe)',
-
-                  style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
-
-                ),
-
-                const SizedBox(height: 2),
-
-                Text(
-
-                  isTamil ? 'GPay/PhonePe பயன்படுத்த 1-கிளிக்கில் ஆஃப் செய்யலாம்' : '1-tap disable before opening bank apps',
-
-                  style: TextStyle(color: isDarkMode ? Colors.white60 : const Color(0xFF6B7280), fontSize: 11),
-
-                ),
-
-              ],
-
-            ),
-
-          ),
-
-          const SizedBox(width: 8),
-
-          ElevatedButton.icon(
-
-            style: ElevatedButton.styleFrom(
-
-              backgroundColor: isDarkMode ? const Color(0xFF1E3A5F) : const Color(0xFFE3F2FD),
-              foregroundColor: isDarkMode ? const Color(0xFF64B5F6) : const Color(0xFF1976D2),
-
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-
-            ),
-
-            icon: const Icon(Icons.power_settings_new, size: 16),
-
-            label: Text(
-
-              isTamil ? 'ஆஃப் செய்' : 'Turn Off',
-
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-
-            ),
-
-            onPressed: _disableAccessibilityForBanking,
-
-          ),
-
+        color: isDarkMode ? const Color(0xFF051C10) : const Color(0xFFE8F5E9),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFF00E676), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF00E676).withOpacity(0.12),
+            blurRadius: 10,
+            spreadRadius: 1,
+          )
         ],
-
       ),
-
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF00E676).withOpacity(0.15),
+              border: Border.all(color: const Color(0xFF00E676).withOpacity(0.5)),
+            ),
+            child: const Icon(Icons.account_balance, color: Color(0xFF00E676), size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Accessibility Setting OFF/ON',
+                  style: TextStyle(
+                    color: Color(0xFF00E676),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  !_serviceActive
+                      ? 'Accessibility is turned off. Banking apps will open without warnings.'
+                      : (isTamil ? 'வங்கி செயலிகள் திறக்கும் முன் ஆஃப் செய்யவும்' : 'Tap to turn off accessibility for banking apps'),
+                  style: TextStyle(
+                    color: isDarkMode ? Colors.white70 : const Color(0xFF166534),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (!_serviceActive)
+            const Icon(Icons.check_circle, color: Color(0xFF00E676), size: 26)
+          else
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00E676),
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: _disableAccessibilityForBanking,
+              child: Text(
+                isTamil ? 'ஆஃப் செய்' : 'Turn Off',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+              ),
+            ),
+        ],
+      ),
     );
-
   }
-
-
 
   Future<void> _checkAdbStatus() async {
     try {
@@ -3796,9 +3946,103 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         setState(() {
           _isAdbConnected = res['isConnected'] == true;
           _adbConnectPort = (res['connectPort'] as int?) ?? -1;
+          _isTcpip5555 = res['isTcpip5555'] == true;
+          if (res['hasSecureSettings'] != null) {
+            _hasSecureSettingsPermission = res['hasSecureSettings'] == true;
+          }
+          if (res['olaDevBypassEnabled'] != null) {
+            _olaDevBypassEnabled = res['olaDevBypassEnabled'] == true;
+          }
         });
+        await _enforceAdbForOlaUber();
       }
     } catch (_) {}
+  }
+
+  Future<void> _enforceAdbForOlaUber() async {
+    if (_isAdbConnected) return;
+
+    final List<String> disabledApps = [];
+    for (final id in ['ola', 'uber']) {
+      if (_appEnabled[id] == true) {
+        disabledApps.add(id == 'ola' ? 'OLA' : 'Uber');
+        await _setAppEnabled(id, false);
+      }
+    }
+
+    if (disabledApps.isNotEmpty && mounted) {
+      _showSnack(
+        isTamil
+            ? '⚠️ Wi-Fi ADB இணைப்பு துண்டிக்கப்பட்டதால் ${disabledApps.join(" & ")} பாதுகாப்பிற்காக OFF செய்யப்பட்டது.'
+            : '⚠️ Wi-Fi ADB disconnected. ${disabledApps.join(" & ")} turned OFF for safety.',
+      );
+    }
+  }
+
+  void _showAdbRequiredDialog(AppInfo app) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppThemeColors.dialogBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.wifi_off_rounded, color: Color(0xFFFF9800), size: 24),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isTamil
+                    ? '${app.name}-க்கு Wi-Fi ADB தேவை'
+                    : 'Wi-Fi ADB Required for ${app.name}',
+                style: TextStyle(
+                  color: AppThemeColors.textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          isTamil
+              ? '${app.name} சரியாக இயங்க Wi-Fi ADB இணைப்பு கட்டாயம் தேவை. முதலில் ADB Setup செய்துவிட்டு மீண்டும் இதை ON செய்யவும்.'
+              : '${app.name} requires an active Wi-Fi ADB connection to work properly. Please complete the ADB Setup first.',
+          style: TextStyle(
+            color: AppThemeColors.textSecondary,
+            fontSize: 13,
+            height: 1.4,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(t('Cancel'), style: const TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00E5FF),
+              foregroundColor: Colors.black,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            icon: const Icon(Icons.settings_ethernet_rounded, size: 16),
+            label: Text(
+              isTamil ? 'ADB Setup திறக்க' : 'Open ADB Setup',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AdbSetupPage()),
+              );
+              await _checkAdbStatus();
+              await _checkOlaDevBypassStatus();
+              await _checkSetupSummary();
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _checkOlaDevBypassStatus() async {
@@ -3817,10 +4061,29 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _toggleOlaDevBypass(bool val) async {
     try {
       final res = await _channel.invokeMethod<Map>('setOlaDevBypass', {'enabled': val});
-      final msg = res?['message'] ?? (val ? 'Ola Developer Options Bypass Activated' : 'Developer Options Restored');
-      _showSnack(msg);
+      final bool ok = res?['success'] == true;
+      final String msg = (res?['message'] ?? (val ? 'Ola Developer Options Bypass Activated' : 'Developer Options Restored')).toString();
+      final String reasonCode = (res?['reasonCode'] ?? 'NONE').toString();
+      final String manufacturer = (res?['manufacturer'] ?? '').toString();
+      final String shellError = (res?['shellError'] ?? '').toString();
+
       await _checkOlaDevBypassStatus();
       await _checkAdbStatus();
+      if (!mounted) return;
+
+      if (ok) {
+        _showSnack(msg);
+      } else if (reasonCode == 'XIAOMI_SECURITY_RESTRICTION' || reasonCode == 'OEM_RESTRICTION') {
+        await showDevBypassRestrictionDialog(
+          context,
+          _channel,
+          reasonCode: reasonCode,
+          manufacturer: manufacturer,
+          shellError: shellError,
+        );
+      } else {
+        _showSnack(msg);
+      }
     } catch (e) {
       _showSnack('Error: $e');
     }
@@ -3844,7 +4107,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isTamil ? 'WiFi ADB செட்டப் (Ola & Uber)' : 'WiFi ADB Setup (Ola & Uber)',
+                  isTamil ? 'WiFi ADB செட்டப்' : 'WiFi ADB Setup',
                   style: TextStyle(
                     color: AppThemeColors.textPrimary,
                     fontWeight: FontWeight.bold,
@@ -3884,7 +4147,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                               '2️⃣ "Pair device with pairing code" தொடவும் (Keep in Split-screen).\n'
                               '3️⃣ பாப்-அப்பில் உள்ள 5-இலக்க Pairing Port & 6-இலக்க Code உள்ளிடவும்.\n'
                               '4️⃣ பாப்-அப்-க்கு வெளியே திரையில் காட்டும் 5-இலக்க Main Port-ஐ உள்ளிடவும்.\n'
-                              '💡 ஏற்கனவே Settings-ல் AutoClicker "Paired devices"-ல் இருந்தால், Main Port மட்டும் கொடுத்து "Connect Only" அழுத்தினால் போதும்!'
+                              '💡 ஏற்கனவே Settings-ல் SUMMA "Paired devices"-ல் இருந்தால், Main Port மட்டும் கொடுத்து "Connect Only" அழுத்தினால் போதும்!'
                             : '1️⃣ Open Settings ➔ Developer Options ➔ Wireless Debugging.\n'
                               '2️⃣ Tap "Pair device with pairing code" (use Split-screen).\n'
                               '3️⃣ Enter 5-digit Pairing Port & 6-digit Code from popup.\n'
@@ -4035,7 +4298,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   _showSnack(ok == true ? '✅ Hardware tap sent!' : 'Tap failed - check port');
                 },
               ),
-            if (_isAdbConnected)
+            if (_showDisconnectAdbButton && _isAdbConnected)
               TextButton(
                 onPressed: () async {
                   await _channel.invokeMethod('disconnectAdb');
@@ -4134,14 +4397,131 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Widget _buildAdbWirelessCard() {
+    final bool isConnected = _isAdbConnected;
+
+    Future<void> openAdbSetup() async {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AdbSetupPage()),
+      );
+      await _checkAdbStatus();
+      await _checkOlaDevBypassStatus();
+    }
+
+    return InkWell(
+      onTap: openAdbSetup,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: isDarkMode ? const Color(0xFF0B1426) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: const Color(0xFF00E5FF).withValues(alpha: 0.35),
+            width: 1.2,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
+              ),
+              child: const Icon(Icons.wifi, color: Color(0xFF00E5FF), size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Flexible(
+                        child: Text(
+                          'WIFI ADB SETUP Page',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (isConnected) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF00E676).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            _isTcpip5555 ? 'PORT 5555' : 'WI-FI ONLY',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF00E676),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isConnected
+                        ? (_isTcpip5555
+                            ? 'Connected (Offline Ready • Port 5555)'
+                            : 'Connected (Wi-Fi Only • Keep Wi-Fi ON)')
+                        : 'Pair to bypass verification check',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isConnected
+                          ? const Color(0xFF00E676)
+                          : const Color(0xFF8FA0B8),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00E5FF),
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                elevation: 0,
+              ),
+              onPressed: openAdbSetup,
+              child: Text(
+                isConnected ? (isTamil ? 'விவரம்' : 'Manage') : 'Open',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Developer Feature Note: HUD Floating Icon Card - Preserved for future developer enablement.
+  // To re-enable in UI, simply add `_buildHUDToggleCard(),` and `const SizedBox(height: 16),` back into build().
+  Widget _buildHUDToggleCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       decoration: BoxDecoration(
-        color: AppThemeColors.cardBg,
+        color: isDarkMode ? const Color(0xFF0D1B2A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: _isAdbConnected ? const Color(0xFF00C853).withOpacity(0.5) : AppThemeColors.cardBorder,
+          color: isDarkMode ? const Color(0xFF00E5FF).withOpacity(0.3) : const Color(0xFFE2E4E8),
         ),
       ),
       child: Row(
@@ -4149,114 +4529,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: (_isAdbConnected ? const Color(0xFF00C853) : const Color(0xFF2196F3)).withOpacity(0.12),
+              color: const Color(0xFF00E5FF).withOpacity(0.15),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.wifi_tethering,
-              color: _isAdbConnected ? const Color(0xFF00C853) : const Color(0xFF2196F3),
-              size: 20,
-            ),
+            child: const Icon(Icons.layers, color: Color(0xFF00E5FF), size: 22),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        isTamil ? 'WiFi ADB (Ola & Uber)' : 'WiFi ADB (Ola & Uber)',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppThemeColors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                      decoration: BoxDecoration(
-                        color: _isAdbConnected
-                            ? (isDarkMode ? const Color(0xFF152A15) : const Color(0xFFDCFCE7))
-                            : (isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9)),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: _isAdbConnected ? const Color(0xFF00C853) : Colors.grey.withOpacity(0.3),
-                        ),
-                      ),
-                      child: Text(
-                        _isAdbConnected ? 'CONNECTED' : 'OFF',
-                        style: TextStyle(
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.bold,
-                          color: _isAdbConnected ? const Color(0xFF00C853) : Colors.grey,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _isAdbConnected
-                      ? (isTamil
-                          ? (_olaDevBypassEnabled
-                              ? 'ஹார்டுவேர் டச் தயார் • Ola Bypass ஆன் (Port: $_adbConnectPort)'
-                              : 'ஹார்டுவேர் டச் தயார் (Port: $_adbConnectPort)')
-                          : (_olaDevBypassEnabled
-                              ? 'Hardware touch active • Ola Bypass ON (Port: $_adbConnectPort)'
-                              : 'Hardware touch active (Port: $_adbConnectPort)'))
-                      : (isTamil ? 'Ola & Uber-ல் பிளாக் ஆகாமல் கிளிக் செய்ய Pair செய்' : 'Pair to bypass anti-bot click in Ola/Uber'),
-                  style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _isAdbConnected ? const Color(0xFF1B5E20) : const Color(0xFFFFCC00),
-              foregroundColor: _isAdbConnected ? Colors.white : Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              visualDensity: VisualDensity.compact,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: _showAdbPairingDialog,
-            child: Text(
-              _isAdbConnected ? (isTamil ? 'விவரம்' : 'Manage') : (isTamil ? 'இணை' : 'Pair'),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHUDToggleCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppThemeColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppThemeColors.cardBorder),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.layers, color: Color(0xFFFFCC00), size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t('Show Floating Icon'),
+                  t('Floating Icon'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -4273,8 +4557,66 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           Switch(
             value: _isHUDEnabled,
             onChanged: _setHUDEnabled,
-            activeColor: Colors.black,
-            activeTrackColor: const Color(0xFFFFCC00),
+            activeColor: Colors.white,
+            activeTrackColor: const Color(0xFF00BCD4),
+            inactiveThumbColor: isDarkMode ? const Color(0xFF888888) : const Color(0xFF9E9E9E),
+            inactiveTrackColor: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFD1D5DB),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAutoDeclineCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF0D1B2A) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _autoDeclineEnabled
+              ? const Color(0xFFEF4444).withValues(alpha: 0.5)
+              : (isDarkMode ? const Color(0xFF00E5FF).withValues(alpha: 0.3) : const Color(0xFFE2E4E8)),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.close_rounded, color: Color(0xFFEF4444), size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isTamil ? 'தானியங்கி நிராகரிப்பு (Auto Decline)' : 'Auto Decline',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppThemeColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  isTamil
+                      ? 'பொருந்தாத சவாரிகளை தானாகவே நிராகரிக்கும்'
+                      : 'Automatically dismiss unmatched rides',
+                  style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: _autoDeclineEnabled,
+            onChanged: _setAutoDeclineEnabled,
+            activeThumbColor: Colors.white,
+            activeTrackColor: const Color(0xFFEF4444),
             inactiveThumbColor: isDarkMode ? const Color(0xFF888888) : const Color(0xFF9E9E9E),
             inactiveTrackColor: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFD1D5DB),
           ),
@@ -4290,10 +4632,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppThemeColors.cardBg,
+        color: isDarkMode ? const Color(0xFF0D1527) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: activeProfiles.isNotEmpty ? const Color(0xFF00C853).withOpacity(0.5) : AppThemeColors.cardBorder,
+          color: activeProfiles.isNotEmpty
+              ? const Color(0xFF00E5FF).withOpacity(0.6)
+              : const Color(0xFF00E5FF).withOpacity(0.25),
+          width: activeProfiles.isNotEmpty ? 1.5 : 1,
         ),
       ),
       child: Column(
@@ -4301,11 +4646,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on, color: Color(0xFFFFCC00), size: 20),
-              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00E5FF).withOpacity(0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.gps_fixed, color: Color(0xFF00E5FF), size: 18),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  t('Location Profiles'),
+                  ' GO To Location (Profiles)',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -4313,20 +4665,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              TextButton.icon(
-                icon: const Icon(Icons.tune, color: Color(0xFFFFCC00), size: 16),
-                label: Text(
-                  t('Manage Profiles'),
-                  style: TextStyle(
-                    color: isDarkMode ? const Color(0xFFFFCC00) : const Color(0xFFB45309),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.tune, size: 15),
+                label: const Text(
+                  'Manage locations',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
                 ),
-                style: TextButton.styleFrom(
-                  backgroundColor: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFFEF3C7),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isDarkMode ? const Color(0xFF3D2E8F) : const Color(0xFF5C4AC7),
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  elevation: 0,
                 ),
                 onPressed: _openLocationProfilesPage,
               ),
@@ -4335,40 +4685,46 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           const SizedBox(height: 12),
           if (activeProfiles.isNotEmpty) ...[
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: isDarkMode ? const Color(0xFF152A15) : const Color(0xFFDCFCE7),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF00C853).withOpacity(0.4)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.check_circle, color: Color(0xFF00C853), size: 14),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${t("Active Profiles")} (${activeProfiles.length})',
-                    style: TextStyle(
-                      color: isDarkMode ? const Color(0xFF00C853) : const Color(0xFF166534),
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
+                color: const Color(0xFF00E5FF),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00E5FF).withOpacity(0.4),
+                    blurRadius: 8,
                   ),
                 ],
+              ),
+              child: Text(
+                'Active Zones (${activeProfiles.length})',
+                style: const TextStyle(
+                  color: Color(0xFF031B2A),
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(height: 10),
             ...activeProfiles.map((p) => Container(
                   margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: AppThemeColors.cardInnerBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF00C853).withOpacity(isDarkMode ? 0.2 : 0.4)),
+                    color: isDarkMode ? const Color(0xFF0A1628) : const Color(0xFFF0FDFF),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.3)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.place, size: 16, color: Color(0xFF00C853)),
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00BCD4).withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.location_on, size: 14, color: Color(0xFF00E5FF)),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -4391,28 +4747,26 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           ],
                         ),
                       ),
-                      const Icon(Icons.check, size: 16, color: Color(0xFF00C853)),
+                      const Icon(Icons.check, size: 16, color: Color(0xFF00E5FF)),
                     ],
                   ),
                 )),
             const SizedBox(height: 4),
             Text(
-              isTamil
-                  ? 'மேலே உள்ள Active Profile Drop Location மேட்ச் ஆனால் மட்டுமே சவாரி ஏற்றுக்கொள்ளப்படும்.'
-                  : 'Rides will ONLY be accepted for drops matching these active profiles.',
+              'Automated filters will restrict search criteria only to matches in active zones.',
               style: TextStyle(fontSize: 11, color: AppThemeColors.textMuted, fontStyle: FontStyle.italic),
             ),
           ] else ...[
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isDarkMode ? const Color(0xFF2A2000) : const Color(0xFFFFFBEB),
+                color: isDarkMode ? const Color(0xFF0A1628) : const Color(0xFFF0FDFF),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFFFCC00).withOpacity(0.4)),
+                border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.25)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFCC00), size: 18),
+                  const Icon(Icons.warning_amber_rounded, color: Color(0xFF00E5FF), size: 18),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -4421,7 +4775,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         Text(
                           t('No Location Profile Active'),
                           style: TextStyle(
-                            color: isDarkMode ? Colors.white : const Color(0xFF92400E),
+                            color: isDarkMode ? Colors.white : const Color(0xFF0D47A1),
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -4429,7 +4783,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         Text(
                           t('Tap to manage profiles or use Smart Fare'),
                           style: TextStyle(
-                            color: isDarkMode ? const Color(0xFFB3B3B3) : const Color(0xFF78350F),
+                            color: isDarkMode ? const Color(0xFF90CAF9) : const Color(0xFF1565C0),
                             fontSize: 11,
                           ),
                         ),
@@ -4445,54 +4799,63 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  // ── Unified Global Ride Filters Card (Applies to all ride hailing apps) ─────
+  // ── Matching Filter Dashboard (Applies to all ride hailing apps) ─────
   Widget _buildGlobalFilterCard() {
+    final isSmartFareOn = _smartFareModeEnabled.values.any((v) => v);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppThemeColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
+        color: isDarkMode ? const Color(0xFF070F1E) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: _hasUnsavedGlobalFilters
-              ? const Color(0xFFFFCC00).withOpacity(0.8)
-              : AppThemeColors.cardBorder,
-          width: _hasUnsavedGlobalFilters ? 1.5 : 1,
+          color: const Color(0xFF00E5FF).withOpacity(0.4),
+          width: 1.2,
         ),
+        boxShadow: isDarkMode
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF00E5FF).withOpacity(0.08),
+                  blurRadius: 10,
+                  spreadRadius: 1,
+                )
+              ]
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ──
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFCC00).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFF00E5FF).withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.tune, color: Color(0xFFFFCC00), size: 20),
+                child: const Icon(Icons.display_settings_rounded, color: Color(0xFF00E5FF), size: 24),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isTamil ? 'ரைடு ஃபில்டர்கள் (அனைத்து செயலிகளுக்கும்)' : 'Ride Filters (All Apps)',
+                      'Matching Filter Dashboard',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppThemeColors.textPrimary,
+                        letterSpacing: 0.3,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isTamil
-                          ? 'Rapido, Ola, Uber - அனைத்திற்கும் பொதுவான ஃபில்டர்'
-                          : 'Applies to Rapido, Ola, Uber simultaneously',
+                      'Unified multi-platform filter system',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 11,
                         color: AppThemeColors.textSecondary,
                       ),
                     ),
@@ -4501,214 +4864,490 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
-          // ── Pickup Distance Slider ──
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.my_location, size: 14, color: Color(0xFF00C853)),
-                  const SizedBox(width: 6),
-                  Text(
-                    isTamil ? 'பிக்கப் தூரம் (Pickup):' : 'Pickup Distance:',
-                    style: TextStyle(
-                      color: isDarkMode ? AppThemeColors.textSecondary : const Color(0xFF374151),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+          // ── Card 1: Min / Max Pickup ──
+          _buildFilterRangeCard(
+            label: 'Min / Max Pickup:',
+            startVal: _globalPickupRange.start.toStringAsFixed(1),
+            endVal: _globalPickupRange.end.toStringAsFixed(1),
+            unit: 'KM',
+            borderColor: const Color(0xFF00E5FF),
+            slider: SliderTheme(
+              data: SliderThemeData(
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                trackHeight: 3,
+                activeTrackColor: const Color(0xFF00E5FF),
+                thumbColor: const Color(0xFF00E5FF),
+                inactiveTrackColor: isDarkMode ? Colors.white12 : const Color(0xFFCBD5E1),
               ),
-              Text(
-                '${_globalPickupRange.start.toStringAsFixed(1)} - ${_globalPickupRange.end.toStringAsFixed(1)} KM',
-                style: const TextStyle(
-                  color: Color(0xFF00C853),
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
+              child: RangeSlider(
+                values: _globalPickupRange,
+                min: 0.0,
+                max: 5.0,
+                divisions: 50,
+                labels: RangeLabels(
+                  '${_globalPickupRange.start.toStringAsFixed(1)} KM',
+                  '${_globalPickupRange.end.toStringAsFixed(1)} KM',
                 ),
+                onChanged: (vals) => setState(() {
+                  _globalPickupRange = vals;
+                  _hasUnsavedGlobalFilters = true;
+                }),
               ),
-            ],
-          ),
-          SliderTheme(
-            data: SliderThemeData(
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-              trackHeight: 3,
-              activeTrackColor: const Color(0xFF00C853),
-              thumbColor: const Color(0xFF00C853),
-              inactiveTrackColor: isDarkMode ? Colors.white12 : const Color(0xFFE2E4E8),
-            ),
-            child: RangeSlider(
-              values: _globalPickupRange,
-              min: 0.0,
-              max: 5.0,
-              divisions: 50,
-              labels: RangeLabels(
-                '${_globalPickupRange.start.toStringAsFixed(1)} KM',
-                '${_globalPickupRange.end.toStringAsFixed(1)} KM',
-              ),
-              onChanged: (vals) => setState(() {
-                _globalPickupRange = vals;
-                _hasUnsavedGlobalFilters = true;
-              }),
             ),
           ),
 
-          // ── Drop Distance Slider ──
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.location_on, size: 14, color: Color(0xFF2979FF)),
-                  const SizedBox(width: 6),
-                  Text(
-                    isTamil ? 'டிராப் தூரம் (Drop):' : 'Drop Distance:',
-                    style: TextStyle(
-                      color: isDarkMode ? AppThemeColors.textSecondary : const Color(0xFF374151),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+          // ── Card 2: Trip Distance Range ──
+          _buildFilterRangeCard(
+            label: 'Trip Distance Range:',
+            startVal: _globalDropRange.start.toStringAsFixed(1),
+            endVal: _globalDropRange.end.toStringAsFixed(1),
+            unit: 'KM',
+            borderColor: const Color(0xFF00B0FF),
+            slider: SliderTheme(
+              data: SliderThemeData(
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                trackHeight: 3,
+                activeTrackColor: const Color(0xFF00B0FF),
+                thumbColor: const Color(0xFF00B0FF),
+                inactiveTrackColor: isDarkMode ? Colors.white12 : const Color(0xFFCBD5E1),
               ),
-              Text(
-                '${_globalDropRange.start.toStringAsFixed(1)} - ${_globalDropRange.end.toStringAsFixed(1)} KM',
-                style: const TextStyle(
-                  color: Color(0xFF2979FF),
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
+              child: RangeSlider(
+                values: _globalDropRange,
+                min: 0.0,
+                max: 100.0,
+                divisions: 100,
+                labels: RangeLabels(
+                  '${_globalDropRange.start.toStringAsFixed(1)} KM',
+                  '${_globalDropRange.end.toStringAsFixed(1)} KM',
                 ),
+                onChanged: (vals) => setState(() {
+                  _globalDropRange = vals;
+                  _hasUnsavedGlobalFilters = true;
+                }),
               ),
-            ],
-          ),
-          SliderTheme(
-            data: SliderThemeData(
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-              trackHeight: 3,
-              activeTrackColor: const Color(0xFF2979FF),
-              thumbColor: const Color(0xFF2979FF),
-              inactiveTrackColor: isDarkMode ? Colors.white12 : const Color(0xFFE2E4E8),
-            ),
-            child: RangeSlider(
-              values: _globalDropRange,
-              min: 0.0,
-              max: 100.0,
-              divisions: 100,
-              labels: RangeLabels(
-                '${_globalDropRange.start.toStringAsFixed(1)} KM',
-                '${_globalDropRange.end.toStringAsFixed(1)} KM',
-              ),
-              onChanged: (vals) => setState(() {
-                _globalDropRange = vals;
-                _hasUnsavedGlobalFilters = true;
-              }),
             ),
           ),
 
-          // ── Price Slider ──
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.currency_rupee, size: 14, color: Color(0xFFFFCC00)),
-                  const SizedBox(width: 6),
-                  Text(
-                    isTamil ? 'கட்டணம் (Price):' : 'Price / Fare:',
-                    style: TextStyle(
-                      color: isDarkMode ? AppThemeColors.textSecondary : const Color(0xFF374151),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+          // ── Card 3: Estimated Fare Range ──
+          _buildFilterRangeCard(
+            label: 'Estimated Fare Range:',
+            startVal: '₹${_globalPriceRange.start.toStringAsFixed(0)}',
+            endVal: '₹${_globalPriceRange.end.toStringAsFixed(0)}',
+            unit: '',
+            borderColor: const Color(0xFF7C4DFF),
+            slider: SliderTheme(
+              data: SliderThemeData(
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                trackHeight: 3,
+                activeTrackColor: const Color(0xFF7C4DFF),
+                thumbColor: const Color(0xFFB388FF),
+                inactiveTrackColor: isDarkMode ? Colors.white12 : const Color(0xFFCBD5E1),
               ),
-              Text(
-                '₹${_globalPriceRange.start.toStringAsFixed(0)} - ₹${_globalPriceRange.end.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  color: Color(0xFFFFCC00),
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
+              child: RangeSlider(
+                values: _globalPriceRange,
+                min: 0.0,
+                max: 2000.0,
+                divisions: 200,
+                labels: RangeLabels(
+                  '₹${_globalPriceRange.start.toStringAsFixed(0)}',
+                  '₹${_globalPriceRange.end.toStringAsFixed(0)}',
                 ),
+                onChanged: (vals) => setState(() {
+                  _globalPriceRange = vals;
+                  _hasUnsavedGlobalFilters = true;
+                }),
               ),
-            ],
-          ),
-          SliderTheme(
-            data: SliderThemeData(
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-              trackHeight: 3,
-              activeTrackColor: const Color(0xFFFFCC00),
-              thumbColor: const Color(0xFFFFCC00),
-              inactiveTrackColor: isDarkMode ? Colors.white12 : const Color(0xFFE2E4E8),
             ),
-            child: RangeSlider(
-              values: _globalPriceRange,
-              min: 0.0,
-              max: 2000.0,
-              divisions: 200,
-              labels: RangeLabels(
-                '₹${_globalPriceRange.start.toStringAsFixed(0)}',
-                '₹${_globalPriceRange.end.toStringAsFixed(0)}',
+          ),
+
+          const SizedBox(height: 4),
+
+          // ── Card 4: Matching Filter ON/OFF ──
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: isDarkMode ? const Color(0xFF081426) : const Color(0xFFE0F7FA),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isSmartFareOn
+                    ? const Color(0xFF00E5FF)
+                    : const Color(0xFF00E5FF).withOpacity(0.35),
+                width: 1.2,
               ),
-              onChanged: (vals) => setState(() {
-                _globalPriceRange = vals;
-                _hasUnsavedGlobalFilters = true;
-              }),
+              boxShadow: isSmartFareOn && isDarkMode
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFF00E5FF).withOpacity(0.15),
+                        blurRadius: 8,
+                      )
+                    ]
+                  : null,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF00E5FF).withOpacity(0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.price_check_rounded,
+                    color: Color(0xFF00E5FF),
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Matching Filter ON/OFF',
+                        style: TextStyle(
+                          color: AppThemeColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Accept by KM & Price only — no drop location name needed',
+                        style: TextStyle(
+                          color: isDarkMode ? const Color(0xFF8FA0B8) : const Color(0xFF334155),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: isSmartFareOn,
+                  onChanged: (val) {
+                    if (val) {
+                      final hasActiveProfile = _profiles.any((p) => p.isActive);
+                      if (hasActiveProfile) {
+                        _showSmartFareConflictDialog();
+                        return;
+                      }
+                    }
+                    for (final app in kApps) {
+                      if (app.id != 'zomato') {
+                        _setSmartFareMode(app.id, val);
+                      }
+                    }
+                  },
+                  activeColor: const Color(0xFF00E5FF),
+                  activeTrackColor: const Color(0xFF00E5FF).withOpacity(0.4),
+                  inactiveThumbColor: isDarkMode ? const Color(0xFF2B3352) : const Color(0xFF9CA3AF),
+                  inactiveTrackColor: isDarkMode ? const Color(0xFF141C33) : const Color(0xFFE2E8F0),
+                ),
+              ],
             ),
           ),
 
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              icon: Icon(
-                Icons.save,
-                size: 16,
-                color: _hasUnsavedGlobalFilters
-                    ? Colors.black
-                    : (isDarkMode ? const Color(0xFFFFCC00) : const Color(0xFFD97706)),
-              ),
-              label: Text(
-                _hasUnsavedGlobalFilters
-                    ? (isTamil ? 'அனைத்து செயலிகளுக்கும் சேமிக்க (மாற்றங்கள் உள்ளன)' : 'SAVE FILTERS FOR ALL APPS (Unsaved)')
-                    : (isTamil ? 'அனைத்து செயலிகளுக்கும் சேமிக்கப்பட்டது (SAVED)' : 'SAVE FILTERS FOR ALL APPS (SAVED)'),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  color: _hasUnsavedGlobalFilters
-                      ? Colors.black
-                      : (isDarkMode ? Colors.white70 : const Color(0xFF334155)),
+
+          // ── Card 5: Avoid Drop Locations (Matching Filter Mode) ──
+          Opacity(
+            opacity: isSmartFareOn ? 1.0 : 0.65,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: isDarkMode ? const Color(0xFF081426) : const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _avoidDropEnabled && isSmartFareOn
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFFEF4444).withValues(alpha: 0.35),
+                  width: 1.2,
                 ),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _hasUnsavedGlobalFilters
-                    ? const Color(0xFFFFCC00)
-                    : (isDarkMode ? const Color(0xFF262626) : const Color(0xFFF1F5F9)),
-                foregroundColor: _hasUnsavedGlobalFilters
-                    ? Colors.black
-                    : (isDarkMode ? Colors.white70 : const Color(0xFF334155)),
-                elevation: _hasUnsavedGlobalFilters ? 2 : 0,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  side: BorderSide(
-                    color: _hasUnsavedGlobalFilters
-                        ? const Color(0xFFFFCC00)
-                        : (isDarkMode ? Colors.white12 : const Color(0xFFCBD5E1)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.location_off_rounded,
+                          color: Color(0xFFEF4444),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isTamil
+                                  ? 'தவிர்க்க வேண்டிய Drop இடங்கள்'
+                                  : 'Avoid Drop Locations',
+                              style: TextStyle(
+                                color: isDarkMode ? Colors.white : const Color(0xFF1E293B),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              !isSmartFareOn
+                                  ? (isTamil
+                                      ? 'இதைப் பயன்படுத்த முதலில் Matching Filter-ஐ ON செய்யவும்'
+                                      : 'Enable Matching Filter first to use this')
+                                  : (isTamil
+                                      ? 'Matching Filter ON-ல் இருக்கும்போது இந்த இடங்களைத் தவிர்க்கும்'
+                                      : 'Block specific drop areas in Matching Filter mode'),
+                              style: TextStyle(
+                                color: isDarkMode ? const Color(0xFF8FA0B8) : const Color(0xFF64748B),
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: isSmartFareOn && _avoidDropEnabled,
+                        onChanged: (val) {
+                          if (!isSmartFareOn) {
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  isTamil
+                                      ? 'Avoid Drop Locations பயன்படுத்த முதலில் Matching Filter-ஐ ON செய்யவும்'
+                                      : 'Enable Matching Filter first to use Avoid Drop Locations',
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                duration: const Duration(seconds: 2),
+                                backgroundColor: const Color(0xFFEF4444),
+                              ),
+                            );
+                            return;
+                          }
+                          setState(() => _avoidDropEnabled = val);
+                          _saveAvoidDropSettings();
+                        },
+                        activeThumbColor: Colors.white,
+                        activeTrackColor: const Color(0xFFEF4444),
+                        inactiveThumbColor: isDarkMode ? const Color(0xFF2B3352) : const Color(0xFF9CA3AF),
+                        inactiveTrackColor: isDarkMode ? const Color(0xFF141C33) : const Color(0xFFE2E8F0),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              onPressed: () async {
-                await _saveGlobalFilters();
-              },
+                  if (isSmartFareOn && _avoidDropEnabled) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _avoidDropController,
+                          style: TextStyle(
+                            color: isDarkMode ? Colors.white : const Color(0xFF1E293B),
+                            fontSize: 13,
+                          ),
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _addAvoidDropLocation(),
+                          decoration: InputDecoration(
+                            hintText: isTamil
+                                ? 'Drop இடத்தைத் தட்டச்சு செய்க (எ.கா. Tambaram)'
+                                : 'Enter drop area to avoid (e.g. Tambaram)',
+                            hintStyle: TextStyle(
+                              color: isDarkMode ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                              fontSize: 12,
+                            ),
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            filled: true,
+                            fillColor: isDarkMode ? const Color(0xFF0F1E36) : Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(
+                                color: isDarkMode ? const Color(0xFF1E3A5F) : const Color(0xFFE2E8F0),
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(
+                                color: isDarkMode ? const Color(0xFF1E3A5F) : const Color(0xFFE2E8F0),
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Color(0xFFEF4444)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: _addAvoidDropLocation,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFEF4444),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          minimumSize: const Size(0, 38),
+                        ),
+                        child: Text(
+                          isTamil ? 'சேர்' : 'Add',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_avoidDropLocations.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: _avoidDropLocations.map((loc) {
+                        return Chip(
+                          label: Text(
+                            loc,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: isDarkMode ? Colors.white : const Color(0xFF991B1B),
+                            ),
+                          ),
+                          deleteIcon: Icon(
+                            Icons.close,
+                            size: 15,
+                            color: isDarkMode ? Colors.red.shade300 : const Color(0xFFDC2626),
+                          ),
+                          onDeleted: () => _removeAvoidDropLocation(loc),
+                          backgroundColor: isDarkMode
+                              ? const Color(0xFF7F1D1D).withValues(alpha: 0.45)
+                              : const Color(0xFFFEE2E2),
+                          side: BorderSide(
+                            color: const Color(0xFFEF4444).withValues(alpha: 0.4),
+                          ),
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ],
+              ],
             ),
           ),
+          ),
+
+          if (_hasUnsavedGlobalFilters) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.save, size: 16, color: Colors.black),
+                label: Text(
+                  isTamil ? 'சேமிக்க (மாற்றங்கள் உள்ளன)' : 'SAVE FILTERS FOR ALL APPS',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00E5FF),
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () async {
+                  await _saveGlobalFilters();
+                },
+              ),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildFilterRangeCard({
+    required String label,
+    required String startVal,
+    required String endVal,
+    required String unit,
+    required Color borderColor,
+    required Widget slider,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF081426) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: borderColor.withOpacity(0.7),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  color: AppThemeColors.textPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Row(
+                children: [
+                  _buildFilterValueBox(startVal, borderColor),
+                  const SizedBox(width: 8),
+                  _buildFilterValueBox(endVal, borderColor),
+                  if (unit.isNotEmpty) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      unit,
+                      style: TextStyle(
+                        color: AppThemeColors.textPrimary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+          slider,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterValueBox(String value, Color accentColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF0C1930) : Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: accentColor.withOpacity(0.8), width: 1.2),
+      ),
+      child: Text(
+        value,
+        style: TextStyle(
+          color: AppThemeColors.textPrimary,
+          fontSize: 12.5,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -5050,12 +5689,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             alignment: Alignment.centerRight,
             child: InkWell(
               borderRadius: BorderRadius.circular(6),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const RideHistoryPage()),
-                ).then((_) => _loadAllStates());
-              },
+              onTap: () => _switchToTab(1),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Row(
@@ -5077,115 +5711,312 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildAccessibilityWarningCard() {
-
+  Widget _buildAccessibilityToggleCard() {
     return Container(
-
       width: double.infinity,
-
-      padding: const EdgeInsets.all(16),
-
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       decoration: BoxDecoration(
-
-        color: isDarkMode ? const Color(0xFF2A1515) : const Color(0xFFFEF2F2),
-
-        borderRadius: BorderRadius.circular(14),
-
-        border: Border.all(color: isDarkMode ? const Color(0xFF5A2020) : const Color(0xFFFECACA)),
-
+        color: isDarkMode ? const Color(0xFF0D1B2A) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _serviceActive
+              ? const Color(0xFF00E676).withValues(alpha: 0.45)
+              : (isDarkMode ? const Color(0xFFFF1744).withValues(alpha: 0.45) : const Color(0xFFE2E4E8)),
+        ),
       ),
-
-      child: Column(
-
-        crossAxisAlignment: CrossAxisAlignment.start,
-
+      child: Row(
         children: [
-
-          Row(
-
-            children: [
-
-              Icon(Icons.warning_amber_rounded,
-                  color: isDarkMode ? const Color(0xFFF44336) : const Color(0xFFDC2626), size: 20),
-
-              SizedBox(width: 8),
-
-              Text('Accessibility Service Required',
-
-                  style: TextStyle(
-
-                      color: isDarkMode ? const Color(0xFFF44336) : const Color(0xFFDC2626),
-
-                      fontWeight: FontWeight.bold,
-
-                      fontSize: 14)),
-
-            ],
-
-          ),
-
-          const SizedBox(height: 8),
-
-          Text(
-
-            '1️⃣ Open Settings → 2️⃣ Installed Apps → 3️⃣ Auto Clicker → 4️⃣ Enable',
-
-            style: TextStyle(
-                fontSize: 12,
-                color: isDarkMode ? const Color(0xFFB3B3B3) : const Color(0xFF991B1B)),
-
-          ),
-
-          const SizedBox(height: 12),
-
-          SizedBox(
-
-            width: double.infinity,
-
-            height: 42,
-
-            child: ElevatedButton.icon(
-
-              icon: const Icon(Icons.settings, size: 16),
-
-              label: const Text('Open Accessibility Settings'),
-
-              style: ElevatedButton.styleFrom(
-
-                backgroundColor: const Color(0xFFFFCC00),
-
-                foregroundColor: Colors.black,
-
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-
-                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-
-              ),
-
-              onPressed: _openAccessibilitySettings,
-
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: (_serviceActive ? const Color(0xFF00E676) : const Color(0xFFFF1744)).withValues(alpha: 0.15),
+              shape: BoxShape.circle,
             ),
-
+            child: Icon(
+              Icons.accessibility_new_rounded,
+              color: _serviceActive ? const Color(0xFF00E676) : const Color(0xFFFF1744),
+              size: 22,
+            ),
           ),
-
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isTamil ? 'Accessibility Service' : 'Accessibility Service',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppThemeColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  _serviceActive
+                      ? (isTamil ? 'இயங்குகிறது (Direct Toggle தயார்)' : 'Active • One-tap ON/OFF enabled')
+                      : (isTamil ? 'ஆஃப்-ல் உள்ளது • இங்கேயே ON செய்யவும்' : 'Off • Tap switch to enable directly'),
+                  style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: _serviceActive,
+            onChanged: _setAccessibilityEnabled,
+            activeThumbColor: Colors.white,
+            activeTrackColor: const Color(0xFF00C853),
+            inactiveThumbColor: isDarkMode ? const Color(0xFF888888) : const Color(0xFF9E9E9E),
+            inactiveTrackColor: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFD1D5DB),
+          ),
         ],
-
       ),
-
     );
-
   }
 
+  Widget _buildAccessibilityWarningCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF22090C) : const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFFF1744), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFF1744).withOpacity(0.15),
+            blurRadius: 10,
+            spreadRadius: 1,
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.warning_rounded, color: Color(0xFFFF1744), size: 26),
+              SizedBox(width: 10),
+              Text(
+                'Accessibility Service Required',
+                style: TextStyle(
+                  color: Color(0xFFFF1744),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        _buildStepBadge('1'),
+                        const SizedBox(width: 4),
+                        Text('Open Settings', style: TextStyle(color: isDarkMode ? Colors.white70 : const Color(0xFF334155), fontSize: 10)),
+                        const SizedBox(width: 4),
+                        Icon(Icons.arrow_forward, size: 10, color: isDarkMode ? Colors.white38 : const Color(0xFF64748B)),
+                        const SizedBox(width: 4),
+                        _buildStepBadge('2'),
+                        const SizedBox(width: 4),
+                        Text('Installed App', style: TextStyle(color: isDarkMode ? Colors.white70 : const Color(0xFF334155), fontSize: 10)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _buildStepBadge('3'),
+                        const SizedBox(width: 4),
+                        Text('SUMMA', style: TextStyle(color: isDarkMode ? Colors.white70 : const Color(0xFF334155), fontSize: 10)),
+                        const SizedBox(width: 4),
+                        Icon(Icons.arrow_forward, size: 10, color: isDarkMode ? Colors.white38 : const Color(0xFF64748B)),
+                        const SizedBox(width: 4),
+                        _buildStepBadge('4'),
+                        const SizedBox(width: 4),
+                        Text('Enable', style: TextStyle(color: isDarkMode ? Colors.white70 : const Color(0xFF334155), fontSize: 10)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.settings, size: 14, color: Colors.black),
+                label: const Text(
+                  'Open Accessibility\nSettings',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00E5FF),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  elevation: 0,
+                ),
+                onPressed: _openAccessibilitySettings,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
+  Widget _buildStepBadge(String num) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      decoration: BoxDecoration(
+        color: isDarkMode ? Colors.white12 : const Color(0xFFFEE2E2),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        num,
+        style: TextStyle(
+          color: isDarkMode ? Colors.white : const Color(0xFF991B1B),
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
 
   // ── Individual App Card ───────────────────────────────────────────────────
 
 
 
+  Widget _buildAppIcon(AppInfo app) {
+    if (app.id == 'rapido') {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: const Color(0xFF0A1528),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.5)),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Icon(Icons.electric_rickshaw, color: Color(0xFF00E5FF), size: 28),
+            Positioned(
+              bottom: 6,
+              left: 10,
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFF4081),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 6,
+              right: 10,
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFF4081),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if (app.id == 'uber') {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFF141F33),
+          border: Border.all(color: Colors.white24, width: 1.5),
+        ),
+        child: Center(
+          child: Container(
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Center(
+              child: Container(
+                width: 8,
+                height: 8,
+                color: const Color(0xFF141F33),
+              ),
+            ),
+          ),
+        ),
+      );
+    } else if (app.id == 'ola') {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFF081426),
+          border: Border.all(color: const Color(0xFF00E5FF), width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF00E5FF).withOpacity(0.4),
+              blurRadius: 8,
+            ),
+          ],
+        ),
+        child: Center(
+          child: Container(
+            width: 20,
+            height: 20,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFD600),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      );
+    } else if (app.id == 'porter') {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF0A1B3D),
+          border: Border.all(color: const Color(0xFF2962FF), width: 1.8),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF2962FF).withValues(alpha: 0.35),
+              blurRadius: 8,
+            ),
+          ],
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.local_shipping_rounded,
+            color: Color(0xFF60A5FA),
+            size: 24,
+          ),
+        ),
+      );
+    }
+    return Text(app.emoji, style: const TextStyle(fontSize: 28));
+  }
+
   Widget _buildAppCard(AppInfo app) {
 
     final isEnabled = _appEnabled[app.id] ?? false;
-    final effectivePrimaryColor = (app.id == 'uber' && !isDarkMode) ? const Color(0xFF111827) : app.primaryColor;
+    // New Cyan/Navy tech theme
+    final activeBorderColor = const Color(0xFF00E5FF);
+    final inactiveBorderColor = isDarkMode ? const Color(0xFF00E5FF).withOpacity(0.4) : const Color(0xFFCBD5E1);
+    final cardBg = isDarkMode ? const Color(0xFF081224) : Colors.white;
+    final effectivePrimaryColor = const Color(0xFF00E5FF);
 
 
 
@@ -5195,17 +6026,21 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       decoration: BoxDecoration(
 
-        color: isEnabled ? (isDarkMode ? app.cardColor : Colors.white) : (isDarkMode ? const Color(0xFF1A1A1A) : Colors.white),
+        color: cardBg,
 
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
 
         border: Border.all(
 
-          color: isEnabled ? effectivePrimaryColor.withOpacity(isDarkMode ? 0.5 : 0.8) : (isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFE2E4E8)),
+          color: isEnabled ? activeBorderColor : inactiveBorderColor,
 
-          width: isEnabled ? 1.5 : 1,
+          width: 1.5,
 
         ),
+
+        boxShadow: isDarkMode
+            ? [BoxShadow(color: isEnabled ? activeBorderColor.withOpacity(0.2) : const Color(0xFF00E5FF).withOpacity(0.06), blurRadius: 10, spreadRadius: 1)]
+            : null,
 
       ),
 
@@ -5217,17 +6052,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           Padding(
 
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
 
             child: Row(
 
               children: [
 
-                // App emoji + name
+                _buildAppIcon(app),
 
-                Text(app.emoji, style: const TextStyle(fontSize: 28)),
-
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
 
                 Expanded(
 
@@ -5241,22 +6074,42 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                           style: TextStyle(
 
-                              fontSize: 17,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppThemeColors.textPrimary)),
+                              color: AppThemeColors.textPrimary,
+                              letterSpacing: 0.3)),
+
+                      const SizedBox(height: 2),
 
                       Text(
                         !app.isAvailable
-                            ? 'Coming Soon'
-                            : (isEnabled
-                                ? (app.id == 'zomato'
-                                    ? (isTamil ? 'Swipe to Accept காத்திருக்கிறது...' : 'Listening for Swipe to Accept...')
-                                    : (isTamil ? 'லொகேஷன் அடிப்படையில் தயார்' : 'Listening via Location Profile'))
-                                : (isTamil ? 'முடக்கப்பட்டது' : 'Disabled')),
+                            ? 'COMING SOON'
+                            : (isEnabled ? 'ACTIVE' : 'INACTIVE'),
                         style: TextStyle(
-                            fontSize: 12,
-                            color: !app.isAvailable ? Colors.redAccent : (isEnabled ? effectivePrimaryColor : isDarkMode ? const Color(0xFF666666) : const Color(0xFF9CA3AF))),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.6,
+                          color: !app.isAvailable
+                              ? Colors.redAccent
+                              : (isEnabled
+                                  ? const Color(0xFF00E5FF)
+                                  : (isDarkMode ? const Color(0xFF5B6E8C) : const Color(0xFF9CA3AF))),
+                        ),
                       ),
+                      if (app.isAvailable &&
+                          (app.id == 'ola' || app.id == 'uber') &&
+                          !_isAdbConnected)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            isTamil ? '⚠️ Wi-Fi ADB தேவை' : '⚠️ Wi-Fi ADB Required',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFFF9800),
+                            ),
+                          ),
+                        ),
 
                     ],
 
@@ -5270,31 +6123,29 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                   value: isEnabled,
 
-                  onChanged: !app.isAvailable ? null : (val) {
+                  onChanged: !app.isAvailable ? null : (val) async {
 
                     if (val) {
-
-                      if (_isAdRequired) {
-
-                        _showWatchAdDialog(_adHoursRemaining);
-
+                      if (!_hasActiveAccess) {
+                        _showSnack(
+                          isTamil
+                              ? 'Auto-Clicker பயன்படுத்த முதலில் Subscribe செய்யவும்!'
+                              : 'Please subscribe first to unlock Auto-Clicker!',
+                        );
+                        _openPaymentPage();
                         return;
-
                       }
-
-                      final now = DateTime.now().millisecondsSinceEpoch;
-
-                      if (_isDailyLimitActive && _dailyLimitEndTime > now) {
-
-                        _showDailyLimitDialog();
-
-                        return; // STRICT: Does NOT turn on
-
-                      }
-
                       if (!_serviceActive) {
                         _showSnack('First enable Accessibility Service!');
                         return;
+                      }
+                      if (app.id == 'ola' || app.id == 'uber') {
+                        await _checkAdbStatus();
+                        if (!mounted) return;
+                        if (!_isAdbConnected) {
+                          _showAdbRequiredDialog(app);
+                          return;
+                        }
                       }
                       _showAppEnableConfirmationDialog(app);
                       return;
@@ -5304,9 +6155,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                   },
 
-                  activeColor: Colors.blue,
+                  activeColor: const Color(0xFF00E5FF),
 
-                  activeTrackColor: Colors.red.withOpacity(0.3),
+                  activeTrackColor: const Color(0xFF00E5FF).withOpacity(0.4),
+
+                  inactiveThumbColor: isDarkMode ? const Color(0xFF2B3352) : const Color(0xFF9CA3AF),
+
+                  inactiveTrackColor: isDarkMode ? const Color(0xFF141C33) : const Color(0xFFE2E8F0),
 
                 ),
 
@@ -5348,60 +6203,187 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
 
-          // ── Ola Developer Options Bypass Card ──
-          if (app.id == 'ola' && app.isAvailable)
+          // ── Rapido Accept Speed Selector (0ms, 1ms, 10ms, 50ms) ──
+          if (app.id == 'rapido' && app.isAvailable)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: Container(
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _olaDevBypassEnabled
-                      ? (isDarkMode ? const Color(0xFF0F2618) : const Color(0xFFF0FDF4))
-                      : (isDarkMode ? const Color(0xFF222222) : const Color(0xFFF9FAFB)),
-                  borderRadius: BorderRadius.circular(12),
+                  color: isDarkMode ? const Color(0xFF0F1B33) : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _olaDevBypassEnabled
-                        ? (isDarkMode ? const Color(0xFF00C853).withOpacity(0.7) : const Color(0xFF16A34A))
-                        : (isDarkMode ? Colors.white12 : const Color(0xFFE2E4E8)),
+                    color: isDarkMode ? const Color(0xFF1E355B) : const Color(0xFFE2E8F0),
                     width: 1.2,
                   ),
                 ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.speed_rounded,
+                          color: Color(0xFFFFCC00),
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          isTamil ? 'கிளிக் வேகம் (Accept Speed)' : 'Accept Click Speed',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppThemeColors.textPrimary,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: (_rapidoClickDelay == 0 ? const Color(0xFF00E676) : const Color(0xFFFFCC00)).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: (_rapidoClickDelay == 0 ? const Color(0xFF00E676) : const Color(0xFFFFCC00)).withValues(alpha: 0.45),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Text(
+                            _rapidoClickDelay == 0 ? '0 ms ⚡ 3x' : '$_rapidoClickDelay ms · 3x',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: _rapidoClickDelay == 0 ? const Color(0xFF00E676) : const Color(0xFFFFCC00),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // 4 Speed Option Buttons (0ms, 1ms, 10ms, 50ms)
+                    Row(
+                      children: [
+                        _buildSpeedOption(
+                          delayMs: 0,
+                          label: '0 ms',
+                          tag: isTamil ? 'மிக வேகமாக' : 'Ultra fast',
+                          icon: Icons.bolt_rounded,
+                        ),
+                        const SizedBox(width: 6),
+                        _buildSpeedOption(
+                          delayMs: 1,
+                          label: '1 ms',
+                          tag: isTamil ? 'fast' : 'Fast',
+                          icon: Icons.flash_on_rounded,
+                        ),
+                        const SizedBox(width: 6),
+                        _buildSpeedOption(
+                          delayMs: 10,
+                          label: '10 ms',
+                          tag: isTamil ? 'பாதுகாப்பு' : 'Safe click',
+                          icon: Icons.shield_outlined,
+                        ),
+                        const SizedBox(width: 6),
+                        _buildSpeedOption(
+                          delayMs: 50,
+                          label: '50 ms',
+                          tag: isTamil ? 'பார்வையிட்டு' : 'View trip',
+                          icon: Icons.visibility_outlined,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Dynamic description of selected speed
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: isDarkMode ? const Color(0xFF070D18) : const Color(0xFFEDF2F7),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _rapidoClickDelay == 0
+                            ? (isTamil
+                                ? '🚀 0 ms: தாமதமில்லாத அதிவேக உடனடி 3x கிளிக் (Zero Delay Turbo)'
+                                : '🚀 0 ms: Zero-delay instant 3x rapid click trigger (Fastest)')
+                            : _rapidoClickDelay == 1
+                                ? (isTamil
+                                    ? '⚡ 1 ms: இரவு நேரத்திற்கான அதிவேக 3x ஏற்பு (Night time)'
+                                    : '⚡ 1 ms: Ultra fast 3x accept (Best for Night Time)')
+                                : _rapidoClickDelay == 10
+                                    ? (isTamil
+                                        ? '🛡️ 10 ms: பாதுகாப்பான அதிவேக 3x ஏற்பு (Safe clicking)'
+                                        : '🛡️ 10 ms: Fast & safe 3x clicking')
+                                    : (isTamil
+                                        ? '👁️ 50 ms: சவாரி விவரங்களைப் பார்த்து 3x கிளிக் ஏற்கலாம் (Default)'
+                                        : '👁️ 50 ms: View trip details before 3x rapid accept (Default)'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: _rapidoClickDelay == 0
+                              ? const Color(0xFF00E676)
+                              : (_rapidoClickDelay == 1
+                                  ? const Color(0xFFFFCC00)
+                                  : (_rapidoClickDelay == 10
+                                      ? const Color(0xFF00E5FF)
+                                      : (isDarkMode ? Colors.white70 : const Color(0xFF4B5563)))),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+          // ── Ola Developer Options Bypass Card ──
+          if (app.id == 'ola' && app.isAvailable)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: isDarkMode ? const Color(0xFF051C10) : const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: const Color(0xFF00E676),
+                    width: 1.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF00E676).withOpacity(0.12),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.security_rounded,
-                      color: _olaDevBypassEnabled
-                          ? (isDarkMode ? const Color(0xFF00E676) : const Color(0xFF15803D))
-                          : (isDarkMode ? Colors.white38 : const Color(0xFF64748B)),
-                      size: 22,
+                    const Icon(
+                      Icons.shield,
+                      color: Color(0xFF00E676),
+                      size: 26,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Flexible(
-                                child: Text(
-                                  isTamil ? 'Dev Options Bypass' : 'Dev Options Bypass',
-                                  style: TextStyle(
-                                    color: _olaDevBypassEnabled
-                                        ? (isDarkMode ? const Color(0xFF69F0AE) : const Color(0xFF166534))
-                                        : (isDarkMode ? Colors.white : const Color(0xFF111827)),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12.5,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              Text(
+                                'Dev Options Bypass',
+                                style: TextStyle(
+                                  color: AppThemeColors.textPrimary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: _olaDevBypassEnabled ? const Color(0xFF00C853).withOpacity(0.2) : Colors.grey.withOpacity(0.2),
+                                  color: const Color(0xFF00E676).withOpacity(0.2),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
@@ -5409,27 +6391,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                   style: TextStyle(
                                     fontSize: 8.5,
                                     fontWeight: FontWeight.bold,
-                                    color: _olaDevBypassEnabled ? const Color(0xFF00C853) : Colors.grey,
+                                    color: _olaDevBypassEnabled
+                                        ? (isDarkMode ? const Color(0xFF00E676) : const Color(0xFF15803D))
+                                        : (isDarkMode ? Colors.grey : const Color(0xFF475569)),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 3),
                           Text(
                             _olaDevBypassEnabled
-                                ? (isTamil
-                                    ? '✅ Ola "Disable developer options" பிளாக் பாப்-அப் மறைக்கப்பட்டது'
-                                    : '✅ Ola developer options block dialog is bypassed')
-                                : (isTamil
-                                    ? 'Ola-வில் பிளாக் வராமல் தடுக்க இதை ஆன் செய்யவும்'
-                                    : 'Enable to bypass Ola blocking developer options dialog'),
+                                ? '✓ Ola developer options block dialog is bypassed'
+                                : (isTamil ? 'Ola-வில் பிளாக் வராமல் தடுக்க இதை ஆன் செய்யவும்' : 'Enable to bypass Ola blocking developer options dialog'),
                             style: TextStyle(
-                              color: _olaDevBypassEnabled
-                                  ? (isDarkMode ? const Color(0xFFA7F3D0) : const Color(0xFF15803D))
-                                  : AppThemeColors.textSecondary,
+                              color: isDarkMode ? Colors.white70 : const Color(0xFF334155),
                               fontSize: 11,
-                              fontWeight: (_olaDevBypassEnabled && !isDarkMode) ? FontWeight.w500 : FontWeight.normal,
                             ),
                           ),
                         ],
@@ -5440,179 +6417,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       onChanged: (val) {
                         _toggleOlaDevBypass(val);
                       },
-                      activeColor: const Color(0xFF00C853),
-                      activeTrackColor: const Color(0xFF00C853).withOpacity(0.3),
-                      inactiveThumbColor: isDarkMode ? const Color(0xFF888888) : const Color(0xFF9CA3AF),
-                      inactiveTrackColor: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
+                      activeColor: const Color(0xFF00E676),
+                      activeTrackColor: const Color(0xFF00E676).withOpacity(0.4),
+                      inactiveThumbColor: isDarkMode ? const Color(0xFF2B3352) : const Color(0xFF9CA3AF),
+                      inactiveTrackColor: isDarkMode ? const Color(0xFF141C33) : const Color(0xFFE2E8F0),
                     ),
                   ],
                 ),
               ),
             ),
-
-          // ── Smart Fare Mode Toggle ──
-
-          if (app.isAvailable && app.id != 'zomato')
-
-            Padding(
-
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-
-              child: AnimatedContainer(
-
-                duration: const Duration(milliseconds: 250),
-
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-
-                decoration: BoxDecoration(
-
-                  color: (_smartFareModeEnabled[app.id] ?? false)
-                      ? (isDarkMode ? const Color(0xFF0A1628) : const Color(0xFFEFF6FF))
-                      : (isDarkMode ? const Color(0xFF222222) : const Color(0xFFF9FAFB)),
-
-                  borderRadius: BorderRadius.circular(12),
-
-                  border: Border.all(
-
-                    color: (_smartFareModeEnabled[app.id] ?? false)
-
-                        ? (isDarkMode ? const Color(0xFF2979FF).withOpacity(0.7) : const Color(0xFF3B82F6))
-
-                        : (isDarkMode ? Colors.white12 : const Color(0xFFE2E4E8)),
-
-                    width: 1.2,
-
-                  ),
-
-                ),
-
-                child: Row(
-
-                  children: [
-
-                    Icon(
-
-                      Icons.price_check_rounded,
-
-                      color: (_smartFareModeEnabled[app.id] ?? false)
-
-                          ? (isDarkMode ? const Color(0xFF2979FF) : const Color(0xFF1D4ED8))
-
-                          : (isDarkMode ? Colors.white38 : const Color(0xFF64748B)),
-
-                      size: 22,
-
-                    ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-
-                      child: Column(
-
-                        crossAxisAlignment: CrossAxisAlignment.start,
-
-                        children: [
-
-                          Text(
-
-                            isTamil ? 'Smart Fare Mode' : 'Smart Fare Mode',
-
-                            style: TextStyle(
-
-                              color: (_smartFareModeEnabled[app.id] ?? false)
-
-                                  ? (isDarkMode ? const Color(0xFF82B1FF) : const Color(0xFF1E40AF))
-
-                                  : (isDarkMode ? Colors.white : const Color(0xFF111827)),
-
-                              fontWeight: FontWeight.bold,
-
-                              fontSize: 13,
-
-                            ),
-
-                          ),
-
-                          const SizedBox(height: 2),
-
-                          Text(
-
-                            (_smartFareModeEnabled[app.id] ?? false)
-
-                                ? (isTamil
-
-                                    ? '✅ KM + கட்டணம் match ஆனால் தானாக accept'
-
-                                    : '✅ Auto-accepts when KM + Price match (no location check)')
-
-                                : (isTamil
-
-                                    ? 'Location name இல்லாமல் KM + கட்டணம் மட்டும் பார்க்கும்'
-
-                                    : 'Accept by KM & Price only — no drop location name needed'),
-
-                            style: TextStyle(
-                              color: (_smartFareModeEnabled[app.id] ?? false)
-                                  ? (isDarkMode ? const Color(0xFF90CAF9) : const Color(0xFF1D4ED8))
-                                  : AppThemeColors.textSecondary,
-                              fontSize: 11,
-                              fontWeight: ((_smartFareModeEnabled[app.id] ?? false) && !isDarkMode) ? FontWeight.w500 : FontWeight.normal,
-                            ),
-
-                          ),
-
-                        ],
-
-                      ),
-
-                    ),
-
-                    Switch(
-
-                      value: _smartFareModeEnabled[app.id] ?? false,
-
-                      onChanged: (val) {
-
-                        if (val) {
-
-                          // STRICT: Block if any Location Profile is active
-
-                          final hasActiveProfile = _profiles.any((p) => p.isActive);
-
-                          if (hasActiveProfile) {
-
-                            _showSmartFareConflictDialog();
-
-                            return;
-
-                          }
-
-                        }
-
-                        _setSmartFareMode(app.id, val);
-
-                      },
-
-                      activeColor: const Color(0xFF2979FF),
-
-                      activeTrackColor: const Color(0xFF2979FF).withOpacity(0.3),
-
-                      inactiveThumbColor: isDarkMode ? const Color(0xFF888888) : const Color(0xFF9CA3AF),
-
-                      inactiveTrackColor: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
-
-                    ),
-
-                  ],
-
-                ),
-
-              ),
-
-            ),
-
-
 
           // ── Zomato Simple Info Box ──
           if (app.id == 'zomato')
@@ -5682,7 +6495,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               child: Text(
                 app.id == 'zomato'
                     ? (isTamil ? '⚡ Zomato ஆர்டர் வரும்போது தானாகவே Swipe to Accept செய்யப்படும்' : '⚡ Automatically executes Swipe to Accept when order arrives')
-                    : '🤖 Auto-clicks: ${app.acceptButtonName}',
+                    : (app.id == 'porter'
+                        ? (isTamil ? '⚡ Porter சவாரி வந்தவுடன் உடனடியாக Left-to-Right Swipe செய்யப்படும்' : '⚡ Auto-swipes Left-to-Right immediately on "Accept in Xs" slider')
+                        : '🤖 Auto-clicks: ${app.acceptButtonName}'),
 
                 style: TextStyle(
                   fontSize: 11,
@@ -5720,118 +6535,83 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   }
 
+  Widget _buildSpeedOption({
+    required int delayMs,
+    required String label,
+    required String tag,
+    required IconData icon,
+  }) {
+    final isSelected = _rapidoClickDelay == delayMs;
+    final primaryColor = delayMs == 0 ? const Color(0xFF00E676) : const Color(0xFFFFCC00);
 
-
-  // ── How It Works Card ─────────────────────────────────────────────────────
-
-
-
-  Widget _buildHowItWorksCard() {
-
-    return Container(
-
-      width: double.infinity,
-
-      padding: const EdgeInsets.all(16),
-
-      decoration: BoxDecoration(
-
-        color: AppThemeColors.cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppThemeColors.cardBorder),
-
-      ),
-
-      child: Column(
-
-        crossAxisAlignment: CrossAxisAlignment.start,
-
-        children: [
-
-          Text('ℹ️ How it works',
-
-              style: TextStyle(
-
-                  fontSize: 14, fontWeight: FontWeight.bold, color: AppThemeColors.textPrimary)),
-
-          const SizedBox(height: 10),
-
-          Text(
-
-            isTamil
-
-                ? 'Two Auto-Accept Modes:\n\n'
-
-                  '1. Location Profile Mode:\n'
-
-                  '   • Profile drop location name match aana accept\n'
-
-                  '   • Pickup KM + Drop KM + Price also checked\n\n'
-
-                  '2. Smart Fare Mode (each app card-layum toggle):\n'
-
-                  '   • KM + Price mattum match aana accept (location name vendaam)\n\n'
-
-                  'Oru nerathil oru mode mattum:\n'
-
-                  '   • Smart Fare ON -> Location Profile ON-aa irundha block\n'
-
-                  '   • Location Profile ON -> Smart Fare auto OFF'
-
-                : 'Two Auto-Accept Modes available:\n\n'
-
-                  '1. Location Profile Mode:\n'
-
-                  '   • Accepts when drop location name matches your profile list\n'
-
-                  '   • Also checks Pickup KM, Drop KM, Price range\n\n'
-
-                  '2. Smart Fare Mode (toggle in each app card below):\n'
-
-                  '   • Accepts when Pickup KM + Drop KM + Price match\n'
-
-                  '   • No drop location name check needed\n\n'
-
-                  'Only ONE mode at a time:\n'
-
-                  '   • Smart Fare ON = blocked if any Location Profile is active\n'
-
-                  '   • Location Profile ON = Smart Fare turns OFF automatically',
-
-            style: TextStyle(fontSize: 12, color: isDarkMode ? const Color(0xFFB3B3B3) : const Color(0xFF4B5563), height: 1.7),
-
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _setRapidoClickDelay(delayMs),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? primaryColor.withValues(alpha: 0.18)
+                : (isDarkMode ? const Color(0xFF081224) : Colors.white),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isSelected
+                  ? primaryColor
+                  : (isDarkMode ? const Color(0xFF1E355B) : const Color(0xFFCBD5E1)),
+              width: isSelected ? 1.8 : 1.0,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: primaryColor.withValues(alpha: 0.25),
+                      blurRadius: 6,
+                      spreadRadius: 1,
+                    )
+                  ]
+                : null,
           ),
-
-          Divider(color: isDarkMode ? const Color(0xFF2A2A2A) : const Color(0xFFE2E4E8), height: 20),
-
-          const Text(
-
-            'Rapido: com.rapido.rider\n'
-
-            'Uber: com.ubercab.driver\n'
-
-            'OLA: com.olacabs.oladriver\n'
-
-            'Azhai: com.azhai.partner',
-
-            style: TextStyle(
-
-                fontSize: 10,
-
-                color: Color(0xFF555555),
-
-                fontFamily: 'monospace',
-
-                height: 1.6),
-
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 12,
+                    color: isSelected ? primaryColor : (isDarkMode ? Colors.white60 : Colors.black54),
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: isSelected ? primaryColor : AppThemeColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Text(
+                tag,
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  color: isSelected
+                      ? (isDarkMode ? Colors.white : Colors.black87)
+                      : (isDarkMode ? Colors.white38 : Colors.black45),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-
-        ],
-
+        ),
       ),
-
     );
-
   }
 
 
@@ -5841,23 +6621,126 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
   void _showSnack(String msg) {
-
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-
-      content: Text(msg, style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 14, fontWeight: FontWeight.bold)),
-
-      backgroundColor: const Color(0xFF444444),
-
+      content: Text(msg, style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
+      backgroundColor: isDarkMode ? const Color(0xFF2C2C2E) : const Color(0xFF333333),
       behavior: SnackBarBehavior.floating,
-
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-
-      duration: const Duration(seconds: 2),
-
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 48),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      duration: const Duration(seconds: 3),
     ));
-
   }
 
+}
+
+Future<void> showDevBypassRestrictionDialog(
+  BuildContext context,
+  MethodChannel channel, {
+  required String reasonCode,
+  String manufacturer = '',
+  String shellError = '',
+}) async {
+  final bool isXiaomi = reasonCode == 'XIAOMI_SECURITY_RESTRICTION';
+  final String brandLabel = manufacturer.isNotEmpty ? manufacturer : 'Android';
+
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: AppThemeColors.dialogBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: const Color(0xFFFF9800).withValues(alpha: 0.6)),
+      ),
+      title: Row(
+        children: [
+          const Icon(Icons.security_rounded, color: Color(0xFFFF9800), size: 24),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              isXiaomi
+                  ? (isTamil
+                      ? 'Redmi / Xiaomi பாதுகாப்புத் தடை'
+                      : 'Xiaomi / Redmi Security Setting Required')
+                  : (isTamil
+                      ? 'Developer Options மறைக்க முடியவில்லை'
+                      : 'Cannot Hide Developer Options Automatically'),
+              style: TextStyle(
+                color: AppThemeColors.textPrimary,
+                fontWeight: FontWeight.bold,
+                fontSize: 15.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              isXiaomi
+                  ? (isTamil
+                      ? 'உங்கள் $brandLabel (MIUI / HyperOS) போனில் பாதுகாப்புக் காரணத்திற்காக Developer Options தானாக மறையவில்லை.\n\nசரிசெய்யும் படிகள்:\n1. கீழே உள்ள "Developer Options திற" பொத்தானை அழுத்தவும்.\n2. உள்ளே "USB debugging (Security settings)" (அல்லது "Allow granting permissions and simulating input via USB debugging") என்பதை ON செய்யவும்.\n3. பின்னர் SUMMA-க்குத் திரும்பி மீண்டும் Dev Options Bypass ஆன் செய்யவும்.\n\nகுறிப்பு: உங்கள் ROM தொடர்ந்து தடுத்தால், OLA பயன்படுத்தும்போது Developer Options-ஐக் கையால் OFF செய்யலாம்.'
+                      : 'Your $brandLabel (MIUI / HyperOS) device blocked automatic hiding of Developer Options.\n\nHow to fix:\n1. Tap "Open Developer Options" below.\n2. Find and turn ON "USB debugging (Security settings)" (allow granting permissions & modifying settings).\n3. Return to SUMMA and toggle Dev Options Bypass ON again.\n\nNote: If your ROM still restricts this, you can toggle Developer Options OFF manually before opening OLA.')
+                  : (isTamil
+                      ? 'உங்கள் $brandLabel போனின் OS பாதுகாப்புக் கொள்கை ADB வழியாக Developer Options-ஐத் தானாக மறைப்பதைத் தடுக்கிறது.\n\nகீழே உள்ள "Developer Options திற" பொத்தானை அழுத்தி, OLA பயன்படுத்தும்போது தேவைப்பட்டால் கையால் OFF செய்யவும்.'
+                      : 'Your $brandLabel device OS security policy prevented hiding Developer Options automatically.\n\nTap "Open Developer Options" below to toggle it manually when using OLA.'),
+              style: TextStyle(
+                color: AppThemeColors.textSecondary,
+                fontSize: 13,
+                height: 1.45,
+              ),
+            ),
+            if (shellError.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  shellError,
+                  style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 10.5),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(
+            isTamil ? 'மூடு' : 'Close',
+            style: TextStyle(color: AppThemeColors.textSecondary),
+          ),
+        ),
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFFF9800),
+            foregroundColor: Colors.black,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          icon: const Icon(Icons.developer_mode_rounded, size: 17),
+          label: Text(
+            isTamil ? 'Developer Options திற' : 'Open Developer Options',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+          ),
+          onPressed: () {
+            Navigator.pop(ctx);
+            channel.invokeMethod('openDeveloperOptions');
+          },
+        ),
+      ],
+    ),
+  );
 }
 
 
@@ -5875,8 +6758,9 @@ enum DataFilter { all, withData, withoutData }
 
 
 class RideHistoryPage extends StatefulWidget {
+  final bool isEmbeddedTab;
 
-  const RideHistoryPage({super.key});
+  const RideHistoryPage({super.key, this.isEmbeddedTab = false});
 
 
 
@@ -5894,18 +6778,66 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
   bool _loading = true;
 
-  DataFilter _currentFilter = DataFilter.all;
+  bool _showDebugFilter = kDebugMode;
+
+  int _titleTapCount = 0;
+
+  DateTime? _lastTitleTapTime;
+
+  DataFilter _currentFilter = kDebugMode ? DataFilter.all : DataFilter.withData;
+
+  void refreshHistory() => _loadHistory();
+
+  void _handleTitleTap() {
+    final now = DateTime.now();
+    if (_lastTitleTapTime == null ||
+        now.difference(_lastTitleTapTime!) > const Duration(seconds: 2)) {
+      _titleTapCount = 1;
+    } else {
+      _titleTapCount++;
+    }
+    _lastTitleTapTime = now;
+
+    if (_titleTapCount >= 5) {
+      _titleTapCount = 0;
+      _lastTitleTapTime = null;
+      setState(() {
+        _showDebugFilter = !_showDebugFilter;
+        if (!_showDebugFilter) {
+          _currentFilter = DataFilter.withData;
+        }
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _showDebugFilter
+                ? (isTamil ? '🛠️ Debug Filter இயக்கப்பட்டது' : '🛠️ Debug Filter Enabled')
+                : (isTamil ? 'Debug Filter மறைக்கப்பட்டது' : 'Debug Filter Hidden'),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          duration: const Duration(seconds: 2),
+          backgroundColor: _showDebugFilter ? const Color(0xFF2563EB) : const Color(0xFF334155),
+        ),
+      );
+    }
+  }
 
 
+
+  final ScrollController _historyScrollController = ScrollController();
 
   @override
-
   void initState() {
-
     super.initState();
-
     _loadHistory();
+  }
 
+  @override
+  void dispose() {
+    _historyScrollController.dispose();
+    super.dispose();
   }
 
 
@@ -6250,7 +7182,20 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
 
 
-    final acceptedList = periodRides.where((r) => r['status'] == 'ACCEPTED').toList();
+    final DataFilter effectiveFilter = _showDebugFilter ? _currentFilter : DataFilter.withData;
+
+    final filtered = periodRides.where((item) {
+      final bool hasValidData = _isRideDataValid(item);
+
+      if (effectiveFilter == DataFilter.withData && !hasValidData) return false;
+      if (effectiveFilter == DataFilter.withoutData && hasValidData) return false;
+
+      return true;
+    }).toList();
+
+    final summarySource = effectiveFilter == DataFilter.withData ? filtered : periodRides;
+
+    final acceptedList = summarySource.where((r) => r['status'] == 'ACCEPTED').toList();
 
     final int acceptedCount = acceptedList.length;
 
@@ -6263,17 +7208,6 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
       return sum + (fare > 0 ? fare : 0) + (tip > 0 ? tip : 0);
 
     });
-
-
-
-    final filtered = periodRides.where((item) {
-      final bool hasValidData = _isRideDataValid(item);
-
-      if (_currentFilter == DataFilter.withData && !hasValidData) return false;
-      if (_currentFilter == DataFilter.withoutData && hasValidData) return false;
-
-      return true;
-    }).toList();
 
 
 
@@ -6300,11 +7234,11 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
                 )
 
               : ListView.builder(
-
+                  controller: _historyScrollController,
+                  primary: false,
+                  physics: const AlwaysScrollableScrollPhysics(),
                   itemCount: filtered.length,
-
                   itemBuilder: (context, index) => _buildRideCard(filtered[index]),
-
                 ),
 
         ),
@@ -6323,7 +7257,17 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
     final dt = DateTime.fromMillisecondsSinceEpoch(item['timestamp'] ?? 0);
 
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    final dateStr = '${dt.day.toString().padLeft(2, '0')} ${months[dt.month - 1]}';
+
     final timeStr = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+    final dateTimeStr = '$dateStr • $timeStr';
+
+    final String skipReason = (item['skipReason'] ?? '').toString().trim();
+
+    final bool isAutoDeclined = item['autoDeclined'] == true;
 
 
 
@@ -6431,47 +7375,123 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
         children: [
 
-          Container(
+          Row(
 
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
-            decoration: BoxDecoration(
+            crossAxisAlignment: CrossAxisAlignment.center,
 
-              color: const Color(0xFFF0F0F5),
+            children: [
 
-              borderRadius: BorderRadius.circular(12),
+              Row(
 
-            ),
+                mainAxisSize: MainAxisSize.min,
 
-            child: Row(
+                children: [
 
-              mainAxisSize: MainAxisSize.min,
+                  Container(
 
-              children: [
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
 
-                Text(appInfo.emoji, style: const TextStyle(fontSize: 12)),
+                    decoration: BoxDecoration(
 
-                const SizedBox(width: 6),
+                      color: const Color(0xFFF0F0F5),
 
-                Text(
+                      borderRadius: BorderRadius.circular(12),
 
-                  appInfo.name,
+                    ),
 
-                  style: const TextStyle(
+                    child: Row(
 
-                    color: Colors.black87,
+                      mainAxisSize: MainAxisSize.min,
 
-                    fontSize: 12,
+                      children: [
 
-                    fontWeight: FontWeight.w600,
+                        Text(appInfo.emoji, style: const TextStyle(fontSize: 12)),
+
+                        const SizedBox(width: 6),
+
+                        Text(
+
+                          appInfo.name,
+
+                          style: const TextStyle(
+
+                            color: Colors.black87,
+
+                            fontSize: 12,
+
+                            fontWeight: FontWeight.w600,
+
+                          ),
+
+                        ),
+
+                      ],
+
+                    ),
 
                   ),
 
+                  if (isAutoDeclined) ...[
+
+                    const SizedBox(width: 6),
+
+                    Container(
+
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+
+                      decoration: BoxDecoration(
+
+                        color: Colors.red.shade50,
+
+                        borderRadius: BorderRadius.circular(8),
+
+                        border: Border.all(color: Colors.red.shade300),
+
+                      ),
+
+                      child: Text(
+
+                        'Auto Declined',
+
+                        style: TextStyle(
+
+                          color: Colors.red.shade700,
+
+                          fontSize: 10,
+
+                          fontWeight: FontWeight.bold,
+
+                        ),
+
+                      ),
+
+                    ),
+
+                  ],
+
+                ],
+
+              ),
+
+              Text(
+
+                dateTimeStr,
+
+                style: TextStyle(
+
+                  color: Colors.grey.shade500,
+
+                  fontSize: 11,
+
+                  fontWeight: FontWeight.w500,
+
                 ),
 
-              ],
+              ),
 
-            ),
+            ],
 
           ),
 
@@ -6715,33 +7735,127 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
               const SizedBox(width: 12),
 
-              Expanded(
+              if (isAccepted || skipReason.isEmpty)
 
-                child: Container(
+                Expanded(
 
-                  height: 48,
+                  child: Container(
 
-                  decoration: BoxDecoration(
+                    height: 48,
 
-                    color: isAccepted ? const Color(0xFFFFCC00) : Colors.grey.shade200,
+                    decoration: BoxDecoration(
 
-                    borderRadius: BorderRadius.circular(24),
+                      color: isAccepted ? const Color(0xFFFFCC00) : Colors.grey.shade200,
+
+                      borderRadius: BorderRadius.circular(24),
+
+                    ),
+
+                    alignment: Alignment.center,
+
+                    child: Text(
+
+                      isAccepted ? 'ACCEPTED' : (item['status'] ?? 'DETECTED'),
+
+                      style: TextStyle(
+
+                        color: isAccepted ? const Color(0xFF1E2026) : Colors.grey.shade600,
+
+                        fontSize: 16,
+
+                        fontWeight: FontWeight.bold,
+
+                      ),
+
+                    ),
 
                   ),
 
-                  alignment: Alignment.center,
+                )
 
-                  child: Text(
+              else
 
-                    isAccepted ? 'ACCEPTED' : (item['status'] ?? 'DETECTED'),
+                Expanded(
 
-                    style: TextStyle(
+                  child: Container(
 
-                      color: isAccepted ? const Color(0xFF1E2026) : Colors.grey.shade600,
+                    constraints: const BoxConstraints(minHeight: 48),
 
-                      fontSize: 16,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
 
-                      fontWeight: FontWeight.bold,
+                    decoration: BoxDecoration(
+
+                      color: Colors.grey.shade100,
+
+                      borderRadius: BorderRadius.circular(24),
+
+                      border: Border.all(color: Colors.grey.shade300),
+
+                    ),
+
+                    child: Row(
+
+                      children: [
+
+                        Container(
+
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+
+                          decoration: BoxDecoration(
+
+                            color: Colors.grey.shade300,
+
+                            borderRadius: BorderRadius.circular(12),
+
+                          ),
+
+                          child: Text(
+
+                            item['status'] ?? 'SKIPPED',
+
+                            style: TextStyle(
+
+                              color: Colors.grey.shade800,
+
+                              fontSize: 11,
+
+                              fontWeight: FontWeight.bold,
+
+                            ),
+
+                          ),
+
+                        ),
+
+                        const SizedBox(width: 10),
+
+                        Expanded(
+
+                          child: Text(
+
+                            skipReason,
+
+                            style: TextStyle(
+
+                              color: Colors.red.shade700,
+
+                              fontSize: 13,
+
+                              fontWeight: FontWeight.w600,
+
+                              height: 1.3,
+
+                            ),
+
+                            maxLines: 2,
+
+                            overflow: TextOverflow.ellipsis,
+
+                          ),
+
+                        ),
+
+                      ],
 
                     ),
 
@@ -6749,25 +7863,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
                 ),
 
-              ),
-
             ],
-
-          ),
-
-          const SizedBox(height: 8),
-
-          Align(
-
-            alignment: Alignment.centerRight,
-
-            child: Text(
-
-              '$timeStr • ${item['appName']}',
-
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 10),
-
-            ),
 
           ),
 
@@ -6792,8 +7888,21 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
       child: Scaffold(
 
         appBar: AppBar(
-
-          title: Text(t('Ride History'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          automaticallyImplyLeading: !widget.isEmbeddedTab,
+          leading: widget.isEmbeddedTab
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context),
+                ),
+          title: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _handleTitleTap,
+            child: Text(
+              t('Ride History'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
 
           backgroundColor: const Color(0xFF1A1A1A),
 
@@ -6849,59 +7958,60 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
                 children: [
 
-                  Padding(
+                  if (_showDebugFilter)
+                    Padding(
 
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
 
-                    child: SizedBox(
+                      child: SizedBox(
 
-                      width: double.infinity,
+                        width: double.infinity,
 
-                      child: SegmentedButton<DataFilter>(
+                        child: SegmentedButton<DataFilter>(
 
-                        segments: [
+                          segments: [
 
-                          ButtonSegment(value: DataFilter.all, label: Text(t('All'))),
+                            ButtonSegment(value: DataFilter.all, label: Text(t('All'))),
 
-                          ButtonSegment(value: DataFilter.withData, label: Text(t('Valid Data'))),
+                            ButtonSegment(value: DataFilter.withData, label: Text(t('Valid Data'))),
 
-                          ButtonSegment(value: DataFilter.withoutData, label: Text('No Data')),
+                            ButtonSegment(value: DataFilter.withoutData, label: Text('No Data')),
 
-                        ],
+                          ],
 
-                        selected: {_currentFilter},
+                          selected: {_currentFilter},
 
-                        onSelectionChanged: (newSelection) {
+                          onSelectionChanged: (newSelection) {
 
-                          setState(() {
+                            setState(() {
 
-                            _currentFilter = newSelection.first;
+                              _currentFilter = newSelection.first;
 
-                          });
+                            });
 
-                        },
+                          },
 
-                        style: SegmentedButton.styleFrom(
+                          style: SegmentedButton.styleFrom(
 
-                          backgroundColor: Colors.transparent,
+                            backgroundColor: Colors.transparent,
 
-                          selectedBackgroundColor: const Color(0xFFFFCC00),
+                            selectedBackgroundColor: const Color(0xFFFFCC00),
 
-                          selectedForegroundColor: Colors.black,
+                            selectedForegroundColor: Colors.black,
 
-                          foregroundColor: Colors.white70,
+                            foregroundColor: Colors.white70,
 
-                          side: const BorderSide(color: Color(0xFF333333)),
+                            side: const BorderSide(color: Color(0xFF333333)),
 
-                          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                            textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+
+                          ),
 
                         ),
 
                       ),
 
                     ),
-
-                  ),
 
                   Expanded(
 

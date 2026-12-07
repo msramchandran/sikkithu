@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:android_id/android_id.dart'; // 🔒 Device Binding
+import 'widgets/app_update_dialog.dart';
 import 'main.dart'; // To navigate to HomePage
 
 class LoginPage extends StatefulWidget {
@@ -14,20 +17,35 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final TextEditingController _idController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _loadSavedId();
+    _loadSavedData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForAppUpdate();
+    });
   }
 
-  Future<void> _loadSavedId() async {
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedId = prefs.getString('driverId');
-    if (savedId != null && savedId.isNotEmpty) {
-      _idController.text = savedId;
+    final savedName = prefs.getString('driverName') ?? '';
+    final savedPhone = prefs.getString('driverPhone') ?? prefs.getString('driverId') ?? '';
+    if (savedName.isNotEmpty) {
+      _nameController.text = savedName;
+    }
+    if (savedPhone.isNotEmpty && RegExp(r'^\d{10}$').hasMatch(savedPhone)) {
+      _phoneController.text = savedPhone;
     }
   }
 
@@ -37,11 +55,48 @@ class _LoginPageState extends State<LoginPage> {
     return String.fromCharCodes(Iterable.generate(16, (_) => chars.codeUnitAt(rnd.nextInt(chars.length))));
   }
 
+  // 🔒 Device Binding: ANDROID_ID எடு (Reinstall செய்தாலும் மாறாது)
+  Future<String> _getDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      const androidIdPlugin = AndroidId();
+      final id = await androidIdPlugin.getId();
+      if (id != null && id.isNotEmpty) {
+        await prefs.setString('deviceId', id);
+        return id;
+      }
+    } catch (e) {
+      debugPrint('[DeviceId] AndroidId error: $e');
+    }
+    // Fallback: SharedPreferences-ல் சேமித்த ID பயன்படுத்து
+    String fallback = prefs.getString('deviceId') ?? '';
+    if (fallback.isEmpty) {
+      fallback = _generateDeviceId();
+      await prefs.setString('deviceId', fallback);
+    }
+    return fallback;
+  }
+
   Future<void> _login() async {
-    final driverId = _idController.text.trim();
-    if (driverId.isEmpty) {
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+
+    if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your Driver ID')),
+        const SnackBar(
+          content: Text('Please enter your Name'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    if (phone.isEmpty || !RegExp(r'^\d{10}$').hasMatch(phone)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid 10-digit Mobile Number'),
+          backgroundColor: Colors.redAccent,
+        ),
       );
       return;
     }
@@ -50,11 +105,9 @@ class _LoginPageState extends State<LoginPage> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      String deviceId = prefs.getString('deviceId') ?? '';
-      if (deviceId.isEmpty) {
-        deviceId = _generateDeviceId();
-        await prefs.setString('deviceId', deviceId);
-      }
+
+      // 🔒 Device Binding: ANDROID_ID எடு (random ID அல்ல)
+      final deviceId = await _getDeviceId();
 
       String appVersion = '1.0.0';
       try {
@@ -66,7 +119,9 @@ class _LoginPageState extends State<LoginPage> {
         Uri.parse('http://43.205.135.3:3000/api/clicker-login'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
-          'driver_id': driverId,
+          'name': name,
+          'phone': phone,
+          'driver_id': phone, // Mobile Number IS the ID!
           'device_id': deviceId,
           'app_version': appVersion,
         }),
@@ -75,9 +130,11 @@ class _LoginPageState extends State<LoginPage> {
       final data = jsonDecode(response.body);
 
       if (data['status'] == 'success') {
-        // Save login state
+        // Save login state & driver details
         await prefs.setBool('isLoggedIn', true);
-        await prefs.setString('driverId', driverId);
+        await prefs.setString('driverId', phone);
+        await prefs.setString('driverPhone', phone);
+        await prefs.setString('driverName', name);
 
         if (mounted) {
           Navigator.pushReplacement(
@@ -85,24 +142,145 @@ class _LoginPageState extends State<LoginPage> {
             MaterialPageRoute(builder: (context) => const HomePage()),
           );
         }
+      } else if (data['isUpdateRequired'] == true ||
+          (data['message'] != null && data['message'].toString().toLowerCase().contains('outdated'))) {
+        // 🚀 புதிய Update உள்ளது — In-App APK Download & Install Dialog காட்டு
+        final latestVer = (data['latestVersion'] ?? '').toString();
+        final apkUrl = (data['apkUrl'] ?? '').toString();
+        if (mounted) {
+          AppUpdateDialog.show(context, latestVersion: latestVer, apkUrl: apkUrl);
+        }
       } else if (data['status'] == 'blocked') {
-        _showBlockedDialog(data['message'] ?? 'You have reached the trip limit. Please contact Admin.');
+        _showBlockedDialog(data['message'] ?? 'Your access has been blocked. Please contact Admin.');
+      } else if (data['status'] == 'device_conflict') {
+        // 🔒 இந்த device வேற phone-கிட்ட bind — registered phone காண்பி
+        final regPhone = data['registeredPhone']?.toString() ?? '';
+        final regName = data['registeredName']?.toString() ?? 'Driver';
+        if (mounted) _showRegisteredPhoneDialog(registeredPhone: regPhone, registeredName: regName);
+      } else if (data['status'] == 'phone_conflict') {
+        // 🔒 இந்த phone வேற device-ல் bind
+        if (mounted) {
+          _showBlockedDialog(
+            data['error'] ?? 'இந்த மொபைல் நம்பர் வேற கருவியில் பதிவாகியுள்ளது. Admin-ஐ தொடர்பு கொள்ளவும்.',
+          );
+        }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message'] ?? 'Login failed')),
+            SnackBar(
+              content: Text(data['message'] ?? data['error'] ?? 'Login failed'),
+              backgroundColor: Colors.redAccent,
+            ),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Network error: $e')),
+          SnackBar(
+            content: Text('Network error: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  // 🔒 Dialog: இந்த device-ல் ஏற்கனவே பதிவான phone number காண்பி
+  void _showRegisteredPhoneDialog({
+    required String registeredPhone,
+    required String registeredName,
+  }) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1A1A1A),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Row(
+            children: [
+              Icon(Icons.phone_android, color: Color(0xFF00E5FF), size: 28),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'இந்த போனின் பதிவு விவரம்',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'இந்த போனில் ஏற்கனவே பதிவு செய்யப்பட்ட விவரம்:',
+                style: TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F1B33),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.4)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '👤 பெயர்: $registeredName',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '📱 மொபைல்: $registeredPhone',
+                      style: const TextStyle(
+                        color: Color(0xFF00C853),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'இந்த மொபைல் நம்பரைப் பயன்படுத்தி Login செய்யவும்.',
+                style: TextStyle(color: Colors.white54, fontSize: 12),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('மூடு', style: TextStyle(color: Colors.white54)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00C853),
+                foregroundColor: Colors.black,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () {
+                Navigator.pop(context);
+                // Phone field-ல் registered phone auto-fill செய்
+                _phoneController.text = registeredPhone;
+              },
+              child: const Text(
+                'இந்த ID பயன்படுத்து',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _showBlockedDialog(String message) {
@@ -141,81 +319,204 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // 🚀 Login Page-ல் ஆப் பதிப்பைச் சோதித்தல்
+  Future<void> _checkForAppUpdate() async {
+    try {
+      String currentAppVersion = '1.0.3';
+      try {
+        final info = await PackageInfo.fromPlatform();
+        if (info.version.isNotEmpty) currentAppVersion = info.version;
+      } catch (_) {}
+
+      final response = await http
+          .get(Uri.parse('http://43.205.135.3:3000/api/clicker-version'))
+          .timeout(const Duration(seconds: 8));
+
+      if (response.statusCode == 200 && mounted) {
+        final data = jsonDecode(response.body);
+        final latestVersion = (data['latestVersion'] ?? '1.0.0').toString();
+        final apkUrl = (data['apkUrl'] ?? '').toString();
+
+        if (_isVersionOlder(currentAppVersion, latestVersion)) {
+          AppUpdateDialog.show(context, latestVersion: latestVersion, apkUrl: apkUrl);
+        }
+      }
+    } catch (e) {
+      debugPrint('Login check update error: $e');
+    }
+  }
+
+  bool _isVersionOlder(String current, String latest) {
+    List<int> parse(String v) => v.split('.').map((s) => int.tryParse(s) ?? 0).toList();
+    final c = parse(current);
+    final l = parse(latest);
+    for (int i = 0; i < 3; i++) {
+      final cv = i < c.length ? c[i] : 0;
+      final lv = i < l.length ? l[i] : 0;
+      if (cv < lv) return true;
+      if (cv > lv) return false;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F0F),
+      backgroundColor: const Color(0xFF070D18),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Icon(Icons.speed, size: 80, color: Color(0xFFFFCC00)),
-              const SizedBox(height: 24),
-              const Text(
-                'Way 2 Right path',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Enter your Driver ID to continue',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white54,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 48),
-              TextField(
-                controller: _idController,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  labelText: 'Driver ID',
-                  labelStyle: const TextStyle(color: Colors.white54),
-                  filled: true,
-                  fillColor: const Color(0xFF1A1A1A),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  prefixIcon: const Icon(Icons.badge, color: Color(0xFFFFCC00)),
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFCC00),
-                    foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 130,
+                    height: 130,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF00E5FF).withOpacity(0.35),
+                          blurRadius: 24,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: Image.asset(
+                        'assets/images/assist_pro_logo.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                  onPressed: _isLoading ? null : _login,
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.black)
-                      : const Text(
-                          'LOGIN',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                const Text(
+                  'SUMMA',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Enter your Name & Mobile number to continue',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 36),
+
+                // 1. Name Input Field
+                TextField(
+                  controller: _nameController,
+                  textCapitalization: TextCapitalization.words,
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                  decoration: InputDecoration(
+                    labelText: 'Enter your Name',
+                    labelStyle: const TextStyle(color: Colors.white54),
+                    filled: true,
+                    fillColor: const Color(0xFF131E2F),
+                    prefixIcon: const Icon(Icons.person_outline, color: Color(0xFF00E5FF)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF1E2F47)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF1E2F47)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF00E5FF), width: 1.5),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // 2. Mobile Number Input Field (10 Digits)
+                TextField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  maxLength: 10,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    labelText: 'Enter your 10-digit Mobile Number',
+                    labelStyle: const TextStyle(color: Colors.white54, letterSpacing: 0),
+                    filled: true,
+                    fillColor: const Color(0xFF131E2F),
+                    prefixIcon: const Icon(Icons.phone_android_outlined, color: Color(0xFF00C853)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF1E2F47)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF1E2F47)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF00C853), width: 1.5),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Login Button
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF00C853),
+                      foregroundColor: Colors.black,
+                      elevation: 4,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: _isLoading ? null : _login,
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.5),
+                          )
+                        : const Text(
+                            'LOGIN',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-

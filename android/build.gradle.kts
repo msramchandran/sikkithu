@@ -1,5 +1,6 @@
 allprojects {
     repositories {
+        maven { url = uri("${rootProject.projectDir}/repo") }
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }
@@ -23,3 +24,4 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+

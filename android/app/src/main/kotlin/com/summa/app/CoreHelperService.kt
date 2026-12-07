@@ -1,4 +1,4 @@
-package com.example.autoclicker
+package com.summa.app
 
 
 
@@ -60,6 +60,7 @@ import androidx.core.app.NotificationCompat
 import android.graphics.Bitmap
 import android.graphics.ColorSpace
 import android.view.Display
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.Executors
 import com.google.mlkit.vision.common.InputImage
@@ -86,15 +87,19 @@ data class AppConfig(
 
 
 
-class RapidoAutoClickService : AccessibilityService() {
+class CoreHelperService : AccessibilityService() {
 
 
 
     companion object {
 
-        private const val TAG = "AutoClicker"
+        private const val TAG = "SummaApp"
+        private const val UBER_DEBUG_TAG = "UBER_DEBUG"
+        private const val RAPIDO_DEBUG_TAG = "RAPIDO_DEBUG"
+        private const val UBER_LOG_THROTTLE_MS = 1500L
+        private const val UBER_OCR_THROTTLE_MS = 900L
 
-        const val PREFS_NAME = "AutoClickerPrefs"
+        const val PREFS_NAME = "SummaPrefs"
 
         const val KEY_TOTAL_ACCEPTED = "totalAccepted"
 
@@ -102,7 +107,7 @@ class RapidoAutoClickService : AccessibilityService() {
 
         private const val NOTIFICATION_ID = 1001
 
-        private const val CHANNEL_ID = "auto_clicker_channel"
+        private const val CHANNEL_ID = "summa_service_channel"
 
 
 
@@ -132,9 +137,9 @@ class RapidoAutoClickService : AccessibilityService() {
 
                 displayName = "Uber",
 
-                // Black "Match" button (as seen in screenshot)
+                // Black "Match" / "Confirm" / "Accept" button
 
-                acceptButtonKeywords = listOf("match"),
+                acceptButtonKeywords = listOf("match", "confirm", "accept", "tap to accept"),
 
                 prefKeyEnabled = "enabled_uber",
 
@@ -188,13 +193,29 @@ class RapidoAutoClickService : AccessibilityService() {
 
                 prefKeyLocation = "location_zomato"
 
+            ),
+
+            AppConfig(
+
+                packageName = "com.theporter.android.driverapp",
+
+                displayName = "Porter",
+
+                // Blue pill slider with >> handle and "Accept in 3s/2s/1s" countdown
+
+                acceptButtonKeywords = listOf("accept in", "slide to accept", "swipe to accept", "accept"),
+
+                prefKeyEnabled = "enabled_porter",
+
+                prefKeyLocation = "location_porter"
+
             )
 
         )
 
 
 
-        var instance: RapidoAutoClickService? = null
+        var instance: CoreHelperService? = null
 
         var onRideAccepted: ((String, String, Double) -> Unit)? = null
 
@@ -202,6 +223,63 @@ class RapidoAutoClickService : AccessibilityService() {
 
         var onRideDetected: ((String, String) -> Unit)? = null
         var onRideEvent: ((Map<String, Any>) -> Unit)? = null
+        var onAdbAutoSetupUpdate: ((Map<String, Any>) -> Unit)? = null
+
+        private val WHITESPACE_REGEX = Regex("\\s+")
+
+        // Strict exact-match sets (EN + TA) for vehicle/service category badges
+        private val RAPIDO_SKIPPED_VEHICLE_KEYWORDS = setOf(
+            // Auto (EN)
+            "auto", "auto priority", "auto share", "auto parcel", "auto pet", "auto boost","go to",
+            "auto extra duty", "auto extra-duty", "extra duty","auto xtra-duty","xtra duty","auto xtra duty",
+            "rapido auto", "rapido priority", "rapido parcel", "priority", "parcel",
+            // Auto (TA)
+            "ஆட்டோ", "ஆட்டோ பிரியாரிட்டி", "ஆட்டோ பார்சல்", "ஆட்டோ ஷேர்","கோ டு","நிராகரி",
+            "ஆட்டோ எக்ஸ்ட்ரா டியூட்டி", "எக்ஸ்ட்ரா டியூட்டி",
+            "பிரியாரிட்டி", "பார்சல்", "ராபிடோ ஆட்டோ",
+            // Cab (EN)
+            "cab", "cab economy", "cab priority", "cab premium", "cab xl",
+            "cab non ac", "cab non-ac", "cab ac", "cab sedan", "cab suv",
+            "cab intercity", "cab outstation", "cab rental", "cab airport",
+            "cab economy airport", "cab pet", "non ac", "non-ac", "ac",
+            // Cab (TA)
+            "கேப்", "கேப் எகானமி", "கேப் பிரியாரிட்டி", "கேப் பிரீமியம்", "கேப் எக்ஸ்எல்",
+            "கேப் இன்டர்சிட்டி", "கேப் அவுட்ஸ்டேஷன்", "கேப் ரென்டல்", "கேப் ஏர்போர்ட்",
+            // Bike (EN/TA)
+            "bike", "bike taxi", "bike boost", "bike pink", "rapido bike","scooty","rapido scooty","",
+            "பைக்", "பைக் டாக்ஸி", "ராபிடோ பைக்"
+        )
+
+        private val OLA_SKIPPED_VEHICLE_KEYWORDS = setOf(
+            // Auto (EN)
+            "auto", "ola auto", "auto priority", "auto parcel", "share auto","auto economy",
+            // Auto (TA)
+            "ஆட்டோ", "ஓலா ஆட்டோ", "ஆட்டோ பிரியாரிட்டி", "ஆட்டோ பார்சல்",
+            // Cab (EN)
+            "mini", "prime", "prime sedan", "prime suv", "prime plus", "prime play",
+            "book any", "lux", "sedan", "suv", "cab", "rental", "rentals",
+            "outstation", "intercity", "ola mini", "ola prime", "ola cab",
+            // Cab (TA)
+            "மினி", "பிரைம்", "பிரைம் செடான்", "பிரைம் எஸ்யூவி", "செடான்", "எஸ்யூவி",
+            "கேப்", "ரென்டல்", "அவுட்ஸ்டேஷன்", "இன்டர்சிட்டி", "ஓலா கேப்",
+            // Bike / Parcel (EN/TA)
+            "bike", "ola bike", "parcel", "ola parcel",
+            "பைக்", "ஓலா பைக்", "பார்சல்"
+        )
+
+        private fun normalizeVehicleCategoryText(text: String): String =
+            text.trim().replace(WHITESPACE_REGEX, " ").lowercase(Locale.ROOT)
+
+        private fun formatUnicodeCodePoints(text: String): String {
+            val parts = ArrayList<String>(text.length)
+            var i = 0
+            while (i < text.length) {
+                val cp = Character.codePointAt(text, i)
+                parts.add(String.format(Locale.ROOT, "U+%04X", cp))
+                i += Character.charCount(cp)
+            }
+            return parts.joinToString(",")
+        }
 
     }
 
@@ -217,6 +295,7 @@ class RapidoAutoClickService : AccessibilityService() {
 
     // Per-app cooldown tracker
     private val cooldowns = mutableMapOf<String, Long>()
+    private val declineCooldowns = mutableMapOf<String, Long>()
     private val lastDetectTimes = mutableMapOf<String, Long>()
 
     // Reusable Handler for humanized delayed clicks (avoids blocking onAccessibilityEvent thread)
@@ -228,6 +307,17 @@ class RapidoAutoClickService : AccessibilityService() {
     }
     private val ocrExecutor = Executors.newSingleThreadExecutor()
     private val isUberOcrRunning = AtomicBoolean(false)
+    @Volatile private var lastUberEventLogMs = 0L
+    @Volatile private var lastUberSkipLogMs = 0L
+    @Volatile private var lastUberDumpLogMs = 0L
+    @Volatile private var lastUberOverlayLogMs = 0L
+    @Volatile private var lastUberOcrScanMs = 0L
+
+    private fun shouldLogUber(now: Long, lastMs: Long): Boolean = (now - lastMs) >= UBER_LOG_THROTTLE_MS
+    private val adbAutoSetupController by lazy { AdbAutoSetupController(this) }
+
+    fun startAdbAutoSetup(): Boolean = adbAutoSetupController.start()
+    fun stopAdbAutoSetup() = adbAutoSetupController.stopByUser()
 
 
 
@@ -244,8 +334,6 @@ class RapidoAutoClickService : AccessibilityService() {
     private var hudContainer: LinearLayout? = null
 
     private var hudStatusText: TextView? = null
-
-    private var hudOffButton: TextView? = null
 
     private var isHudAttached = false
 
@@ -273,7 +361,7 @@ class RapidoAutoClickService : AccessibilityService() {
             // 2. Safe notification channel & notification
             try {
                 createNotificationChannel()
-                updateNotification("Monitoring Rapido • Uber • OLA • Azhai • Zomato")
+                updateNotification(" Currently Accessibility is:use bank apps please turn off   ")
             } catch (t: Throwable) {
                 Log.w(TAG, "Initial notification notice: ${t.message}")
             }
@@ -304,6 +392,10 @@ class RapidoAutoClickService : AccessibilityService() {
     override fun onDestroy() {
         super.onDestroy()
         instance = null
+
+        try {
+            adbAutoSetupController.destroy()
+        } catch (e: Exception) {}
 
         try {
             ocrExecutor.shutdown()
@@ -354,7 +446,7 @@ class RapidoAutoClickService : AccessibilityService() {
         // 1. Live Status Text View (Left side)
         val screenW = resources.displayMetrics.widthPixels
         hudStatusText = TextView(this).apply {
-            text = "🧭 Way 2 Right path"
+            text = "🧭 SUMMA"
             setTextColor(Color.WHITE)
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
@@ -371,43 +463,12 @@ class RapidoAutoClickService : AccessibilityService() {
             background = stBg
         }
 
-        // Spacer between status and button
-        val spacer = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(10, 1)
-        }
-
-        // 2. OFF Accessibility Button (Right side)
-        hudOffButton = TextView(this).apply {
-            text = "⏻ OFF accessibility"
-            setTextColor(Color.WHITE)
-            textSize = 11f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setPadding(18, 10, 18, 10)
-            val btnBg = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 24f
-                setColor(Color.parseColor("#C62828")) // Distinct Red Button
-                setStroke(1, Color.parseColor("#FF5252"))
-            }
-            background = btnBg
-            setOnClickListener {
-                disableForBanking(this@RapidoAutoClickService)
-            }
-        }
-
         val statusParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        val buttonParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
 
         hudContainer?.addView(hudStatusText, statusParams)
-        hudContainer?.addView(spacer)
-        hudContainer?.addView(hudOffButton, buttonParams)
 
 
 
@@ -560,9 +621,9 @@ class RapidoAutoClickService : AccessibilityService() {
 
                         Toast.makeText(
 
-                            this@RapidoAutoClickService,
+                            this@CoreHelperService,
 
-                            "🧭 Way 2 Right path இயங்குகிறது. அணைக்க '⏻ OFF accessibility' தட்டவும்.",
+                            "🧭 Assist Pro இயங்குகிறது.",
 
                             Toast.LENGTH_SHORT
 
@@ -703,9 +764,17 @@ class RapidoAutoClickService : AccessibilityService() {
 
 
     private var lastOlaBypassCheckTime = 0L
+    private var lastDebugBypassSkipLogTime = 0L
 
     private fun checkAndApplyOlaDevBypass() {
         val now = System.currentTimeMillis()
+        if (AdbManager.isDebugBuild(this)) {
+            if (now - lastDebugBypassSkipLogTime >= 10000L) {
+                lastDebugBypassSkipLogTime = now
+                Log.d(TAG, "Debug build detected — skipping silent Ola Developer Option auto-bypass")
+            }
+            return
+        }
         if (now - lastOlaBypassCheckTime < 2500L) return
         lastOlaBypassCheckTime = now
 
@@ -719,6 +788,11 @@ class RapidoAutoClickService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         try {
+            if (adbAutoSetupController.isActive) {
+                adbAutoSetupController.onAccessibilityEvent(event)
+                return
+            }
+
             val pkg = event.packageName?.toString() ?: return
 
         // Auto-silence Developer Options check if Ola is open
@@ -734,6 +808,12 @@ class RapidoAutoClickService : AccessibilityService() {
 
         if (appConfig == null) {
 
+            // Outside-App Uber Ride Overlay Popup check (ignores SUMMA self-events & small floating bubbles)
+            if (pkg != packageName) {
+                val p = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                checkAndTriggerUberOverlayOcr(pkg, System.currentTimeMillis(), p)
+            }
+
             // Keep HUD steady on screen — do NOT hide on non-target system events
 
             
@@ -741,15 +821,47 @@ class RapidoAutoClickService : AccessibilityService() {
 
         }
 
+        val isUberEvent = appConfig.packageName == "com.ubercab.driver"
+        val nowEventLog = System.currentTimeMillis()
+        if (isUberEvent && shouldLogUber(nowEventLog, lastUberEventLogMs)) {
+            lastUberEventLogMs = nowEventLog
+            val winCount = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                windows?.size ?: -1
+            } else -1
+            Log.d(
+                UBER_DEBUG_TAG,
+                "EVENT pkg=$pkg type=${AccessibilityEvent.eventTypeToString(event.eventType)} windows=$winCount"
+            )
+        }
+
 
 
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+        // Subscription / Admin Free Access Lock Check
+        val isFreeByAdmin = prefs.getBoolean("isFreeByAdmin", false)
+        val subscriptionExpiryMs = prefs.getLong("subscriptionExpiryMs", 0L)
+        val isAppPurchased = prefs.getBoolean("isAppPurchased", false)
+        val hasActiveSubscription = isFreeByAdmin ||
+            (if (subscriptionExpiryMs > 0L) subscriptionExpiryMs > System.currentTimeMillis() else isAppPurchased)
 
+        if (!hasActiveSubscription) {
+            if (isUberEvent && shouldLogUber(nowEventLog, lastUberSkipLogMs)) {
+                lastUberSkipLogMs = nowEventLog
+                Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: no active subscription")
+            }
+            updateHUD("🔒 Subscribe to Continue", "#88E53935", true)
+            return
+        }
 
         // Check if this specific app's auto-click is enabled by user
 
         if (!prefs.getBoolean(appConfig.prefKeyEnabled, false)) {
+
+            if (isUberEvent && shouldLogUber(nowEventLog, lastUberSkipLogMs)) {
+                lastUberSkipLogMs = nowEventLog
+                Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: enabled_uber=false")
+            }
 
             updateHUD("⏸ Disabled", "#88000000", true)
 
@@ -771,18 +883,13 @@ class RapidoAutoClickService : AccessibilityService() {
         val isSmartFareMode = prefs.getBoolean("${appId}_smartFareMode", false)
 
         if (!isSmartFareMode && targetLocations.isEmpty()) {
+            if (isUberEvent && shouldLogUber(nowEventLog, lastUberSkipLogMs)) {
+                lastUberSkipLogMs = nowEventLog
+                Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: no targetLocations and smartFare=false")
+            }
             updateHUD("⚠️ No Location Set", "#88FF9800", true)
             return
         }
-
-        // Show default scanning state
-        if (isSmartFareMode) {
-            updateHUD("🟢 Smart Fare Active", "#882979FF", true)
-        } else {
-            updateHUD("🟢 Location Profile Active", "#8800C853", true)
-        }
-
-
 
         // Autonomous Dynamic Crop: manual crop boxes are deprecated in favor of automatic bounds detection
         val cropRect: android.graphics.Rect? = null
@@ -793,9 +900,20 @@ class RapidoAutoClickService : AccessibilityService() {
 
         val now = System.currentTimeMillis()
 
+        // Non-blocking Outside-App Uber Overlay check when Rapido/Ola/Porter is in foreground
+        if (pkg != "com.ubercab.driver") {
+            checkAndTriggerUberOverlayOcr(pkg, now, prefs)
+        }
+
         val lastClick = cooldowns[pkg] ?: 0L
 
-        if (now - lastClick < COOLDOWN_MS) return
+        if (now - lastClick < COOLDOWN_MS) {
+            if (isUberEvent && shouldLogUber(now, lastUberSkipLogMs)) {
+                lastUberSkipLogMs = now
+                Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: cooldown active (${now - lastClick}ms < ${COOLDOWN_MS}ms)")
+            }
+            return
+        }
 
 
 
@@ -807,7 +925,40 @@ class RapidoAutoClickService : AccessibilityService() {
 
         // By scanning all windows we catch ride card popups from any page.
 
-        val allRoots: List<AccessibilityNodeInfo> = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+        val allRoots: List<AccessibilityNodeInfo> = if (isUberEvent) {
+            val uberRoots = mutableListOf<AccessibilityNodeInfo>()
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                windows?.forEach { w ->
+                    val r = try { w.root } catch (_: Exception) { null } ?: return@forEach
+                    if (r.packageName?.toString() == "com.ubercab.driver") {
+                        uberRoots.add(r)
+                    } else {
+                        try { r.recycle() } catch (_: Exception) {}
+                    }
+                }
+            }
+            if (uberRoots.isEmpty()) {
+                val active = try { rootInActiveWindow } catch (_: Exception) { null }
+                if (active != null) {
+                    if (active.packageName?.toString() == "com.ubercab.driver") {
+                        uberRoots.add(active)
+                    } else {
+                        try { active.recycle() } catch (_: Exception) {}
+                    }
+                }
+            }
+            if (uberRoots.isEmpty()) {
+                val src = try { event.source } catch (_: Exception) { null }
+                if (src != null) {
+                    if (src.packageName?.toString() == "com.ubercab.driver") {
+                        uberRoots.add(src)
+                    } else {
+                        try { src.recycle() } catch (_: Exception) {}
+                    }
+                }
+            }
+            uberRoots
+        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
 
             windows
 
@@ -1089,35 +1240,66 @@ class RapidoAutoClickService : AccessibilityService() {
 
     ): Boolean {
 
-        // Step 1: Find the Accept button FIRST to determine the safe reading boundary
+        // Step 1: Find the Accept button / slider FIRST to determine the safe reading boundary
 
-        var acceptButton = findAcceptButton(root, appConfig.acceptButtonKeywords, cropRect)
-
-        var forceGesture = false
-
-
-
-        // ── FALLBACK FOR UBER ──
-
-        if (acceptButton == null && appConfig.packageName == "com.ubercab.driver") {
-
-            acceptButton = findTextNodeWithKeyword(root, appConfig.acceptButtonKeywords, cropRect)
-
-            if (acceptButton != null) {
-
-                forceGesture = true
-
-                Log.d(TAG, "[${appConfig.displayName}] Found text node for Uber, forcing gesture click")
-
-            }
-
+        val isUberApp = appConfig.packageName == "com.ubercab.driver"
+        val rootPkg = root.packageName?.toString()
+        if (isUberApp && rootPkg != "com.ubercab.driver") {
+            return false
         }
 
+        if (isUberApp && shouldLogUber(now, lastUberDumpLogMs)) {
+            val isSmart = prefs.getBoolean("uber_smartFareMode", false)
+            Log.d(
+                UBER_DEBUG_TAG,
+                "ENTER processRideRequest: rootPkg=$rootPkg adb=${AdbManager.isConnected} smartFare=$isSmart targets=${targetLocations.size}"
+            )
+        }
 
+        var porterSliderBounds: android.graphics.Rect? = null
+        var forceGesture = false
+        var acceptButton = if (appConfig.packageName == "com.theporter.android.driverapp") {
+            val found = findPorterSliderNodeAndBounds(root, appConfig.acceptButtonKeywords, cropRect)
+            porterSliderBounds = found?.second
+            found?.first
+        } else if (isUberApp) {
+            val found = findUberAcceptNode(root, appConfig.acceptButtonKeywords)
+            if (found != null) {
+                forceGesture = found.second
+                Log.d(TAG, "[UBER] Found visible Uber offer button (forceGesture=$forceGesture)")
+            }
+            found?.first
+        } else {
+            findAcceptButton(root, appConfig.acceptButtonKeywords, cropRect)
+        }
 
-        // If there's no Accept button on screen or it is not visible/dismissing → return false
+        // If there's no Accept button on screen or it is not visible/dismissing → check Uber OCR-First fallback
         if (acceptButton == null || !acceptButton.isVisibleToUser) {
+            if (isUberApp) {
+                if (isUberIdleScreen(root)) {
+                    if (shouldLogUber(now, lastUberDumpLogMs)) {
+                        lastUberDumpLogMs = now
+                        Log.d(UBER_DEBUG_TAG, "IN_APP_IDLE: skipping OCR (idle screen markers visible)")
+                    }
+                    return false
+                }
+                if (now - lastUberOcrScanMs >= UBER_OCR_THROTTLE_MS && !isUberOcrRunning.get()) {
+                    lastUberOcrScanMs = now
+                    Log.d(UBER_DEBUG_TAG, "IN_APP_OCR_TRIGGER: rootPkg=$rootPkg (non-idle minimal tree)")
+                    runUberOcrFallback(null, targetLocations, prefs, now, "IN_APP")
+                    return true
+                }
+            }
             return false
+        }
+
+        if (isUberApp) {
+            val btnRect = android.graphics.Rect()
+            acceptButton.getBoundsInScreen(btnRect)
+            Log.d(
+                UBER_DEBUG_TAG,
+                "BUTTON_FOUND: text='${acceptButton.text}' desc='${acceptButton.contentDescription}' cls='${acceptButton.className?.toString()?.substringAfterLast('.')}' visible=${acceptButton.isVisibleToUser} clickable=${acceptButton.isClickable} forceGesture=$forceGesture bounds=$btnRect"
+            )
         }
 
 
@@ -1130,7 +1312,11 @@ class RapidoAutoClickService : AccessibilityService() {
 
         val acceptBounds = android.graphics.Rect()
 
-        acceptButton.getBoundsInScreen(acceptBounds)
+        if (porterSliderBounds != null) {
+            acceptBounds.set(porterSliderBounds)
+        } else {
+            acceptButton.getBoundsInScreen(acceptBounds)
+        }
 
         val dynamicCropRect = if (appConfig.packageName == "com.ubercab.driver" || appConfig.packageName == "com.zomato.delivery") {
             null // Uber uses OCR dynamic card crop; Zomato swipes accept button directly
@@ -1146,13 +1332,38 @@ class RapidoAutoClickService : AccessibilityService() {
 
         // Step 3: Extract data using the dynamic crop rect (only ride card area)
 
-        val (pickupText, dropText) = extractLocations(root, appConfig, dynamicCropRect)
+        val pickupText: String
+        val dropText: String
+        val pickupKm: Float
+        val dropKm: Float
+        val baseFare: Float
+        val tipAmt: Float
 
-        val allText = StringBuilder().also { collectAllText(root, it, dynamicCropRect) }.toString()
-
-        val (pickupKm, dropKm) = extractDistances(root, dynamicCropRect)
-
-        val (baseFare, tipAmt) = extractPriceAndTip(root, dynamicCropRect)
+        if (appConfig.packageName == "com.theporter.android.driverapp") {
+            val porterData = extractPorterRideData(root, dynamicCropRect)
+            pickupText = porterData.pickupText
+            dropText = porterData.dropText
+            pickupKm = porterData.pickupKm
+            dropKm = porterData.dropKm
+            baseFare = porterData.fare
+            tipAmt = -1f
+        } else {
+            val locs = extractLocations(root, appConfig, dynamicCropRect)
+            pickupText = locs.first
+            dropText = locs.second
+            if (appConfig.packageName == "com.rapido.rider") {
+                Log.d(
+                    RAPIDO_DEBUG_TAG,
+                    "FINAL_EXTRACTED: pickup='$pickupText' drop='$dropText' (cropTop=${dynamicCropRect?.top})"
+                )
+            }
+            val dists = extractDistances(root, dynamicCropRect)
+            pickupKm = dists.first
+            dropKm = dists.second
+            val priceTip = extractPriceAndTip(root, dynamicCropRect)
+            baseFare = priceTip.first
+            tipAmt = priceTip.second
+        }
 
 
 
@@ -1161,8 +1372,6 @@ class RapidoAutoClickService : AccessibilityService() {
         Log.d(TAG, "[${appConfig.displayName}] pickup='$pickupText'")
 
         Log.d(TAG, "[${appConfig.displayName}] drop='$dropText'")
-
-        Log.d(TAG, "[${appConfig.displayName}] allText='${allText.take(200)}'")
 
         Log.d(TAG, "[${appConfig.displayName}] pickupKm=$pickupKm dropKm=$dropKm fare=$baseFare")
 
@@ -1209,6 +1418,7 @@ class RapidoAutoClickService : AccessibilityService() {
 
         val isLocationMatch: Boolean
         val matchedLocation: String?
+        var blockedDrop: String? = null
         if (appConfig.packageName == "com.zomato.delivery") {
             // Zomato food delivery: No location check required
             isLocationMatch = true
@@ -1225,8 +1435,15 @@ class RapidoAutoClickService : AccessibilityService() {
                 Log.d(TAG, "[${appConfig.displayName}] Smart Fare active but no distance or drop info found. Likely closing card. Ignoring.")
                 return false
             }
-            isLocationMatch = true
-            matchedLocation = "Smart Fare"
+            blockedDrop = findBlockedDropMatch(effectiveDropText, null, prefs)
+            if (blockedDrop != null) {
+                isLocationMatch = false
+                matchedLocation = null
+                Log.d(TAG, "[${appConfig.displayName}] Smart Fare blocked drop matched: '$blockedDrop' in '$effectiveDropText'")
+            } else {
+                isLocationMatch = true
+                matchedLocation = "Smart Fare"
+            }
         } else {
             if (effectiveDropText.isEmpty()) {
                 // Drop text was not found! DO NOT fallback to allText. Do NOT click accept!
@@ -1271,9 +1488,13 @@ class RapidoAutoClickService : AccessibilityService() {
         val tpStr = if (tipAmt >= 0) ", Tip: ₹$tipAmt" else ""
         val distStr = " (P: ${pStr}km, D: ${dStr}km, $prStr$tpStr)"
 
-        // Ensure we get the bounds for blocker
+        // Ensure we get the bounds for blocker / swipe
         val bounds = android.graphics.Rect()
-        acceptButton.getBoundsInScreen(bounds)
+        if (porterSliderBounds != null) {
+            bounds.set(porterSliderBounds)
+        } else {
+            acceptButton.getBoundsInScreen(bounds)
+        }
 
         if (appConfig.packageName == "com.olacabs.oladriver") {
             prefs.edit()
@@ -1285,14 +1506,43 @@ class RapidoAutoClickService : AccessibilityService() {
         }
 
         if (!isMatch) {
+            if (blockedDrop != null) {
+                val reasonText = "Blocked Drop: $blockedDrop"
+                updateHUD("🚫 Blocked Drop: $blockedDrop", "#88D32F2F", true, lockDurationMs = 3500L)
+                val didDecline = performAutoDecline(appConfig.packageName, root, acceptButton, bounds, prefs)
+                val skipLoc = if (effectiveDropText.isNotEmpty()) effectiveDropText else "Smart Fare"
+                saveRideHistory(appConfig.displayName, skipLoc + distStr, "SKIPPED", pickupKm, dropKm, baseFare, tipAmt, pickupText, effectiveDropText, reasonText, didDecline)
+                return true
+            }
+
+            val reasons = mutableListOf<String>()
+            if (!isPriceInRange) {
+                if (baseFare > 0f) {
+                    reasons.add("Fare ₹${baseFare.toInt()} (Range: ₹${priceMin.toInt()}-₹${priceMax.toInt()})")
+                } else {
+                    reasons.add("Fare Out of Range")
+                }
+            }
+            if (!isPickupInRange) {
+                reasons.add("Pickup ${pStr}km (Max ${pickupMax}km)")
+            }
+            if (!isDropInRange) {
+                reasons.add("Drop ${dStr}km (${dropMin}-${dropMax}km)")
+            }
+            if (!isLocationMatch && !isSmartFareMode) {
+                reasons.add("Location Not Matched")
+            }
+            val skipReason = if (reasons.isNotEmpty()) reasons.joinToString(" • ") else "Filter Mismatch"
 
             if (isSmartFareMode) {
                 updateHUD("❌ Fare Out of Range", "#88D32F2F", true, lockDurationMs = 3500L)
+                val didDecline = performAutoDecline(appConfig.packageName, root, acceptButton, bounds, prefs)
                 val skipLoc = if (effectiveDropText.isNotEmpty()) effectiveDropText else "Smart Fare"
-                saveRideHistory(appConfig.displayName, skipLoc + distStr, "SKIPPED", pickupKm, dropKm, baseFare, tipAmt, pickupText, effectiveDropText)
+                saveRideHistory(appConfig.displayName, skipLoc + distStr, "SKIPPED", pickupKm, dropKm, baseFare, tipAmt, pickupText, effectiveDropText, skipReason, didDecline)
             } else if (effectiveDropText.isNotEmpty()) {
                 updateHUD("❌ Skip: $effectiveDropText", "#88D32F2F", true, lockDurationMs = 3500L)
-                saveRideHistory(appConfig.displayName, effectiveDropText + distStr, "SKIPPED", pickupKm, dropKm, baseFare, tipAmt, pickupText, effectiveDropText)
+                val didDecline = performAutoDecline(appConfig.packageName, root, acceptButton, bounds, prefs)
+                saveRideHistory(appConfig.displayName, effectiveDropText + distStr, "SKIPPED", pickupKm, dropKm, baseFare, tipAmt, pickupText, effectiveDropText, skipReason, didDecline)
             } else {
                 updateHUD("⚠️ Drop Text Not Found", "#88FF9800", true, lockDurationMs = 3000L)
             }
@@ -1302,12 +1552,14 @@ class RapidoAutoClickService : AccessibilityService() {
         if (appConfig.packageName == "com.zomato.delivery") {
             Log.d(TAG, "[ZOMATO] Zomato Order Found! Swipe to accept triggered.")
             updateHUD("🎯 Zomato Order!", "#88E23744", true, lockDurationMs = 2500L)
-        } else if (isSmartFareMode) {
-            Log.d(TAG, "[${appConfig.displayName}] Smart Fare Match Found! Drop: '$effectiveDropText'")
-            updateHUD("🎯 Fare Match!", "#882979FF", true, lockDurationMs = 2500L)
-        } else {
-            Log.d(TAG, "[${appConfig.displayName}] Target Match Found! Drop: '$effectiveDropText'")
-            updateHUD("🎯 Match: $matchedLocation", "#88FF9800", true, lockDurationMs = 2500L)
+        } else if (appConfig.packageName != "com.rapido.rider" && appConfig.packageName != "com.theporter.android.driverapp") {
+            if (isSmartFareMode) {
+                Log.d(TAG, "[${appConfig.displayName}] Smart Fare Match Found! Drop: '$effectiveDropText'")
+                updateHUD("🎯 Fare OK!", "#882979FF", true, lockDurationMs = 2500L)
+            } else {
+                Log.d(TAG, "[${appConfig.displayName}] Target Match Found! Drop: '$effectiveDropText'")
+                updateHUD("🎯 Found: $matchedLocation", "#88FF9800", true, lockDurationMs = 2500L)
+            }
         }
 
 
@@ -1331,15 +1583,13 @@ class RapidoAutoClickService : AccessibilityService() {
 
 
 
-        // Step 6: ✅ MATCH — Click!
+        // Step 6: ✅ MATCH — Click / Swipe!
 
-        Log.d(TAG, "[${appConfig.displayName}] ✅ MATCH! Clicking...")
-
-        updateHUD("✅ ACCEPTED!", "#FF00C853", true, lockDurationMs = 4000L)
-
-
-
-        showClickEffect(bounds)
+        if (appConfig.packageName != "com.rapido.rider" && appConfig.packageName != "com.theporter.android.driverapp") {
+            Log.d(TAG, "[${appConfig.displayName}] ✅ MATCH! Clicking...")
+            updateHUD("✅ ACCEPTED!", "#FF00C853", true, lockDurationMs = 4000L)
+            showClickEffect(bounds)
+        }
 
 
 
@@ -1353,13 +1603,17 @@ class RapidoAutoClickService : AccessibilityService() {
 
             if (appConfig.packageName == "com.olacabs.oladriver") {
 
+                if (!AdbManager.isConnected) {
+                    Log.w(TAG, "[OLA] Wi-Fi ADB disconnected. Blocking simulated click for OLA safety.")
+                    updateHUD("⚠️ Connect Wi-Fi ADB for OLA", "#88FF9800", true, lockDurationMs = 3000L)
+                    return true
+                }
+
                 Log.d(TAG, "[OLA] Auto-accepting OLA ride...")
 
-                if (AdbManager.isConnected) {
-                    Log.d(TAG, "[OLA] Executing ADB hardware tap & swipe...")
-                    AdbManager.tap(bounds.exactCenterX(), bounds.exactCenterY())
-                    AdbManager.swipe(bounds.left.toFloat(), bounds.exactCenterY(), bounds.right.toFloat(), bounds.exactCenterY())
-                }
+                Log.d(TAG, "[OLA] Executing ADB hardware tap & swipe...")
+                AdbManager.tap(bounds.exactCenterX(), bounds.exactCenterY())
+                AdbManager.swipe(bounds.left.toFloat(), bounds.exactCenterY(), bounds.right.toFloat(), bounds.exactCenterY())
 
                 acceptButton.performAction(AccessibilityNodeInfo.ACTION_CLICK)
 
@@ -1371,12 +1625,16 @@ class RapidoAutoClickService : AccessibilityService() {
 
             } else if (appConfig.packageName == "com.ubercab.driver") {
 
+                if (!AdbManager.isConnected) {
+                    Log.w(TAG, "[UBER] Wi-Fi ADB disconnected. Blocking simulated click for Uber safety.")
+                    updateHUD("⚠️ Connect Wi-Fi ADB for Uber", "#88FF9800", true, lockDurationMs = 3000L)
+                    return true
+                }
+
                 Log.d(TAG, "[UBER] Auto-accepting Uber ride via Match button...")
 
-                if (AdbManager.isConnected) {
-                    Log.d(TAG, "[UBER] Executing ADB hardware tap at (${bounds.exactCenterX()}, ${bounds.exactCenterY()})...")
-                    AdbManager.tap(bounds.exactCenterX(), bounds.exactCenterY())
-                }
+                Log.d(TAG, "[UBER] Executing ADB hardware tap at (${bounds.exactCenterX()}, ${bounds.exactCenterY()})...")
+                AdbManager.tap(bounds.exactCenterX(), bounds.exactCenterY())
 
                 acceptButton.performAction(AccessibilityNodeInfo.ACTION_CLICK)
 
@@ -1386,47 +1644,17 @@ class RapidoAutoClickService : AccessibilityService() {
 
             } else if (appConfig.packageName == "com.rapido.rider") {
 
-                Log.d(TAG, "[RAPIDO] Auto-accepting Rapido ride (100ms ultra-fast accept)...")
-
-                // Capture bounds coordinates now (before node is recycled by Android)
-                // Then fire the actual click after a 100ms ultra-fast delay using Handler (non-blocking)
+                val delayMs = prefs.getLong("rapido_click_delay", 50L).coerceAtLeast(0L)
                 val clickX = bounds.exactCenterX()
                 val clickY = bounds.exactCenterY()
-                val delayMs = 100L
+                val acceptBoundsCopy = android.graphics.Rect(bounds)
 
-                // Mark cooldown immediately so duplicate events in the delay window don't trigger another click
+                // Mark cooldown immediately so duplicate events don't trigger another burst
                 cooldowns[appConfig.packageName] = now
 
-                rapidoClickHandler.postDelayed({
-                    Log.d(TAG, "[RAPIDO] Ultra-fast click firing at (${clickX}, ${clickY}) after ${delayMs}ms")
-
-                    // 1. Accessibility Node ACTION_CLICK on the current window
-                    try {
-                        val activeRoot = rootInActiveWindow
-                        if (activeRoot != null) {
-                            val btn = findAcceptButton(activeRoot, appConfig.acceptButtonKeywords, null)
-                            btn?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                            btn?.recycle()
-                            activeRoot.recycle()
-                        }
-                    } catch (e: Exception) {
-                        Log.e(TAG, "[RAPIDO] Node click fallback error: ${e.message}")
-                    }
-
-                    // 2. Hardware ADB Tap if connected
-                    if (AdbManager.isConnected) {
-                        AdbManager.tap(clickX, clickY)
-                    }
-
-                    // 3. Real Touch Gesture Click (using enabled canPerformGestures)
-                    val delayedBounds = android.graphics.Rect(
-                        (clickX - 10).toInt(), (clickY - 10).toInt(),
-                        (clickX + 10).toInt(), (clickY + 10).toInt()
-                    )
-                    performGestureClick(delayedBounds)
-
+                val postClickFeedback = Runnable {
+                    showClickEffect(acceptBoundsCopy)
                     vibrateDevice()
-                    val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     val total = prefs.getInt(KEY_TOTAL_ACCEPTED, 0) + 1
                     prefs.edit().putInt(KEY_TOTAL_ACCEPTED, total).apply()
                     val computedLocation = (if (dropText.isNotEmpty()) dropText else (matchedLocation ?: if (isSmartFareMode) "Smart Fare Match" else "")) + distStr
@@ -1435,13 +1663,37 @@ class RapidoAutoClickService : AccessibilityService() {
                     onRideAccepted?.invoke(appConfig.displayName, computedLocation, earnedFare)
                     updateNotification("✅ [${appConfig.displayName}] Trip #$total Accepted → $computedLocation")
                     updateHUD("✅ ACCEPTED!", "#FF00C853", true, lockDurationMs = 4000L)
-                    Log.d(TAG, "🎉 [RAPIDO] Accepted after ${delayMs}ms delay! Total: $total")
-                }, delayMs)
+                    Log.d(TAG, "🎉 [RAPIDO] 3x Accepted (${delayMs}ms mode)! Total: $total")
+                }
 
-                // Return true here so the main flow knows a click was scheduled
-                // (cooldown already set above to prevent duplicate triggers)
+                if (delayMs <= 0L) {
+                    // 0ms Turbo Mode: Fire 3x rapid click IMMEDIATELY inline (zero Handler queue wait)
+                    Log.d(TAG, "[RAPIDO] 0ms INSTANT 3x click firing at (${clickX}, ${clickY})")
+                    performRapidoTripleClick(clickX, clickY, acceptButton, appConfig.acceptButtonKeywords)
+                    rapidoClickHandler.post(postClickFeedback)
+                } else {
+                    Log.d(TAG, "[RAPIDO] Scheduling 3x click at (${clickX}, ${clickY}) after ${delayMs}ms")
+                    rapidoClickHandler.postDelayed({
+                        performRapidoTripleClick(clickX, clickY, null, appConfig.acceptButtonKeywords)
+                        postClickFeedback.run()
+                    }, delayMs)
+                }
+
                 return true
 
+            } else if (appConfig.packageName == "com.theporter.android.driverapp") {
+                Log.d(TAG, "[PORTER] Match found! Immediately swiping Left-to-Right on slider bounds: $bounds")
+                cooldowns[appConfig.packageName] = now
+                val swiped = performPorterSwipe(bounds)
+                if (!swiped && AdbManager.isConnected) {
+                    val startX = bounds.left.toFloat() + (bounds.width() * 0.08f)
+                    val endX = bounds.right.toFloat() - (bounds.width() * 0.06f)
+                    val centerY = bounds.exactCenterY()
+                    AdbManager.swipeAsync(startX, centerY, endX, centerY, 200)
+                }
+                updateHUD("✅ ACCEPTED!", "#FF00C853", true, lockDurationMs = 4000L)
+                showClickEffect(bounds)
+                true
             } else if (appConfig.packageName == "com.zomato.delivery") {
                 Log.d(TAG, "[ZOMATO] Auto-swiping Zomato order via 'Swipe to accept' slider at bounds: $bounds")
                 if (AdbManager.isConnected) {
@@ -1495,30 +1747,35 @@ class RapidoAutoClickService : AccessibilityService() {
     // ─────────────────────────────────────────────────────────────────────────
 
     private fun runUberOcrFallback(
-        acceptBounds: android.graphics.Rect,
+        acceptBounds: android.graphics.Rect?,
         targetLocations: List<String>,
         prefs: android.content.SharedPreferences,
-        timestamp: Long
+        timestamp: Long,
+        sourceTag: String = "IN_APP"
     ) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             Log.d(TAG, "[UBER OCR] Android version < 30 (R), takeScreenshot not supported via AccessibilityService.")
+            Log.d(UBER_DEBUG_TAG, "OCR_SKIP ($sourceTag): SDK ${Build.VERSION.SDK_INT} < 30")
             updateHUD("⚠️ Uber OCR requires Android 11+", "#88FF9800", true, lockDurationMs = 3000L)
             return
         }
 
         if (!isUberOcrRunning.compareAndSet(false, true)) {
             Log.d(TAG, "[UBER OCR] OCR is already in progress, skipping duplicate call.")
+            Log.d(UBER_DEBUG_TAG, "OCR_SKIP ($sourceTag): isUberOcrRunning=true")
             return
         }
 
         val lastClick = cooldowns["com.ubercab.driver"] ?: 0L
         if (System.currentTimeMillis() - lastClick < COOLDOWN_MS) {
             Log.d(TAG, "[UBER OCR] In cooldown, ignoring OCR.")
+            Log.d(UBER_DEBUG_TAG, "OCR_SKIP ($sourceTag): in cooldown")
             isUberOcrRunning.set(false)
             return
         }
 
         Log.d(TAG, "[UBER OCR] Taking silent screenshot for Uber text recognition...")
+        Log.d(UBER_DEBUG_TAG, "OCR_START ($sourceTag): acceptBounds=$acceptBounds")
 
         takeScreenshot(Display.DEFAULT_DISPLAY, ocrExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(screenshotResult: ScreenshotResult) {
@@ -1560,25 +1817,39 @@ class RapidoAutoClickService : AccessibilityService() {
                         return
                     }
 
-                    // Dynamically crop to the Uber Ride Card area at the bottom based on the Match button bounds
+                    var cropLeft = 0
+                    var cropTop = 0
+                    val fullScreenWidth = softBitmap.width
+                    val fullScreenHeight = softBitmap.height
+
+                    // Dynamically crop full-width to the Uber Ride Card area (bottom 70% for OCR-First mode)
                     val croppedCardBitmap = try {
-                        if (acceptBounds.width() > 50 && acceptBounds.height() > 20 && acceptBounds.top > 100) {
-                            val cardLeft = (acceptBounds.left - 30).coerceIn(0, softBitmap.width - 1)
-                            val cardRight = (acceptBounds.right + 30).coerceIn(cardLeft + 1, softBitmap.width)
-                            val cardBottom = (acceptBounds.bottom + 30).coerceIn(0, softBitmap.height)
-                            val estimatedCardHeight = (acceptBounds.width() * 1.35f).toInt()
-                            val cardTop = (acceptBounds.bottom - estimatedCardHeight).coerceIn((softBitmap.height * 0.30f).toInt(), (acceptBounds.top - 100).coerceAtLeast(0))
-                            val cardWidth = cardRight - cardLeft
-                            val cardHeight = cardBottom - cardTop
-                            Log.d(TAG, "[UBER OCR] Cropping to Ride Card: ($cardLeft, $cardTop, $cardRight, $cardBottom) [${cardWidth}x${cardHeight}]")
-                            Bitmap.createBitmap(softBitmap, cardLeft, cardTop, cardWidth, cardHeight)
+                        if (acceptBounds != null && acceptBounds.width() > 40 && acceptBounds.height() > 20 && acceptBounds.top > 100) {
+                            cropLeft = 0
+                            val cardRight = softBitmap.width
+                            val cardBottom = (acceptBounds.bottom + 30).coerceIn(1, softBitmap.height)
+                            val minCardHeight = (softBitmap.height * 0.45f).toInt()
+                            val estimatedCardHeight = maxOf(minCardHeight, (acceptBounds.width() * 1.35f).toInt())
+                            cropTop = (cardBottom - estimatedCardHeight).coerceIn(
+                                (softBitmap.height * 0.25f).toInt(),
+                                (acceptBounds.top - 100).coerceAtLeast(0)
+                            )
+                            val cardWidth = cardRight - cropLeft
+                            val cardHeight = (cardBottom - cropTop).coerceAtLeast(1)
+                            Log.d(TAG, "[UBER OCR] Cropping to Ride Card: ($cropLeft, $cropTop, $cardRight, $cardBottom) [${cardWidth}x${cardHeight}]")
+                            Log.d(UBER_DEBUG_TAG, "OCR_CROP ($sourceTag): screen=${softBitmap.width}x${softBitmap.height} crop=($cropLeft,$cropTop,$cardRight,$cardBottom) [${cardWidth}x${cardHeight}]")
+                            Bitmap.createBitmap(softBitmap, cropLeft, cropTop, cardWidth, cardHeight)
                         } else {
-                            val cardTop = (softBitmap.height * 0.40f).toInt()
-                            val cardHeight = softBitmap.height - cardTop
-                            Log.d(TAG, "[UBER OCR] Fallback crop to bottom 60%: (0, $cardTop, ${softBitmap.width}, ${softBitmap.height})")
-                            Bitmap.createBitmap(softBitmap, 0, cardTop, softBitmap.width, cardHeight)
+                            cropLeft = 0
+                            cropTop = (softBitmap.height * 0.30f).toInt()
+                            val cardHeight = (softBitmap.height - cropTop).coerceAtLeast(1)
+                            Log.d(TAG, "[UBER OCR] OCR-First crop to bottom 70%: (0, $cropTop, ${softBitmap.width}, ${softBitmap.height})")
+                            Log.d(UBER_DEBUG_TAG, "OCR_CROP ($sourceTag): screen=${softBitmap.width}x${softBitmap.height} crop=(0,$cropTop,${softBitmap.width},${softBitmap.height})")
+                            Bitmap.createBitmap(softBitmap, cropLeft, cropTop, softBitmap.width, cardHeight)
                         }
                     } catch (e: Throwable) {
+                        cropLeft = 0
+                        cropTop = 0
                         Log.w(TAG, "[UBER OCR] Card crop failed (${e.message}), using full screen bitmap.")
                         softBitmap
                     }
@@ -1593,7 +1864,18 @@ class RapidoAutoClickService : AccessibilityService() {
                                 softBitmap.recycle()
                             } catch (e: Exception) {}
                             isUberOcrRunning.set(false)
-                            parseAndExecuteUberOcr(visionText, acceptBounds, targetLocations, prefs, timestamp)
+                            parseAndExecuteUberOcr(
+                                visionText,
+                                acceptBounds,
+                                cropLeft,
+                                cropTop,
+                                fullScreenWidth,
+                                fullScreenHeight,
+                                sourceTag,
+                                targetLocations,
+                                prefs,
+                                timestamp
+                            )
                         }
                         .addOnFailureListener(ocrExecutor) { e ->
                             try {
@@ -1604,23 +1886,139 @@ class RapidoAutoClickService : AccessibilityService() {
                             } catch (e: Exception) {}
                             isUberOcrRunning.set(false)
                             Log.e(TAG, "[UBER OCR] Text recognition failed: ${e.message}", e)
+                            val trace = e.stackTraceToString().lines().take(5).joinToString(" | ")
+                            Log.d(UBER_DEBUG_TAG, "OCR_FAIL: mlkit=${e.message} trace=$trace")
                         }
                 } catch (e: Throwable) {
                     isUberOcrRunning.set(false)
                     Log.e(TAG, "[UBER OCR] Error processing screenshot: ${e.message}", e)
+                    val trace = e.stackTraceToString().lines().take(5).joinToString(" | ")
+                    Log.d(UBER_DEBUG_TAG, "OCR_FAIL: screenshotProcess=${e.message} trace=$trace")
                 }
             }
 
             override fun onFailure(errorCode: Int) {
                 isUberOcrRunning.set(false)
                 Log.e(TAG, "[UBER OCR] takeScreenshot failed with error code: $errorCode")
+                Log.d(UBER_DEBUG_TAG, "OCR_FAIL: takeScreenshot errorCode=$errorCode")
             }
         })
     }
 
+    private fun findUberButtonInOcr(
+        visionText: com.google.mlkit.vision.text.Text,
+        cropLeft: Int,
+        cropTop: Int,
+        screenHeightPx: Int
+    ): Pair<android.graphics.Rect, String>? {
+        val uberKeywords = APP_CONFIGS.find { it.packageName == "com.ubercab.driver" }
+            ?.acceptButtonKeywords ?: listOf("match", "confirm", "accept", "tap to accept")
+        val minCenterY = (screenHeightPx * 0.45f).toInt()
+        val candidates = mutableListOf<Pair<android.graphics.Rect, String>>()
+
+        for (block in visionText.textBlocks) {
+            for (line in block.lines) {
+                val lineBox = line.boundingBox
+                val lineText = line.text.trim()
+                if (lineBox != null && isUberOfferButtonText(lineText, uberKeywords)) {
+                    val mapped = android.graphics.Rect(
+                        cropLeft + lineBox.left,
+                        cropTop + lineBox.top,
+                        cropLeft + lineBox.right,
+                        cropTop + lineBox.bottom
+                    )
+                    if (mapped.centerY() >= minCenterY && mapped.width() > 20 && mapped.height() > 10) {
+                        candidates.add(Pair(mapped, lineText))
+                        continue
+                    }
+                }
+                for (elem in line.elements) {
+                    val elemBox = elem.boundingBox ?: continue
+                    val elemText = elem.text.trim()
+                    if (isUberOfferButtonText(elemText, uberKeywords)) {
+                        val mapped = android.graphics.Rect(
+                            cropLeft + elemBox.left,
+                            cropTop + elemBox.top,
+                            cropLeft + elemBox.right,
+                            cropTop + elemBox.bottom
+                        )
+                        if (mapped.centerY() >= minCenterY && mapped.width() > 20 && mapped.height() > 10) {
+                            candidates.add(Pair(mapped, elemText))
+                        }
+                    }
+                }
+            }
+        }
+
+        return candidates.maxByOrNull { it.first.bottom }
+    }
+
+    private fun findUberDeclineButtonInOcr(
+        visionText: com.google.mlkit.vision.text.Text,
+        cropLeft: Int,
+        cropTop: Int,
+        screenWidthPx: Int,
+        acceptBounds: android.graphics.Rect
+    ): android.graphics.Rect? {
+        val minCenterX = (screenWidthPx * 0.50f).toInt()
+        val paddedAccept = android.graphics.Rect(acceptBounds).apply { inset(-10, -10) }
+        val candidates = mutableListOf<android.graphics.Rect>()
+
+        for (block in visionText.textBlocks) {
+            for (line in block.lines) {
+                val lineText = line.text.trim()
+                val lineBox = line.boundingBox
+                if (lineBox != null && (lineText.equals("x", ignoreCase = true) || lineText == "×")) {
+                    val mapped = android.graphics.Rect(
+                        cropLeft + lineBox.left,
+                        cropTop + lineBox.top,
+                        cropLeft + lineBox.right,
+                        cropTop + lineBox.bottom
+                    )
+                    if (mapped.centerX() > minCenterX &&
+                        mapped.bottom <= acceptBounds.top - 40 &&
+                        mapped.width() in 8..160 &&
+                        mapped.height() in 8..160 &&
+                        !android.graphics.Rect.intersects(paddedAccept, mapped)
+                    ) {
+                        candidates.add(mapped)
+                        continue
+                    }
+                }
+                for (elem in line.elements) {
+                    val elemText = elem.text.trim()
+                    val elemBox = elem.boundingBox ?: continue
+                    if (elemText.equals("x", ignoreCase = true) || elemText == "×") {
+                        val mapped = android.graphics.Rect(
+                            cropLeft + elemBox.left,
+                            cropTop + elemBox.top,
+                            cropLeft + elemBox.right,
+                            cropTop + elemBox.bottom
+                        )
+                        if (mapped.centerX() > minCenterX &&
+                            mapped.bottom <= acceptBounds.top - 40 &&
+                            mapped.width() in 8..160 &&
+                            mapped.height() in 8..160 &&
+                            !android.graphics.Rect.intersects(paddedAccept, mapped)
+                        ) {
+                            candidates.add(mapped)
+                        }
+                    }
+                }
+            }
+        }
+
+        return candidates.minByOrNull { it.top }
+    }
+
     private fun parseAndExecuteUberOcr(
         visionText: com.google.mlkit.vision.text.Text,
-        acceptBounds: android.graphics.Rect,
+        acceptBounds: android.graphics.Rect?,
+        cropLeft: Int,
+        cropTop: Int,
+        screenWidthPx: Int,
+        screenHeightPx: Int,
+        sourceTag: String,
         targetLocations: List<String>,
         prefs: android.content.SharedPreferences,
         timestamp: Long
@@ -1633,6 +2031,22 @@ class RapidoAutoClickService : AccessibilityService() {
 
         val rawText = sortedLines.joinToString("\n")
         Log.d(TAG, "[UBER OCR] Cropped Card Sorted OCR Lines (${sortedLines.size}):\n$rawText")
+        Log.d(UBER_DEBUG_TAG, "OCR_LINES ($sourceTag, ${sortedLines.size}): ${sortedLines.joinToString(" | ")}")
+
+        val effectiveAcceptBounds = if (acceptBounds != null) {
+            acceptBounds
+        } else {
+            val ocrMatch = findUberButtonInOcr(visionText, cropLeft, cropTop, screenHeightPx)
+            if (ocrMatch == null) {
+                Log.d(UBER_DEBUG_TAG, "OCR_NO_BUTTON ($sourceTag): no valid offer button in ${sortedLines.size} lines")
+                return
+            }
+            Log.d(
+                UBER_DEBUG_TAG,
+                "OCR_BUTTON_FOUND ($sourceTag): text='${ocrMatch.second}' mappedBounds=${ocrMatch.first} tap=(${ocrMatch.first.exactCenterX().toInt()}, ${ocrMatch.first.exactCenterY().toInt()})"
+            )
+            ocrMatch.first
+        }
 
         fun isNoiseLine(t: String): Boolean {
             val lower = t.lowercase()
@@ -1640,11 +2054,11 @@ class RapidoAutoClickService : AccessibilityService() {
             if (lower.matches(Regex("""^\d+$"""))) return true
             val blacklist = listOf(
                 "accessibility", "profile active", "dist out of", "fare out of", "auto clicker",
-                "cash payment", "payment", "smart fare", "match", "airport", "alrport",
-                "hospital", "cantonment", "pallavare"
+                "cash payment", "payment", "smart fare", "match", "confirm", "tap to accept",
+                "airport", "alrport", "hospital", "cantonment", "pallavare"
             )
             if (blacklist.any { lower.contains(it) }) return true
-            if (lower == "auto" || lower == "uber" || lower == "trip radar") return true
+            if (lower == "auto" || lower == "uber" || lower == "trip radar" || lower == "accept") return true
             return false
         }
 
@@ -1673,36 +2087,79 @@ class RapidoAutoClickService : AccessibilityService() {
             }
         }
 
-        // 2. Fare Extraction
+        // 2. Fare Extraction (handles ₹ OCR misreads like Z/T/F/R/Rs/? while ignoring /km, ratings, PIN codes)
+        fun isNonFareLine(line: String): Boolean {
+            val t = line.trim()
+            val lower = t.lowercase()
+            if (t.isEmpty()) return true
+            if (lower.contains("/km") || lower.contains("est") || lower.contains("min") ||
+                lower.contains("km") || lower.contains("rating")) return true
+            if (t.matches(Regex("""^\d{6}$"""))) return true // 6-digit PIN code
+            if (t.matches(Regex("""^[1-5]\.\d{1,2}$"""))) return true // driver rating (e.g. 4.71)
+            return false
+        }
+
+        val nonRateLines = sortedLines.filterNot(::isNonFareLine)
+        val currencyPrefixLineRegex = Regex("""^(?:₹|rs\.?|[ZzTtFfRr?])\s*([1-9][0-9]{1,4}(?:\.[0-9]+)?)$""", RegexOption.IGNORE_CASE)
         val standardFareRegex = Regex("""(?:₹|rs\.?)\s*([0-9]+(?:\.[0-9]+)?)""", RegexOption.IGNORE_CASE)
-        var ocrFare = standardFareRegex.find(rawText)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
+        var ocrFare = -1f
+
+        for (line in nonRateLines) {
+            val m = currencyPrefixLineRegex.find(line.trim())
+            if (m != null) {
+                val valNum = m.groupValues[1].toFloatOrNull()
+                if (valNum != null && valNum in 15f..5000f) {
+                    ocrFare = valNum
+                    break
+                }
+            }
+        }
+
+        if (ocrFare <= 0f) {
+            val filteredText = nonRateLines.joinToString("\n")
+            val parsed = standardFareRegex.find(filteredText)?.groupValues?.get(1)?.toFloatOrNull()
+            if (parsed != null && parsed in 15f..5000f) {
+                ocrFare = parsed
+            }
+        }
 
         if (ocrFare <= 0f) {
             val paymentIdx = sortedLines.indexOfFirst {
                 it.contains("payment", ignoreCase = true) || it.contains("cash", ignoreCase = true)
             }
             if (paymentIdx > 0) {
-                val candidate = sortedLines[paymentIdx - 1].trim()
-                val numStr = candidate.replace(Regex("""^[^\d]*"""), "")
-                val num = numStr.toFloatOrNull()
-                if (num != null && num > 0f) {
-                    if (candidate.startsWith("7") && num in 720f..799f && (dropKm in 0f..15f || rawText.contains("Auto", ignoreCase = true))) {
-                        ocrFare = (num - 700f).coerceAtLeast(30f)
-                    } else {
-                        ocrFare = num
+                for (offset in 1..2) {
+                    val idx = paymentIdx - offset
+                    if (idx < 0) break
+                    val candidate = sortedLines[idx].trim()
+                    if (isNonFareLine(candidate)) continue
+                    val hadExplicitPrefix = candidate.matches(Regex("""^(?:₹|rs\.?|[ZzTtFfRr?]).*""", RegexOption.IGNORE_CASE))
+                    val numStr = candidate.replace(Regex("""^(?:₹|rs\.?|[ZzTtFfRr?])?\s*""", RegexOption.IGNORE_CASE), "")
+                    val num = numStr.toFloatOrNull()
+                    if (num != null && num in 15f..5000f) {
+                        if (!hadExplicitPrefix && candidate.startsWith("7") && num in 720f..799f &&
+                            (dropKm in 0f..15f || rawText.contains("Auto", ignoreCase = true))) {
+                            ocrFare = (num - 700f).coerceAtLeast(30f)
+                        } else {
+                            ocrFare = num
+                        }
+                        break
                     }
                 }
             }
         }
 
         if (ocrFare <= 0f) {
-            val fareLineRegex = Regex("""^[₹FfTt7]?\s*([1-9][0-9]{1,4}(?:\.[0-9]+)?)$""")
-            for (line in sortedLines) {
-                val m = fareLineRegex.find(line.trim())
+            val fareLineRegex = Regex("""^[₹FfTtZzRr?7]?\s*([1-9][0-9]{1,4}(?:\.[0-9]+)?)$""")
+            for (line in nonRateLines) {
+                val trimmedLine = line.trim()
+                val m = fareLineRegex.find(trimmedLine)
                 if (m != null) {
                     val valNum = m.groupValues[1].toFloatOrNull() ?: continue
                     if (valNum in 30f..3000f) {
-                        if (line.startsWith("7") && valNum in 720f..799f && (dropKm in 0f..15f || rawText.contains("Auto", ignoreCase = true))) {
+                        val hadExplicitPrefix = trimmedLine.matches(Regex("""^(?:₹|rs\.?|[ZzTtFfRr?]).*""", RegexOption.IGNORE_CASE))
+                        if (!hadExplicitPrefix && trimmedLine.startsWith("7") && valNum in 720f..799f &&
+                            (dropKm in 0f..15f || rawText.contains("Auto", ignoreCase = true))) {
                             ocrFare = valNum - 700f
                         } else {
                             ocrFare = valNum
@@ -1729,7 +2186,10 @@ class RapidoAutoClickService : AccessibilityService() {
         if (dropDistIdx != -1) {
             for (i in (dropDistIdx + 1) until sortedLines.size) {
                 val l = sortedLines[i]
-                if (l.equals("Match", ignoreCase = true)) break
+                if (l.equals("Match", ignoreCase = true) ||
+                    l.equals("Confirm", ignoreCase = true) ||
+                    l.equals("Accept", ignoreCase = true) ||
+                    l.equals("Tap to accept", ignoreCase = true)) break
                 if (!isNoiseLine(l)) {
                     dropLines.add(l)
                 }
@@ -1741,12 +2201,20 @@ class RapidoAutoClickService : AccessibilityService() {
         val isSmartFareMode = prefs.getBoolean("uber_smartFareMode", false)
         var matchedLocation: String? = null
         var isLocationMatch = false
+        var blockedDrop: String? = null
         val displayLocation = if (extractedDrop.isNotEmpty()) extractedDrop else (if (extractedPickup.isNotEmpty()) extractedPickup else "Uber Ride")
 
         if (isSmartFareMode) {
             if (ocrFare > 0f) {
-                isLocationMatch = true
-                matchedLocation = displayLocation
+                blockedDrop = findBlockedDropMatch(extractedDrop, rawText, prefs)
+                if (blockedDrop != null) {
+                    isLocationMatch = false
+                    matchedLocation = null
+                    Log.d(TAG, "[UBER OCR] Smart Fare blocked drop matched: '$blockedDrop'")
+                } else {
+                    isLocationMatch = true
+                    matchedLocation = displayLocation
+                }
             }
         } else {
             matchedLocation = targetLocations.firstOrNull { loc ->
@@ -1776,6 +2244,10 @@ class RapidoAutoClickService : AccessibilityService() {
         val isMatch = isLocationMatch && isPickupInRange && isDropInRange && isPriceInRange
 
         Log.d(TAG, "[UBER OCR] Global Filters -> Ride(P: ${pickupKm}km, D: ${dropKm}km, Fare: ₹$ocrFare) vs Limits(P: $pickupMin..$pickupMax, D: $dropMin..$dropMax, Price: ₹$priceMin..₹$priceMax) => pickupInRange=$isPickupInRange, dropInRange=$isDropInRange, priceInRange=$isPriceInRange, isMatch=$isMatch")
+        Log.d(
+            UBER_DEBUG_TAG,
+            "OCR_RESULT: P=${pickupKm}km D=${dropKm}km Fare=₹$ocrFare pickup='$extractedPickup' drop='$extractedDrop' locMatch=$isLocationMatch pOk=$isPickupInRange dOk=$isDropInRange prOk=$isPriceInRange isMatch=$isMatch adb=${AdbManager.isConnected}"
+        )
 
         val pStr = if (pickupKm >= 0) "${pickupKm}km" else "?"
         val dStr = if (dropKm >= 0) "${dropKm}km" else "?"
@@ -1785,10 +2257,16 @@ class RapidoAutoClickService : AccessibilityService() {
 
         Handler(Looper.getMainLooper()).post {
             if (isMatch) {
+                if (!AdbManager.isConnected) {
+                    Log.w(TAG, "[UBER OCR] Wi-Fi ADB disconnected. Blocking simulated click for Uber safety.")
+                    updateHUD("⚠️ Connect Wi-Fi ADB for Uber", "#88FF9800", true, lockDurationMs = 3000L)
+                    return@post
+                }
+
                 Log.d(TAG, "[UBER OCR] MATCH FOUND! Location: '$displayLocation', Fare: $ocrFare, KM: $dropKm")
                 cooldowns["com.ubercab.driver"] = System.currentTimeMillis()
 
-                updateHUD("🎯 Uber Match: $displayLocation", "#882979FF", true, lockDurationMs = 2500L)
+                updateHUD("🎯 Uber Ride: $displayLocation", "#882979FF", true, lockDurationMs = 2500L)
                 vibrateDevice()
 
                 val total = prefs.getInt(KEY_TOTAL_ACCEPTED, 0) + 1
@@ -1801,27 +2279,63 @@ class RapidoAutoClickService : AccessibilityService() {
                 updateNotification("✅ [Uber] Trip #$total Accepted → $finalLocation")
 
                 // Click Match button
-                if (AdbManager.isConnected) {
-                    Log.d(TAG, "[UBER OCR] Executing ADB hardware tap at (${acceptBounds.exactCenterX()}, ${acceptBounds.exactCenterY()})")
-                    AdbManager.tap(acceptBounds.exactCenterX(), acceptBounds.exactCenterY())
-                }
-                performGestureClick(acceptBounds)
+                Log.d(TAG, "[UBER OCR] Executing ADB hardware tap at (${effectiveAcceptBounds.exactCenterX()}, ${effectiveAcceptBounds.exactCenterY()})")
+                AdbManager.tap(effectiveAcceptBounds.exactCenterX(), effectiveAcceptBounds.exactCenterY())
+                performGestureClick(effectiveAcceptBounds)
             } else {
                 Log.d(TAG, "[UBER OCR] Ride Skipped / No Match. isLocationMatch=$isLocationMatch pickupInRange=$isPickupInRange dropInRange=$isDropInRange priceInRange=$isPriceInRange fare=$ocrFare dropKm=$dropKm")
 
-                val hudMsg = if (isSmartFareMode && ocrFare > 0f && !isPriceInRange) {
+                val skipReason = if (blockedDrop != null) {
+                    "Blocked Drop: $blockedDrop"
+                } else if (isSmartFareMode && ocrFare > 0f && !isPriceInRange) {
+                    "Fare ₹${ocrFare.toInt()} (Range: ₹${priceMin.toInt()}-₹${priceMax.toInt()})"
+                } else if (!isPickupInRange || !isDropInRange) {
+                    "Dist Out of Range (P:${pStr}km, D:${dStr}km)"
+                } else if (!isLocationMatch) {
+                    "Location Mismatch"
+                } else {
+                    "Uber Skip"
+                }
+
+                val hudMsg = if (blockedDrop != null) {
+                    "🚫 Blocked Drop: $blockedDrop"
+                } else if (isSmartFareMode && ocrFare > 0f && !isPriceInRange) {
                     "❌ Fare: ₹${ocrFare.toInt()} (Range: ₹${priceMin.toInt()}-₹${priceMax.toInt()})"
                 } else if (!isPickupInRange || !isDropInRange) {
                     "❌ Dist Out of Range: P:$pStr D:$dStr"
                 } else if (!isLocationMatch) {
-                    "❌ Location Mismatch: $displayLocation"
+                    "❌ Filtered: $displayLocation"
                 } else {
                     "❌ Uber Skip"
                 }
 
                 updateHUD(hudMsg, "#88D32F2F", true, lockDurationMs = 3500L)
+                var didDecline = performAutoDecline("com.ubercab.driver", rootInActiveWindow, null, effectiveAcceptBounds, prefs)
+                if (!didDecline && prefs.getBoolean("auto_decline_enabled", false) && AdbManager.isConnected) {
+                    val nowDecline = System.currentTimeMillis()
+                    val lastUberDecline = declineCooldowns["com.ubercab.driver"] ?: 0L
+                    if (nowDecline - lastUberDecline >= COOLDOWN_MS) {
+                        val ocrDeclineBounds = findUberDeclineButtonInOcr(
+                            visionText,
+                            cropLeft,
+                            cropTop,
+                            screenWidthPx,
+                            effectiveAcceptBounds
+                        )
+                        if (ocrDeclineBounds != null) {
+                            declineCooldowns["com.ubercab.driver"] = nowDecline
+                            AdbManager.tap(ocrDeclineBounds.exactCenterX(), ocrDeclineBounds.exactCenterY())
+                            didDecline = true
+                            Log.d(
+                                UBER_DEBUG_TAG,
+                                "AUTO_DECLINE_OCR_TAP ($sourceTag): mappedBounds=$ocrDeclineBounds tap=(${ocrDeclineBounds.exactCenterX().toInt()}, ${ocrDeclineBounds.exactCenterY().toInt()})"
+                            )
+                        }
+                    }
+                }
+                Log.d(UBER_DEBUG_TAG, "AUTO_DECLINE_RESULT ($sourceTag): didDecline=$didDecline")
                 // Always save to ride history so driver sees all detected/skipped rides in Ride History page!
-                saveRideHistory("Uber", finalLocation, "SKIPPED", pickupKm, dropKm, ocrFare, -1f, extractedPickup, extractedDrop)
+                saveRideHistory("Uber", finalLocation, "SKIPPED", pickupKm, dropKm, ocrFare, -1f, extractedPickup, extractedDrop, skipReason, didDecline)
             }
         }
     }
@@ -1852,7 +2366,11 @@ class RapidoAutoClickService : AccessibilityService() {
 
         pickupLocation: String = "",
 
-        dropLocation: String = ""
+        dropLocation: String = "",
+
+        skipReason: String = "",
+
+        autoDeclined: Boolean = false
 
     ) {
 
@@ -1873,6 +2391,13 @@ class RapidoAutoClickService : AccessibilityService() {
         }
 
         lastSavedRides[key] = now
+
+        if (appName == "Rapido") {
+            Log.d(
+                RAPIDO_DEBUG_TAG,
+                "SAVED_HISTORY: status=$status pickupLocation='$pickupLocation' dropLocation='$dropLocation' location='$location'"
+            )
+        }
 
 
 
@@ -1912,7 +2437,9 @@ class RapidoAutoClickService : AccessibilityService() {
             "fare" to fare.toDouble(),
             "tip" to tip.toDouble(),
             "pickupLocation" to pickupLocation,
-            "dropLocation" to dropLocation
+            "dropLocation" to dropLocation,
+            "skipReason" to skipReason,
+            "autoDeclined" to autoDeclined
         )
         onRideEvent?.invoke(rideEventMap)
 
@@ -1943,6 +2470,10 @@ class RapidoAutoClickService : AccessibilityService() {
                 put("pickupLocation", pickupLocation)
 
                 put("dropLocation", dropLocation)
+
+                put("skipReason", skipReason)
+
+                put("autoDeclined", autoDeclined)
 
             }
 
@@ -2016,7 +2547,15 @@ class RapidoAutoClickService : AccessibilityService() {
 
             "com.olacabs.oladriver" -> extractOlaLocations(root, cropRect)
 
-            // Rapido — second address block
+            // Rapido — second address block with Rapido exact-match vehicle/category skip set
+            "com.rapido.rider" -> extractGenericAddresses(
+                root,
+                cropRect,
+                RAPIDO_SKIPPED_VEHICLE_KEYWORDS,
+                isRapidoDebug = true
+            )
+
+            // Other apps (Uber, etc.) — unchanged
 
             else -> extractGenericAddresses(root, cropRect)
 
@@ -2066,7 +2605,7 @@ class RapidoAutoClickService : AccessibilityService() {
 
         // Fallback to cleaned generic addresses if needed
         if (dropLoc.isEmpty() || pickupLoc.isEmpty()) {
-            val fallback = extractGenericAddresses(root, cropRect)
+            val fallback = extractGenericAddresses(root, cropRect, OLA_SKIPPED_VEHICLE_KEYWORDS)
             if (pickupLoc.isEmpty()) pickupLoc = fallback.first
             if (dropLoc.isEmpty()) dropLoc = fallback.second
         }
@@ -2079,10 +2618,11 @@ class RapidoAutoClickService : AccessibilityService() {
         if (text.startsWith("₹") || text.startsWith("$")) return false
         if (text.matches(Regex(".*\\d+\\s*(km|mins|min).*", RegexOption.IGNORE_CASE))) return false
         if (text.matches(Regex("\\d+s", RegexOption.IGNORE_CASE))) return false
+        if (normalizeVehicleCategoryText(text) in OLA_SKIPPED_VEHICLE_KEYWORDS) return false
 
         val ignoreList = listOf(
             "todo", "old to new", "new to old", "1 ride", "accept", "accept in",
-            "auto", "cash", "category icon", "icon", "category", "pickup", "pick up", "drop",
+            "cash", "category icon", "icon", "category", "pickup", "pick up", "drop",
             "fare", "rating", "payment", "trip radar", "match"
         )
         if (ignoreList.any { text.equals(it, ignoreCase = true) || (text.length <= 15 && text.contains(it, ignoreCase = true)) }) {
@@ -2169,11 +2709,16 @@ class RapidoAutoClickService : AccessibilityService() {
 
      */
 
-    private fun extractGenericAddresses(root: AccessibilityNodeInfo, cropRect: android.graphics.Rect?): Pair<String, String> {
+    private fun extractGenericAddresses(
+        root: AccessibilityNodeInfo,
+        cropRect: android.graphics.Rect?,
+        skippedVehicleKeywords: Set<String> = emptySet(),
+        isRapidoDebug: Boolean = false
+    ): Pair<String, String> {
 
         val addresses = mutableListOf<String>()
 
-        collectAddressTexts(root, addresses, cropRect)
+        collectAddressTexts(root, addresses, cropRect, skippedVehicleKeywords, isRapidoDebug)
 
         return when {
 
@@ -2189,7 +2734,13 @@ class RapidoAutoClickService : AccessibilityService() {
 
 
 
-    private fun collectAddressTexts(node: AccessibilityNodeInfo, result: MutableList<String>, cropRect: android.graphics.Rect?) {
+    private fun collectAddressTexts(
+        node: AccessibilityNodeInfo,
+        result: MutableList<String>,
+        cropRect: android.graphics.Rect?,
+        skippedVehicleKeywords: Set<String> = emptySet(),
+        isRapidoDebug: Boolean = false
+    ) {
 
         val text = (node.text?.toString()?.trim() ?: node.contentDescription?.toString()?.trim()) ?: ""
 
@@ -2199,7 +2750,7 @@ class RapidoAutoClickService : AccessibilityService() {
 
         val skipKeywords = listOf(
 
-            "accept", "match", "auto", "cash", "payment", "pickup", "drop",
+            "accept", "match", "cash", "payment", "pickup", "drop",
 
             "trip radar", "on duty", "earnings", "orders", "hours","add on","Add on", "rating",
 
@@ -2228,7 +2779,11 @@ class RapidoAutoClickService : AccessibilityService() {
 
         )
 
+        val isSkippedVehicleCategory = skippedVehicleKeywords.isNotEmpty() &&
+                normalizeVehicleCategoryText(text) in skippedVehicleKeywords
+
         val isAddress = text.length >= 3 &&
+                !isSkippedVehicleCategory &&
                 !text.startsWith("₹") && !text.startsWith("$") &&
                 !text.contains("todo", ignoreCase = true) &&
                 !text.matches(Regex(".*\\d+\\s*(km|mins|min).*", RegexOption.IGNORE_CASE)) &&
@@ -2237,7 +2792,30 @@ class RapidoAutoClickService : AccessibilityService() {
 
 
 
-        if (isAddress && isNodeInCropRect(node, cropRect)) result.add(text)
+        val inCrop = if (isAddress || (isRapidoDebug && text.isNotEmpty())) {
+            isNodeInCropRect(node, cropRect)
+        } else {
+            false
+        }
+
+        if (isRapidoDebug && text.isNotEmpty()) {
+            val rawTextVal = node.text?.toString()
+            val rawDescVal = node.contentDescription?.toString()
+            val srcTag = if (node.text != null) "text" else "desc"
+            val codes = formatUnicodeCodePoints(text)
+            val decision = when {
+                !inCrop -> "SKIPPED (outside_crop)"
+                isSkippedVehicleCategory -> "SKIPPED (exact_vehicle)"
+                !isAddress -> "SKIPPED (noise)"
+                else -> "KEPT[${result.size}]"
+            }
+            Log.d(
+                RAPIDO_DEBUG_TAG,
+                "RAW_NODE ($srcTag): '$text' (len=${text.length}, inCrop=$inCrop, rawText=${rawTextVal?.let { "'$it'" }}, rawDesc=${rawDescVal?.let { "'$it'" }}, codes=[$codes]) -> $decision"
+            )
+        }
+
+        if (isAddress && inCrop) result.add(text)
 
 
 
@@ -2245,7 +2823,7 @@ class RapidoAutoClickService : AccessibilityService() {
 
             val child = node.getChild(i) ?: continue
 
-            try { collectAddressTexts(child, result, cropRect) } finally { child.recycle() }
+            try { collectAddressTexts(child, result, cropRect, skippedVehicleKeywords, isRapidoDebug) } finally { child.recycle() }
 
         }
 
@@ -2345,6 +2923,200 @@ class RapidoAutoClickService : AccessibilityService() {
 
     }
 
+    private fun isUberOfferButtonText(candidate: String, keywords: List<String>): Boolean {
+        val lower = candidate.trim().replace(Regex("\\s+"), " ").lowercase()
+        if (lower.isEmpty()) return false
+
+        val excludedPhrases = listOf(
+            "confirm pickup", "confirm arrival", "confirm dropoff", "confirm drop-off",
+            "confirm drop off", "confirm cash", "confirm stop", "confirm ride",
+            "confirm trip", "confirm location", "finding a match", "no trips to match",
+            "acceptance rate", "accept terms", "auto-accept", "auto accept"
+        )
+        if (excludedPhrases.any { lower.contains(it) }) return false
+
+        return keywords.any { kw ->
+            lower == kw || lower.matches(Regex("^${Regex.escape(kw)}\\s*[•\\-(]?\\s*\\d+\\s*s\\)?$"))
+        }
+    }
+
+    private fun findUberAcceptNode(
+        root: AccessibilityNodeInfo,
+        keywords: List<String>
+    ): Pair<AccessibilityNodeInfo, Boolean>? {
+        val screenH = resources.displayMetrics.heightPixels
+        val minBottomY = (screenH * 0.35f).toInt()
+        val rect = android.graphics.Rect()
+
+        fun findMatchingNode(node: AccessibilityNodeInfo): Pair<AccessibilityNodeInfo, Boolean>? {
+            if (!node.isVisibleToUser) return null
+
+            val rawText = node.text?.toString()?.trim().orEmpty()
+            val rawDesc = node.contentDescription?.toString()?.trim().orEmpty()
+            val matched = isUberOfferButtonText(rawText, keywords) || isUberOfferButtonText(rawDesc, keywords)
+
+            if (matched) {
+                var current: AccessibilityNodeInfo? = node
+                while (current != null) {
+                    if (current.isClickable && current.isEnabled && current.isVisibleToUser) {
+                        current.getBoundsInScreen(rect)
+                        if (rect.width() > 40 && rect.height() > 20 && rect.bottom > minBottomY) {
+                            return Pair(current, false)
+                        }
+                    }
+                    current = current.parent
+                }
+
+                node.getBoundsInScreen(rect)
+                if (rect.width() > 40 && rect.height() > 20 && rect.bottom > minBottomY) {
+                    return Pair(node, true)
+                }
+            }
+
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                val res = findMatchingNode(child)
+                if (res != null) {
+                    if (res.first != child) {
+                        try { child.recycle() } catch (_: Exception) {}
+                    }
+                    return res
+                }
+                try { child.recycle() } catch (_: Exception) {}
+            }
+            return null
+        }
+
+        return findMatchingNode(root)
+    }
+
+    private fun dumpUberBottomNodes(root: AccessibilityNodeInfo) {
+        val screenH = resources.displayMetrics.heightPixels
+        val minBottomY = (screenH * 0.35f).toInt()
+        val rect = android.graphics.Rect()
+        val entries = mutableListOf<String>()
+
+        fun walk(node: AccessibilityNodeInfo) {
+            if (entries.size >= 25) return
+            val t = node.text?.toString()?.trim().orEmpty()
+            val d = node.contentDescription?.toString()?.trim().orEmpty()
+            if (t.isNotEmpty() || d.isNotEmpty() || node.isClickable) {
+                node.getBoundsInScreen(rect)
+                if (rect.bottom >= minBottomY) {
+                    val cls = node.className?.toString()?.substringAfterLast('.') ?: "?"
+                    entries.add(
+                        "[${entries.size}] vis=${node.isVisibleToUser} clk=${node.isClickable} cls=$cls rect=[${rect.left},${rect.top},${rect.right},${rect.bottom}] text='${t.take(40)}' desc='${d.take(40)}'"
+                    )
+                }
+            }
+            for (i in 0 until node.childCount) {
+                if (entries.size >= 25) break
+                val child = node.getChild(i) ?: continue
+                try {
+                    walk(child)
+                } finally {
+                    try { child.recycle() } catch (_: Exception) {}
+                }
+            }
+        }
+
+        walk(root)
+        if (entries.isEmpty()) {
+            Log.d(UBER_DEBUG_TAG, "BOTTOM_DUMP: 0 nodes with text/desc/clickable below Y=$minBottomY (screenH=$screenH)")
+        } else {
+            Log.d(UBER_DEBUG_TAG, "BOTTOM_DUMP (${entries.size} nodes, screenH=$screenH):\n${entries.joinToString("\n")}")
+        }
+    }
+
+    private fun isUberIdleScreen(root: AccessibilityNodeInfo): Boolean {
+        val idleMarkers = listOf(
+            "you're online", "you\u2019re online", "trip radar",
+            "go offline", "preferences", "agenda",
+            "finding trips", "looking for trips"
+        )
+
+        fun hasIdleMarker(node: AccessibilityNodeInfo): Boolean {
+            if (node.isVisibleToUser) {
+                val t = node.text?.toString()?.trim()?.lowercase().orEmpty()
+                val d = node.contentDescription?.toString()?.trim()?.lowercase().orEmpty()
+                if ((t.isNotEmpty() && idleMarkers.any { t.contains(it) }) ||
+                    (d.isNotEmpty() && idleMarkers.any { d.contains(it) })) {
+                    return true
+                }
+            }
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                val found = try {
+                    hasIdleMarker(child)
+                } finally {
+                    try { child.recycle() } catch (_: Exception) {}
+                }
+                if (found) return true
+            }
+            return false
+        }
+
+        return hasIdleMarker(root)
+    }
+
+    private fun checkAndTriggerUberOverlayOcr(
+        eventPkg: String,
+        now: Long,
+        prefs: android.content.SharedPreferences
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return
+        if (!prefs.getBoolean("enabled_uber", false)) return
+        if (isUberOcrRunning.get()) return
+        if (now - lastUberOcrScanMs < UBER_OCR_THROTTLE_MS) return
+
+        val lastUberClick = cooldowns["com.ubercab.driver"] ?: 0L
+        if (now - lastUberClick < COOLDOWN_MS) return
+
+        val isFreeByAdmin = prefs.getBoolean("isFreeByAdmin", false)
+        val subscriptionExpiryMs = prefs.getLong("subscriptionExpiryMs", 0L)
+        val isAppPurchased = prefs.getBoolean("isAppPurchased", false)
+        val hasActiveSub = isFreeByAdmin ||
+            (if (subscriptionExpiryMs > 0L) subscriptionExpiryMs > now else isAppPurchased)
+        if (!hasActiveSub) return
+
+        val globalLocationsStr = prefs.getString("global_active_locations", "") ?: ""
+        val targetLocations = globalLocationsStr.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        val isSmartFareMode = prefs.getBoolean("uber_smartFareMode", false)
+        if (!isSmartFareMode && targetLocations.isEmpty()) return
+
+        val dm = resources.displayMetrics
+        val minWidth = (dm.widthPixels * 0.50f).toInt()
+        val minHeight = (dm.heightPixels * 0.20f).toInt()
+        val winRect = android.graphics.Rect()
+        var triggerBounds: android.graphics.Rect? = null
+
+        val allWindows = try { windows } catch (_: Exception) { null } ?: return
+        for (w in allWindows) {
+            try {
+                w.getBoundsInScreen(winRect)
+                if (winRect.width() <= minWidth || winRect.height() <= minHeight) continue
+                val r = try { w.root } catch (_: Exception) { null } ?: continue
+                val isValidOverlay = try {
+                    r.packageName?.toString() == "com.ubercab.driver" && !isUberIdleScreen(r)
+                } finally {
+                    try { r.recycle() } catch (_: Exception) {}
+                }
+                if (isValidOverlay) {
+                    triggerBounds = android.graphics.Rect(winRect)
+                    break
+                }
+            } catch (_: Exception) {}
+        }
+
+        if (triggerBounds != null) {
+            lastUberOcrScanMs = now
+            Log.d(UBER_DEBUG_TAG, "OVERLAY_POPUP_TRIGGER: eventPkg=$eventPkg winBounds=$triggerBounds")
+            runUberOcrFallback(null, targetLocations, prefs, now, "OVERLAY_POPUP")
+        }
+    }
+
 
 
     private fun findTextNodeWithKeyword(root: AccessibilityNodeInfo, keywords: List<String>, cropRect: android.graphics.Rect?): AccessibilityNodeInfo? {
@@ -2433,6 +3205,101 @@ class RapidoAutoClickService : AccessibilityService() {
         }.start()
     }
 
+    private fun clickRapidoAcceptNodeFromActiveWindow(keywords: List<String>) {
+        try {
+            val activeRoot = rootInActiveWindow ?: return
+            try {
+                val btn = findAcceptButton(activeRoot, keywords, null)
+                if (btn != null) {
+                    btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    btn.recycle()
+                }
+            } finally {
+                activeRoot.recycle()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "[RAPIDO] Node click error: ${e.message}")
+        }
+    }
+
+    /**
+     * Fires 3 rapid touch taps at (clickX, clickY) inside a single GestureDescription
+     * so taps never cancel each other and execute with zero IPC gap.
+     */
+    private fun performTripleGestureClick(clickX: Float, clickY: Float) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+
+        val gestureBuilder = android.accessibilityservice.GestureDescription.Builder()
+        val strokeDurationMs = 10L
+        val strokeIntervalMs = 16L // 10ms tap + 6ms gap
+
+        for (i in 0 until 3) {
+            val jitterX = if (i == 0) 0f else (-2..2).random().toFloat()
+            val jitterY = if (i == 0) 0f else (-2..2).random().toFloat()
+            val x = clickX + jitterX
+            val y = clickY + jitterY
+            val path = android.graphics.Path().apply {
+                moveTo(x, y)
+                lineTo(x + 1f, y + 1f)
+            }
+            val startTime = i * strokeIntervalMs
+            gestureBuilder.addStroke(
+                android.accessibilityservice.GestureDescription.StrokeDescription(
+                    path,
+                    startTime,
+                    strokeDurationMs
+                )
+            )
+        }
+
+        val callback = object : GestureResultCallback() {
+            override fun onCompleted(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                Log.d(TAG, "[RAPIDO] 3x Gesture click completed at ($clickX, $clickY)")
+            }
+            override fun onCancelled(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                Log.w(TAG, "[RAPIDO] 3x Gesture click cancelled at ($clickX, $clickY)")
+            }
+        }
+
+        dispatchGesture(gestureBuilder.build(), callback, null)
+    }
+
+    /**
+     * Rapido 3x rapid-accept burst:
+     * 1. Immediate Accessibility ACTION_CLICK (+2 fast follow-ups at +16ms, +32ms if still visible)
+     * 2. Atomic 3x touch gesture burst (0ms, 16ms, 32ms)
+     * 3. Non-blocking ADB 3x tap if connected
+     */
+    private fun performRapidoTripleClick(
+        clickX: Float,
+        clickY: Float,
+        liveAcceptButton: AccessibilityNodeInfo?,
+        keywords: List<String>
+    ) {
+        // 1. Accessibility Node Click #1 (directly on live node when 0ms inline)
+        if (liveAcceptButton != null) {
+            try {
+                liveAcceptButton.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            } catch (e: Exception) {
+                Log.e(TAG, "[RAPIDO] Direct node click error: ${e.message}")
+            }
+        } else {
+            clickRapidoAcceptNodeFromActiveWindow(keywords)
+        }
+
+        // 2. Atomic 3x Real Touch Gesture Clicks (0ms, +16ms, +32ms)
+        performTripleGestureClick(clickX, clickY)
+
+        // 3. Non-blocking ADB 3x hardware taps
+        if (AdbManager.isConnected) {
+            AdbManager.tapTripleAsync(clickX, clickY)
+        }
+
+        // 4. Follow-up Accessibility Node Clicks #2 and #3 (no-op if popup already closed)
+        rapidoClickHandler.postDelayed({ clickRapidoAcceptNodeFromActiveWindow(keywords) }, 16L)
+        rapidoClickHandler.postDelayed({ clickRapidoAcceptNodeFromActiveWindow(keywords) }, 32L)
+    }
+
     private fun performGestureClick(bounds: android.graphics.Rect) {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -2471,7 +3338,380 @@ class RapidoAutoClickService : AccessibilityService() {
 
     }
 
+    /**
+     * Safely auto-declines an unmatched ride popup when `auto_decline_enabled` is ON.
+     * Strictly verifies node identity, bounds separation (>= 10px from Accept), and cooldown
+     * so it can never accidentally tap the Accept button.
+     */
+    private fun performAutoDecline(
+        packageName: String,
+        root: AccessibilityNodeInfo?,
+        acceptButton: AccessibilityNodeInfo?,
+        acceptBounds: android.graphics.Rect,
+        prefs: android.content.SharedPreferences
+    ): Boolean {
+        if (!prefs.getBoolean("auto_decline_enabled", false)) return false
+        if (root == null) return false
+        if (acceptButton != null && !acceptButton.isVisibleToUser) return false
 
+        val isSupported = packageName == "com.rapido.rider" ||
+            packageName == "com.olacabs.oladriver" ||
+            packageName == "com.ubercab.driver" ||
+            packageName == "com.theporter.android.driverapp"
+        if (!isSupported) return false
+
+        val now = System.currentTimeMillis()
+        val lastDecline = declineCooldowns[packageName] ?: 0L
+        if (now - lastDecline < COOLDOWN_MS) {
+            Log.d(TAG, "[AUTO-DECLINE] $packageName in cooldown, skipping decline.")
+            return false
+        }
+
+        // Ola & Uber require Wi-Fi ADB hardware tap for safety
+        if ((packageName == "com.olacabs.oladriver" || packageName == "com.ubercab.driver") && !AdbManager.isConnected) {
+            Log.w(TAG, "[AUTO-DECLINE] Wi-Fi ADB disconnected for $packageName; skipping auto-decline.")
+            return false
+        }
+
+        val paddedAccept = android.graphics.Rect(acceptBounds).apply { inset(-10, -10) }
+        val match = findDeclineNode(root, packageName, acceptBounds, paddedAccept) ?: run {
+            Log.d(TAG, "[AUTO-DECLINE] Decline button not found with 100% certainty for $packageName.")
+            return false
+        }
+
+        val declineNode = match.first
+        val declineBounds = match.second
+
+        // Final safety check before clicking
+        if (!declineNode.isVisibleToUser || android.graphics.Rect.intersects(paddedAccept, declineBounds)) {
+            Log.w(TAG, "[AUTO-DECLINE] Safety check failed for $packageName at $declineBounds")
+            return false
+        }
+
+        declineCooldowns[packageName] = now
+        Log.d(TAG, "[AUTO-DECLINE] Clicking decline for $packageName at $declineBounds")
+
+        if (packageName == "com.olacabs.oladriver" || packageName == "com.ubercab.driver") {
+            // Ola & Uber: Direct Wi-Fi ADB tap (no redundant ACTION_CLICK)
+            AdbManager.tap(declineBounds.exactCenterX(), declineBounds.exactCenterY())
+            return true
+        }
+
+        // Rapido & Porter: Try ACTION_CLICK first; only fall back to gesture click if ACTION_CLICK returns false
+        var actionClicked = false
+        if (declineNode.isClickable) {
+            actionClicked = declineNode.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        } else {
+            val parent = declineNode.parent
+            if (parent != null && parent.isClickable) {
+                val parentBounds = android.graphics.Rect()
+                parent.getBoundsInScreen(parentBounds)
+                if (!android.graphics.Rect.intersects(paddedAccept, parentBounds)) {
+                    actionClicked = parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                }
+            }
+        }
+
+        if (!actionClicked) {
+            Log.d(TAG, "[AUTO-DECLINE] ACTION_CLICK returned false for $packageName, falling back to gesture click.")
+            performGestureClick(declineBounds)
+        }
+        return true
+    }
+
+    private fun findDeclineNode(
+        root: AccessibilityNodeInfo,
+        packageName: String,
+        acceptBounds: android.graphics.Rect,
+        paddedAccept: android.graphics.Rect
+    ): Pair<AccessibilityNodeInfo, android.graphics.Rect>? {
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        val acceptBlacklist = listOf("accept", "match", "confirm", "swipe", "book")
+        val rapidoKeywords = listOf("-", "−", "minus", "skip", "close", "decline", "cancel", "dismiss", "reject")
+        val genericCloseKeywords = listOf("close", "decline", "cancel", "dismiss", "reject", "skip")
+
+        var fallbackRapidoIcon: Pair<AccessibilityNodeInfo, android.graphics.Rect>? = null
+
+        while (queue.isNotEmpty()) {
+            val node = queue.removeFirst()
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { queue.add(it) }
+            }
+
+            if (!node.isVisibleToUser) continue
+
+            val text = node.text?.toString()?.trim()?.lowercase() ?: ""
+            val desc = node.contentDescription?.toString()?.trim()?.lowercase() ?: ""
+            val resId = node.viewIdResourceName?.lowercase() ?: ""
+
+            // Never click anything whose label resembles Accept
+            if (acceptBlacklist.any { text.contains(it) || desc.contains(it) }) continue
+
+            val nodeBounds = android.graphics.Rect()
+            node.getBoundsInScreen(nodeBounds)
+            if (nodeBounds.isEmpty || nodeBounds.width() <= 0 || nodeBounds.height() <= 0) continue
+
+            // Must be strictly separated (>= 10px) from the Accept button
+            if (android.graphics.Rect.intersects(paddedAccept, nodeBounds)) continue
+
+            when (packageName) {
+                "com.rapido.rider" -> {
+                    val isLeftOfAccept = nodeBounds.right <= acceptBounds.left - 10
+                    val isVerticallyAligned = nodeBounds.bottom > acceptBounds.top - 40 &&
+                        nodeBounds.top < acceptBounds.bottom + 40
+                    if (!isLeftOfAccept || !isVerticallyAligned) continue
+
+                    val matchesKeyword = rapidoKeywords.any { kw ->
+                        text == kw || desc == kw ||
+                            (kw.length > 1 && (text.contains(kw) || desc.contains(kw) || resId.contains(kw)))
+                    }
+                    if (matchesKeyword) {
+                        return Pair(node, nodeBounds)
+                    }
+                    if (fallbackRapidoIcon == null && node.isClickable &&
+                        nodeBounds.width() in 30..260 && nodeBounds.height() in 30..260
+                    ) {
+                        fallbackRapidoIcon = Pair(node, nodeBounds)
+                    }
+                }
+                "com.olacabs.oladriver" -> {
+                    val isLeftOfAccept = nodeBounds.right <= acceptBounds.left - 10 ||
+                        nodeBounds.centerX() < acceptBounds.centerX() - 40
+                    if (!isLeftOfAccept) continue
+
+                    val matches = text == "x" || text == "×" || desc == "x" || desc == "×" ||
+                        genericCloseKeywords.any { kw ->
+                            text.contains(kw) || desc.contains(kw) || resId.contains(kw)
+                        }
+                    if (matches) return Pair(node, nodeBounds)
+                }
+                "com.ubercab.driver" -> {
+                    val matches = text == "x" || text == "×" || desc == "x" || desc == "×" ||
+                        genericCloseKeywords.any { kw ->
+                            text.contains(kw) || desc.contains(kw) || resId.contains(kw)
+                        }
+                    if (matches) return Pair(node, nodeBounds)
+                }
+                "com.theporter.android.driverapp" -> {
+                    val isBelowAccept = nodeBounds.top >= acceptBounds.bottom + 4
+                    if (!isBelowAccept) continue
+
+                    if (text == "skip" || desc == "skip" || text.contains("skip") || desc.contains("skip")) {
+                        return Pair(node, nodeBounds)
+                    }
+                }
+            }
+        }
+        return if (packageName == "com.rapido.rider") fallbackRapidoIcon else null
+    }
+
+    /**
+     * Checks whether the ride's drop location matches any entry in the driver's
+     * Avoid Drop Locations list (only active when `avoid_drop_enabled` is true).
+     */
+    private fun findBlockedDropMatch(
+        dropText: String,
+        rawFallbackText: String?,
+        prefs: android.content.SharedPreferences
+    ): String? {
+        if (!prefs.getBoolean("avoid_drop_enabled", false)) return null
+        val target = if (dropText.isNotBlank()) dropText else (rawFallbackText ?: "")
+        if (target.isBlank()) return null
+
+        val jsonStr = prefs.getString("avoid_drop_locations", "[]") ?: "[]"
+        return try {
+            val array = org.json.JSONArray(jsonStr)
+            for (i in 0 until array.length()) {
+                val loc = array.optString(i, "").trim()
+                if (loc.isNotEmpty() && target.contains(loc, ignoreCase = true)) {
+                    return loc
+                }
+            }
+            null
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to parse avoid_drop_locations: ${e.message}")
+            null
+        }
+    }
+
+
+
+    private data class PorterRideData(
+        val pickupText: String,
+        val dropText: String,
+        val pickupKm: Float,
+        val dropKm: Float,
+        val fare: Float
+    )
+
+    private fun findPorterSliderNodeAndBounds(
+        root: AccessibilityNodeInfo,
+        keywords: List<String>,
+        cropRect: android.graphics.Rect?
+    ): Pair<AccessibilityNodeInfo, android.graphics.Rect>? {
+        val textNode = findTextNodeWithKeyword(root, keywords, cropRect)
+            ?: findAcceptButton(root, keywords, cropRect)
+            ?: return null
+
+        val dm = resources.displayMetrics
+        val screenW = dm.widthPixels
+        val screenH = dm.heightPixels
+
+        val bestBounds = android.graphics.Rect()
+        textNode.getBoundsInScreen(bestBounds)
+
+        var currentParent = textNode.parent
+        var depth = 0
+        while (currentParent != null && depth < 4) {
+            val pRect = android.graphics.Rect()
+            currentParent.getBoundsInScreen(pRect)
+            if (currentParent.isVisibleToUser &&
+                pRect.width() > bestBounds.width() &&
+                pRect.width() >= (screenW * 0.55f).toInt() &&
+                pRect.height() in 60..(screenH * 0.22f).toInt()
+            ) {
+                bestBounds.set(pRect)
+            }
+            val nextParent = currentParent.parent
+            currentParent.recycle()
+            currentParent = nextParent
+            depth++
+        }
+
+        // Fallback if only the centered "Accept in 3s" text bounds were exposed
+        if (bestBounds.width() < (screenW * 0.45f).toInt() && bestBounds.height() > 0) {
+            bestBounds.left = (screenW * 0.08f).toInt()
+            bestBounds.right = (screenW * 0.92f).toInt()
+        }
+
+        return Pair(textNode, bestBounds)
+    }
+
+    private fun extractPorterRideData(
+        root: AccessibilityNodeInfo,
+        cropRect: android.graphics.Rect?
+    ): PorterRideData {
+        val rawTexts = mutableListOf<String>()
+        collectTextList(root, rawTexts, cropRect)
+        val texts = rawTexts.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+
+        // 1. Extract Fare (e.g. ₹46)
+        var fare = -1f
+        val currencyRegex = Regex("(?:₹|rs\\.?)\\s*([0-9]+\\.?[0-9]*)|([0-9]+\\.?[0-9]*)\\s*(?:₹|rs\\.?)", RegexOption.IGNORE_CASE)
+        for (t in texts) {
+            val m = currencyRegex.find(t) ?: continue
+            val valStr = m.groupValues[1].ifEmpty { m.groupValues[2] }
+            val parsed = valStr.toFloatOrNull()
+            if (parsed != null && parsed > fare) {
+                fare = parsed
+            }
+        }
+
+        val distRegex = Regex("([0-9.]+)\\s*(km|m)\\b", RegexOption.IGNORE_CASE)
+        val distParenRegex = Regex("\\(\\s*[0-9.]+\\s*(?:km|m)\\s*\\)", RegexOption.IGNORE_CASE)
+
+        fun parseSection(lines: List<String>): Pair<String, Float> {
+            var km = -1f
+            val addrParts = mutableListOf<String>()
+            for (line in lines) {
+                if (currencyRegex.containsMatchIn(line) && line.length <= 12) continue
+                if (km < 0f) {
+                    val dm = distRegex.find(line)
+                    if (dm != null) {
+                        val v = dm.groupValues[1].toFloatOrNull()
+                        if (v != null) {
+                            km = if (dm.groupValues[2].equals("m", ignoreCase = true)) v / 1000f else v
+                        }
+                    }
+                }
+                val cleaned = line.replace(distParenRegex, "").trim().trimEnd(',')
+                if (cleaned.length >= 2 &&
+                    !cleaned.equals("pickup", ignoreCase = true) &&
+                    !cleaned.equals("drop", ignoreCase = true)
+                ) {
+                    addrParts.add(cleaned)
+                }
+            }
+            return Pair(addrParts.joinToString(", "), km)
+        }
+
+        val pickupIdx = texts.indexOfFirst { it.equals("pickup", ignoreCase = true) || it.equals("pick up", ignoreCase = true) }
+        val dropIdx = texts.indexOfFirst { it.equals("drop", ignoreCase = true) }
+
+        var pickupText = ""
+        var dropText = ""
+        var pickupKm = -1f
+        var dropKm = -1f
+
+        if (pickupIdx >= 0 && dropIdx > pickupIdx) {
+            val pickupSection = parseSection(texts.subList(pickupIdx + 1, dropIdx))
+            pickupText = pickupSection.first
+            pickupKm = pickupSection.second
+
+            val dropSection = parseSection(texts.subList(dropIdx + 1, texts.size))
+            dropText = dropSection.first
+            dropKm = dropSection.second
+        } else {
+            // Fallback: find lines containing "(X km)" / "(X m)" in order
+            val parenDistLines = texts.withIndex().filter { (_, t) -> distParenRegex.containsMatchIn(t) }
+            if (parenDistLines.isNotEmpty()) {
+                val pStart = parenDistLines[0].index
+                val pEnd = if (parenDistLines.size > 1) parenDistLines[1].index else texts.size
+                val pSec = parseSection(texts.subList(pStart, pEnd))
+                pickupText = pSec.first
+                pickupKm = pSec.second
+            }
+            if (parenDistLines.size > 1) {
+                val dStart = parenDistLines[1].index
+                val dSec = parseSection(texts.subList(dStart, texts.size))
+                dropText = dSec.first
+                dropKm = dSec.second
+            }
+        }
+
+        return PorterRideData(
+            pickupText = pickupText,
+            dropText = dropText,
+            pickupKm = pickupKm,
+            dropKm = dropKm,
+            fare = fare
+        )
+    }
+
+    private fun performPorterSwipe(bounds: android.graphics.Rect): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
+
+        val startX = bounds.left.toFloat() + (bounds.width() * 0.08f)
+        val endX = bounds.right.toFloat() - (bounds.width() * 0.06f)
+        val centerY = bounds.exactCenterY()
+
+        if (endX <= startX + 20f) return false
+
+        val path = android.graphics.Path().apply {
+            moveTo(startX, centerY)
+            lineTo(endX, centerY)
+        }
+
+        val gestureBuilder = android.accessibilityservice.GestureDescription.Builder()
+        // Smooth fast 200ms Left-to-Right swipe so it completes well before 3s/2s/1s expiry
+        gestureBuilder.addStroke(
+            android.accessibilityservice.GestureDescription.StrokeDescription(path, 0L, 200L)
+        )
+
+        val callback = object : GestureResultCallback() {
+            override fun onCompleted(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                Log.d(TAG, "[PORTER] Left-to-Right swipe completed ($startX -> $endX, y=$centerY)")
+            }
+            override fun onCancelled(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                Log.w(TAG, "[PORTER] Left-to-Right swipe cancelled ($startX -> $endX, y=$centerY)")
+            }
+        }
+
+        val dispatched = dispatchGesture(gestureBuilder.build(), callback, null)
+        Log.d(TAG, "[PORTER] dispatchGesture Left-to-Right swipe ($startX -> $endX, y=$centerY) => $dispatched")
+        return dispatched
+    }
 
     private fun performGestureSwipe(bounds: android.graphics.Rect) {
 
@@ -2883,7 +4123,7 @@ class RapidoAutoClickService : AccessibilityService() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val ch = NotificationChannel(
-                    CHANNEL_ID, "Way 2 Right path", NotificationManager.IMPORTANCE_LOW
+                    CHANNEL_ID, "SUMMA", NotificationManager.IMPORTANCE_LOW
                 ).apply { setShowBadge(false) }
                 (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)
                     ?.createNotificationChannel(ch)
@@ -2927,7 +4167,7 @@ class RapidoAutoClickService : AccessibilityService() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
 
-            .setContentTitle("🚖 Way 2 Right path Active")
+            .setContentTitle("🚖 SUMMA Active")
 
             .setContentText(text)
 

@@ -10,13 +10,9 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Both the version and the builder number may be overridden in flutter
 # build by specifying --build-name and --build-number, respectively.
 # In Android, build-name is used as versionName while build-number used as versionCode.
-# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
-# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
-# Read more about iOS versioning at
-# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-# In Windows, build-name is used as the major, minor, and patch parts
+# Read more about Android versioning at https://developer.android.com/s18/05ch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.9
+version: 1.0.20
 
 environment:
   sdk: ^3.12.2
@@ -31,21 +27,17 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-
   # Store user settings (target location, enable/disable state)
   shared_preferences: ^2.3.3
   http: ^1.6.0
   socket_io_client: ^3.0.0
-  image_picker: ^1.2.3
   path_provider: ^2.1.6
-  gal: ^2.3.3
   speech_to_text: ^7.5.0
   package_info_plus: ^8.0.0
   url_launcher: ^6.3.0
-  app_links: ^6.3.4
+  android_id: ^0.4.0  # 🔒 Device Binding: Persistent ANDROID_ID (survives reinstall)
+  razorpay_flutter: ^1.4.7
+  qr_flutter: ^4.1.0
 
 
 dev_dependencies:
@@ -73,7 +65,7 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/qr_code.jpg
+    - assets/images/assist_pro_logo.png
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 
