@@ -71,7 +71,7 @@ class LocationProfilesPage extends StatefulWidget {
 }
 
 class _LocationProfilesPageState extends State<LocationProfilesPage> {
-  static const _channel = MethodChannel('com.summa.app/core');
+  static const _channel = MethodChannel('com.sikkithu.app/core');
   late List<LocationProfile> _profiles;
   bool _hasUnsavedChanges = false;
   bool _isSaving = false;
@@ -101,9 +101,9 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
         ),
         content: Text(
           widget.isTamil
-              ? 'Smart Fare Mode மற்றும் Location Profile இரண்டும் ஒரே நேரத்தில் ON பண்ண முடியாது.\n\n'
-                'தற்போது $appsStr-ல் Smart Fare Mode ON-ல் உள்ளது.\n\n'
-                'முதலில் Apps கார்டில் உள்ள Smart Fare Mode-ஐ OFF செய்யவும், பிறகு Location Profile-ஐ ON பண்ணலாம்.'
+              ? 'Smart Fare Mode ಮತ್ತು Location Profile ಎರಡನ್ನೂ ಒಂದೇ ಸಮಯದಲ್ಲಿ ON ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.\n\n'
+                'ಪ್ರಸ್ತುತ $appsStr ನಲ್ಲಿ Smart Fare Mode ON ಆಗಿದೆ.\n\n'
+                'ಮೊದಲು Apps ಕಾರ್ಡ್‌ನಲ್ಲಿರುವ Smart Fare Mode ಅನ್ನು OFF ಮಾಡಿ, ನಂತರ Location Profile ಅನ್ನು ON ಮಾಡಬಹುದು.'
               : 'Smart Fare Mode and Location Profile cannot be ON at the same time.\n\n'
                 'Smart Fare Mode is currently active in $appsStr.\n\n'
                 'Please turn OFF Smart Fare Mode first in the app cards, then enable Location Profile.',
@@ -119,7 +119,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
             child: TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
-                widget.isTamil ? 'சரி (OK)' : 'Got it',
+                widget.isTamil ? 'ಸರಿ (OK)' : 'Got it',
                 style: const TextStyle(color: Color(0xFFFFCC00), fontWeight: FontWeight.bold, fontSize: 15),
               ),
             ),
@@ -172,8 +172,8 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
 
     final activeNames = _profiles.where((p) => p.isActive).map((p) => p.name).toList();
     final msg = activeNames.isEmpty
-        ? _t('All profiles turned OFF. Location mode paused.', 'அனைத்து ப்ரொஃபைல்களும் ஆஃப் செய்யப்பட்டன.')
-        : _t('Saved! Active: ${activeNames.join(", ")}', 'சேமிக்கப்பட்டது! செயலில் உள்ளவை: ${activeNames.join(", ")}');
+        ? _t('All profiles turned OFF. Location mode paused.', 'ಎಲ್ಲಾ ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ.')
+        : _t('Saved! Active: ${activeNames.join(", ")}', 'ಉಳಿಸಲಾಗಿದೆ! ಸಕ್ರಿಯವಾಗಿರುವವು: ${activeNames.join(", ")}');
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -319,8 +319,8 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               title: Text(
                 isEditing
-                    ? _t('Edit Location Profile', 'ப்ரொஃபைலைத் திருத்து')
-                    : _t('Add Location Profile', 'புதிய ப்ரொஃபைல் சேர்'),
+                    ? _t('Edit Location Profile', 'ಪ್ರೊಫೈಲ್ ತಿದ್ದುಪಡಿ ಮಾಡಿ')
+                    : _t('Add Location Profile', 'ಹೊಸ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ'),
                 style: TextStyle(color: isDark ? Colors.white : const Color(0xFF111827), fontWeight: FontWeight.bold),
               ),
               content: SizedBox(
@@ -334,7 +334,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                         controller: nameCtrl,
                         style: TextStyle(color: isDark ? Colors.white : const Color(0xFF111827)),
                         decoration: InputDecoration(
-                          labelText: _t('Profile Name (e.g. HOME, WORK)', 'பெயர் (எ.கா: HOME, WORK)'),
+                          labelText: _t('Profile Name (e.g. HOME, WORK)', 'ಹೆಸರು (ಉದಾ: HOME, WORK)'),
                           labelStyle: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF4B5563)),
                           hintText: 'e.g., HOME, PEAK HOURS',
                           hintStyle: const TextStyle(color: Colors.white30),
@@ -364,7 +364,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                           addArea(val);
                         },
                         decoration: InputDecoration(
-                          labelText: _t('Add Drop Location (type & put comma)', 'இடத்தை டைப் செய்து கமா (,) போடவும்'),
+                          labelText: _t('Add Drop Location (type & put comma)', 'ಸ್ಥಳವನ್ನು ಟೈಪ್ ಮಾಡಿ ಕಾಮಾ (,) ಹಾಕಿ'),
                           labelStyle: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF4B5563)),
                           hintText: 'e.g. Vadapalani, Tambaram, Avadi',
                           hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
@@ -375,7 +375,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.radar, color: Color(0xFFFFCC00)),
-                                tooltip: _t('Find Nearby Areas', 'அருகிலுள்ள இடங்களைத் தேடு'),
+                                tooltip: _t('Find Nearby Areas', 'ಹತ್ತಿರದ ಪ್ರದೇಶಗಳನ್ನು ಹುಡುಕಿ'),
                                 onPressed: () {
                                   if (inputCtrl.text.trim().isNotEmpty) {
                                     fetchNearby(inputCtrl.text);
@@ -386,7 +386,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                               ),
                               IconButton(
                                 icon: const Icon(Icons.add_circle, color: Color(0xFFFFCC00)),
-                                tooltip: _t('Add Location', 'சேர்'),
+                                tooltip: _t('Add Location', 'ಸೇರಿಸಿ'),
                                 onPressed: () {
                                   addArea(inputCtrl.text);
                                 },
@@ -396,7 +396,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                                   isListening ? Icons.mic : Icons.mic_none,
                                   color: isListening ? Colors.redAccent : const Color(0xFFFFCC00),
                                 ),
-                                tooltip: _t('Voice Input', 'பேசி சேர்க்க'),
+                                tooltip: _t('Voice Input', 'ಧ್ವನಿ ಮೂಲಕ ಸೇರಿಸಿ'),
                                 onPressed: listen,
                               ),
                             ],
@@ -407,7 +407,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                         Padding(
                           padding: const EdgeInsets.only(top: 6.0),
                           child: Text(
-                            _t('Listening... Speak area name', 'கேட்கிறது... ஏரியா பெயரைப் பேசவும்'),
+                            _t('Listening... Speak area name', 'ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದೆ... ಏರಿಯಾ ಹೆಸರನ್ನು ಹೇಳಿ'),
                             style: const TextStyle(color: Colors.redAccent, fontSize: 12),
                           ),
                         ),
@@ -434,7 +434,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                               Expanded(
                                 child: Text(
                                   _t('Searching areas near "$lastSearchedArea"...',
-                                      '"$lastSearchedArea" அருகிலுள்ள இடங்களைத் தேடுகிறது...'),
+                                      '"$lastSearchedArea" ಹತ್ತಿರದ ಸ್ಥಳಗಳನ್ನು ಹುಡುಕುತ್ತಿದೆ...'),
                                   style: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF4B5563), fontSize: 11),
                                 ),
                               ),
@@ -465,7 +465,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                                         Flexible(
                                           child: Text(
                                             _t('Near "$lastSearchedArea" (${nearbySuggestions.length}):',
-                                                '"$lastSearchedArea" அருகில் (${nearbySuggestions.length}):'),
+                                                '"$lastSearchedArea" ಹತ್ತಿರ (${nearbySuggestions.length}):'),
                                             style: const TextStyle(
                                               color: Color(0xFFFFCC00),
                                               fontSize: 12,
@@ -489,14 +489,14 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                                       ),
                                       icon: const Icon(Icons.playlist_add_check, size: 14),
                                       label: Text(
-                                        _t('Add All ($unaddedCount)', 'அனைத்தும் சேர் ($unaddedCount)'),
+                                        _t('Add All ($unaddedCount)', 'ಎಲ್ಲವನ್ನೂ ಸೇರಿಸಿ ($unaddedCount)'),
                                         style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                       ),
                                       onPressed: addAllNearby,
                                     )
                                   else
                                     Text(
-                                      _t('✓ All added', '✓ அனைத்தும் சேர்க்கப்பட்டது'),
+                                      _t('✓ All added', '✓ ಎಲ್ಲವನ್ನೂ ಸೇರಿಸಲಾಗಿದೆ'),
                                       style: const TextStyle(color: Colors.greenAccent, fontSize: 11, fontWeight: FontWeight.bold),
                                     ),
                                 ],
@@ -585,7 +585,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              _t('Added Locations (${locationsList.length}):', 'சேர்க்கப்பட்ட இடங்கள் (${locationsList.length}):'),
+                              _t('Added Locations (${locationsList.length}):', 'ಸೇರಿಸಿದ ಸ್ಥಳಗಳು (${locationsList.length}):'),
                               style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             TextButton(
@@ -600,7 +600,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                               child: Text(
-                                _t('Clear All', 'அனைத்தும் நீக்கு'),
+                                _t('Clear All', 'ಎಲ್ಲಾ ಅಳಿಸಿ'),
                                 style: const TextStyle(color: Colors.redAccent, fontSize: 11),
                               ),
                             ),
@@ -694,7 +694,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                               Expanded(
                                 child: Text(
                                   _t('Type area name & add comma (,) to make it a box tag with (X) remove. Tap any tag to see nearby areas.',
-                                      'ஏரியா பெயரை டைப் செய்து கமா (,) போட்டால் (X) நீக்கும் பாக்ஸாக மாறும். எந்த டேக்கையும் தொட்டால் அதன் அருகிலுள்ள இடங்களைக் காணலாம்.'),
+                                      'ಏರಿಯಾ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ ಕಾಮಾ (,) ಹಾಕಿದರೆ (X) ತೆಗೆಯುವ ಬಾಕ್ಸ್ ಆಗುತ್ತದೆ. ಯಾವುದೇ ಟ್ಯಾಗ್ ಅನ್ನು ಒತ್ತಿದರೆ ಅದರ ಹತ್ತಿರದ ಸ್ಥಳಗಳನ್ನು ನೋಡಬಹುದು.'),
                                   style: const TextStyle(color: Colors.white38, fontSize: 11),
                                 ),
                               ),
@@ -713,7 +713,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                     speech.stop();
                     Navigator.pop(context);
                   },
-                  child: Text(_t('CANCEL', 'ரத்து செய்'), style: TextStyle(color: isDark ? Colors.white54 : const Color(0xFF6B7280))),
+                  child: Text(_t('CANCEL', 'ರದ್ದುಮಾಡಿ'), style: TextStyle(color: isDark ? Colors.white54 : const Color(0xFF6B7280))),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -734,7 +734,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                         SnackBar(
                           content: Text(
                             _t('Please enter profile name and add at least one location.',
-                                'பெயர் மற்றும் குறைந்தது ஒரு இடமாவது சேர்க்கவும்.'),
+                                'ಹೆಸರು ಮತ್ತು ಕನಿಷ್ಠ ಒಂದು ಸ್ಥಳವನ್ನಾದರೂ ಸೇರಿಸಿ.'),
                           ),
                           backgroundColor: Colors.redAccent,
                         ),
@@ -760,7 +760,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                     });
                     Navigator.pop(context);
                   },
-                  child: Text(_t('DONE', 'சரி'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(_t('DONE', 'ಸರಿ'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             );
@@ -776,15 +776,15 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(_t('Delete Profile?', 'ப்ரொஃபைலை நீக்கவா?'), style: const TextStyle(color: Colors.white)),
+        title: Text(_t('Delete Profile?', 'ಪ್ರೊಫೈಲ್ ಅಳಿಸಬೇಕೇ?'), style: const TextStyle(color: Colors.white)),
         content: Text(
-          _t('Are you sure you want to delete "${profile.name}"?', '"${profile.name}" ப்ரொஃபைலை நிச்சயம் நீக்க வேண்டுமா?'),
+          _t('Are you sure you want to delete "${profile.name}"?', '"${profile.name}" ಪ್ರೊಫೈಲ್ ಅನ್ನು ಖಚಿತವಾಗಿ ಅಳಿಸಬೇಕೇ?'),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(_t('CANCEL', 'ரத்து'), style: TextStyle(color: isDark ? Colors.white54 : const Color(0xFF6B7280))),
+            child: Text(_t('CANCEL', 'ರದ್ದು'), style: TextStyle(color: isDark ? Colors.white54 : const Color(0xFF6B7280))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -798,7 +798,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                 _hasUnsavedChanges = true;
               });
             },
-            child: Text(_t('DELETE', 'நீக்கு')),
+            child: Text(_t('DELETE', 'ಅಳಿಸಿ')),
           ),
         ],
       ),
@@ -813,16 +813,16 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(_t('Unsaved Changes', 'சேமிக்கப்படாத மாற்றங்கள்'), style: const TextStyle(color: Colors.white)),
+        title: Text(_t('Unsaved Changes', 'ಉಳಿಸದ ಬದಲಾವಣೆಗಳು'), style: const TextStyle(color: Colors.white)),
         content: Text(
           _t('You have unsaved changes in your Location Profiles. Do you want to save before leaving?',
-              'ப்ரொஃபைல்களில் மாற்றங்கள் செய்யப்பட்டுள்ளன. வெளியேறுவதற்கு முன் சேமிக்க வேண்டுமா?'),
+              'ಪ್ರೊಫೈಲ್‌ಗಳಲ್ಲಿ ಬದಲಾವಣೆಗಳನ್ನು ಮಾಡಲಾಗಿದೆ. ಹೊರಡುವ ಮೊದಲು ಉಳಿಸಬೇಕೇ?'),
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, true), // Discard
-            child: Text(_t('DISCARD', 'கைவிடு'), style: const TextStyle(color: Colors.redAccent)),
+            child: Text(_t('DISCARD', 'ತ್ಯಜಿಸಿ'), style: const TextStyle(color: Colors.redAccent)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -833,7 +833,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
               Navigator.pop(ctx, false);
               _saveAndApply();
             },
-            child: Text(_t('SAVE & EXIT', 'சேமித்து வெளியேறு'), style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(_t('SAVE & EXIT', 'ಉಳಿಸಿ ಮತ್ತು ನಿರ್ಗಮಿಸಿ'), style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -855,7 +855,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
           foregroundColor: isDark ? Colors.white : const Color(0xFF111827),
           elevation: isDark ? 0 : 0.5,
           title: Text(
-            _t('Location Profiles', 'இட விவரங்கள் (Profiles)'),
+            _t('Location Profiles', 'ಸ್ಥಳ ಪ್ರೊಫೈಲ್‌ಗಳು (Profiles)'),
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           leading: IconButton(
@@ -872,7 +872,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                 onPressed: _isSaving ? null : _saveAndApply,
                 icon: const Icon(Icons.check_circle, color: Color(0xFFFFCC00), size: 18),
                 label: Text(
-                  _t('SAVE', 'சேமி'),
+                  _t('SAVE', 'ಉಳಿಸಿ'),
                   style: const TextStyle(color: Color(0xFFFFCC00), fontWeight: FontWeight.bold),
                 ),
               ),
@@ -906,8 +906,8 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                       children: [
                         Text(
                           activeCount > 0
-                              ? _t('$activeCount Profile(s) Active', '$activeCount ப்ரொஃபைல்கள் செயலில் உள்ளன')
-                              : _t('No Profile Active', 'எந்த ப்ரொஃபைலும் செயலில் இல்லை'),
+                              ? _t('$activeCount Profile(s) Active', '$activeCount ಪ್ರೊಫೈಲ್‌ಗಳು ಸಕ್ರಿಯವಾಗಿವೆ')
+                              : _t('No Profile Active', 'ಯಾವುದೇ ಪ್ರೊಫೈಲ್ ಸಕ್ರಿಯವಾಗಿಲ್ಲ'),
                           style: TextStyle(
                             color: activeCount > 0 ? const Color(0xFF00C853) : const Color(0xFFFFCC00),
                             fontWeight: FontWeight.bold,
@@ -917,7 +917,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                         const SizedBox(height: 2),
                         Text(
                           _t('Toggle profiles and press "SAVE ACTIVE PROFILES" below.',
-                              'ப்ரொஃபைல்களை ஆன் செய்து கீழே உள்ள "SAVE" பட்டனை அழுத்தவும்.'),
+                              'ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿ ಕೆಳಗಿನ "SAVE" ಬಟನ್ ಒತ್ತಿರಿ.'),
                           style: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF4B5563), fontSize: 11),
                         ),
                       ],
@@ -939,7 +939,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                     Expanded(
                       child: Text(
                         _t('You have unsaved changes. Tap "SAVE ACTIVE PROFILES" below to apply.',
-                            'சேமிக்கப்படாத மாற்றங்கள் உள்ளன. கீழே உள்ள SAVE பட்டனைத் தட்டவும்.'),
+                            'ಉಳಿಸದ ಬದಲಾವಣೆಗಳಿವೆ. ಕೆಳಗಿನ SAVE ಬಟನ್ ಟ್ಯಾಪ್ ಮಾಡಿ.'),
                         style: const TextStyle(color: Color(0xFFFFCC00), fontSize: 11, fontWeight: FontWeight.w500),
                       ),
                     ),
@@ -957,13 +957,13 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                           Icon(Icons.place_outlined, size: 64, color: isDark ? Colors.white24 : const Color(0xFFCBD5E1)),
                           const SizedBox(height: 12),
                           Text(
-                            _t('No location profiles added yet.', 'இன்னும் ப்ரொஃபைல் சேர்க்கப்படவில்லை.'),
+                            _t('No location profiles added yet.', 'ಇನ್ನೂ ಯಾವುದೇ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಲಾಗಿಲ್ಲ.'),
                             style: TextStyle(color: isDark ? Colors.white54 : const Color(0xFF64748B), fontSize: 14),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             _t('Tap "+ Add Profile" to create one (e.g. HOME, WORK).',
-                                'புதிய ப்ரொஃபைல் உருவாக்க கீழே உள்ள பட்டனைத் தொடவும்.'),
+                                'ಹೊಸ ಪ್ರೊಫೈಲ್ ರಚಿಸಲು ಕೆಳಗಿನ ಬಟನ್ ಟ್ಯಾಪ್ ಮಾಡಿ.'),
                             style: TextStyle(color: isDark ? Colors.white30 : const Color(0xFF94A3B8), fontSize: 12),
                           ),
                         ],
@@ -996,7 +996,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                 child: OutlinedButton.icon(
                   onPressed: () => _addOrEditProfile(),
                   icon: const Icon(Icons.add, size: 18),
-                  label: Text(_t('Add', 'புதியது')),
+                  label: Text(_t('Add', 'ಹೊಸದು')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFFFCC00),
                     side: const BorderSide(color: Color(0xFFFFCC00)),
@@ -1019,7 +1019,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                         )
                       : const Icon(Icons.save, size: 18),
                   label: Text(
-                    _t('SAVE ACTIVE PROFILES', 'சேமி (SAVE)'),
+                    _t('SAVE ACTIVE PROFILES', 'ಉಳಿಸಿ (SAVE)'),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -1089,8 +1089,8 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                       ),
                       Text(
                         profile.isActive
-                            ? _t('🟢 ACTIVE (Will accept drops)', '🟢 ஆக்டிவ் (சவாரிகளை ஏற்கும்)')
-                            : _t('⚪ OFF (Will ignore drops)', '⚪ ஆஃப் (சவாரிகளை ஏற்காது)'),
+                            ? _t('🟢 ACTIVE (Will accept drops)', '🟢 ಸಕ್ರಿಯ (ರೈಡ್ ಸ್ವೀಕರಿಸುತ್ತದೆ)')
+                            : _t('⚪ OFF (Will ignore drops)', '⚪ ಆಫ್ (ರೈಡ್ ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ)'),
                         style: TextStyle(
                           fontSize: 11,
                           color: profile.isActive ? const Color(0xFF00C853) : (isDark ? Colors.white38 : const Color(0xFF9CA3AF)),
@@ -1105,7 +1105,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                   onPressed: () => _addOrEditProfile(profile),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
-                  tooltip: _t('Edit', 'திருத்து'),
+                  tooltip: _t('Edit', 'ತಿದ್ದುಪಡಿ'),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
@@ -1113,7 +1113,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                   onPressed: () => _deleteProfile(profile),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
-                  tooltip: _t('Delete', 'நீக்கு'),
+                  tooltip: _t('Delete', 'ಅಳಿಸಿ'),
                 ),
                 const SizedBox(width: 10),
                 Switch(

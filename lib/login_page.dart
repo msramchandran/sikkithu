@@ -116,7 +116,7 @@ class _LoginPageState extends State<LoginPage> {
       } catch (_) {}
 
       final response = await http.post(
-        Uri.parse('http://43.205.135.3:3000/api/clicker-login'),
+        Uri.parse('http://43.205.135.3:3000/api/sikkithu/login'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'name': name,
@@ -135,6 +135,27 @@ class _LoginPageState extends State<LoginPage> {
         await prefs.setString('driverId', phone);
         await prefs.setString('driverPhone', phone);
         await prefs.setString('driverName', name);
+        final profile = data['profile'] is Map
+            ? Map<String, dynamic>.from(data['profile'])
+            : <String, dynamic>{};
+        await prefs.setBool('isFreeByAdmin', profile['isFreeByAdmin'] == true);
+        await prefs.setString(
+          'subscriptionPlan',
+          (profile['subscriptionPlan'] ?? 'none').toString(),
+        );
+        int expiryMs = (profile['expiryTimestamp'] as num?)?.toInt() ?? 0;
+        if (expiryMs == 0 && profile['expiryDate'] != null) {
+          expiryMs =
+              DateTime.tryParse(profile['expiryDate'].toString())
+                  ?.millisecondsSinceEpoch ??
+              0;
+        }
+        await prefs.setInt('expiryTimestampMs', expiryMs);
+        final int serverTime = (profile['serverTime'] as num?)?.toInt() ?? 0;
+        await prefs.setInt(
+          'serverTimeOffsetMs',
+          serverTime > 0 ? serverTime - DateTime.now().millisecondsSinceEpoch : 0,
+        );
 
         if (mounted) {
           Navigator.pushReplacement(
@@ -161,7 +182,7 @@ class _LoginPageState extends State<LoginPage> {
         // 🔒 இந்த phone வேற device-ல் bind
         if (mounted) {
           _showBlockedDialog(
-            data['error'] ?? 'இந்த மொபைல் நம்பர் வேற கருவியில் பதிவாகியுள்ளது. Admin-ஐ தொடர்பு கொள்ளவும்.',
+            data['error'] ?? 'ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಬೇರೆ ಸಾಧನದಲ್ಲಿ ನೋಂದಾಯಿತವಾಗಿದೆ. ದಯವಿಟ್ಟು Admin ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.',
           );
         }
       } else {
@@ -206,7 +227,7 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'இந்த போனின் பதிவு விவரம்',
+                  'ಈ ಫೋನಿನ ನೋಂದಣಿ ವಿವರ',
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
@@ -217,7 +238,7 @@ class _LoginPageState extends State<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'இந்த போனில் ஏற்கனவே பதிவு செய்யப்பட்ட விவரம்:',
+                'ಈ ಫೋನಿನಲ್ಲಿ ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಲಾದ ವಿವರ:',
                 style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
               const SizedBox(height: 12),
@@ -233,12 +254,12 @@ class _LoginPageState extends State<LoginPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '👤 பெயர்: $registeredName',
+                      '👤 ಹೆಸರು: $registeredName',
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '📱 மொபைல்: $registeredPhone',
+                      '📱 ಮೊಬೈಲ್: $registeredPhone',
                       style: const TextStyle(
                         color: Color(0xFF00C853),
                         fontSize: 20,
@@ -251,7 +272,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 10),
               const Text(
-                'இந்த மொபைல் நம்பரைப் பயன்படுத்தி Login செய்யவும்.',
+                'ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ Login ಮಾಡಿ.',
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
@@ -259,7 +280,7 @@ class _LoginPageState extends State<LoginPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('மூடு', style: TextStyle(color: Colors.white54)),
+              child: const Text('ಮುಚ್ಚಿ', style: TextStyle(color: Colors.white54)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -273,7 +294,7 @@ class _LoginPageState extends State<LoginPage> {
                 _phoneController.text = registeredPhone;
               },
               child: const Text(
-                'இந்த ID பயன்படுத்து',
+                'ಈ ID ಬಳಸಿ',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -329,7 +350,7 @@ class _LoginPageState extends State<LoginPage> {
       } catch (_) {}
 
       final response = await http
-          .get(Uri.parse('http://43.205.135.3:3000/api/clicker-version'))
+          .get(Uri.parse('http://43.205.135.3:3000/api/sikkithu/version'))
           .timeout(const Duration(seconds: 8));
 
       if (response.statusCode == 200 && mounted) {
@@ -396,7 +417,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'SUMMA',
+                  'Sikkithu',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,

@@ -54,7 +54,7 @@ class AppUpdateDialog extends StatefulWidget {
 }
 
 class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingObserver {
-  static const MethodChannel _channel = MethodChannel('com.summa.app/core');
+  static const MethodChannel _channel = MethodChannel('com.sikkithu.app/core');
 
   UpdateDownloadStatus _status = UpdateDownloadStatus.idle;
   double _progress = 0.0;
@@ -94,7 +94,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
     setState(() => _status = UpdateDownloadStatus.fetchingUrl);
     try {
       final res = await http
-          .get(Uri.parse('http://43.205.135.3:3000/api/clicker-version'))
+          .get(Uri.parse('http://43.205.135.3:3000/api/sikkithu/version'))
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -120,7 +120,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
     if (_currentApkUrl.isEmpty) {
       setState(() {
         _status = UpdateDownloadStatus.error;
-        _errorMessage = 'பதிவிறக்க முகவரி (APK URL) கிடைக்கவில்லை. Chrome மூலம் முயற்சிக்கவும்.';
+        _errorMessage = 'ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸ (APK URL) ಲಭ್ಯವಿಲ್ಲ. Chrome ಮೂಲಕ ಪ್ರಯತ್ನಿಸಿ.';
       });
       return;
     }
@@ -140,12 +140,12 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
       final response = await client.send(request);
 
       if (response.statusCode >= 400) {
-        throw Exception('சர்வர் பிழை: HTTP ${response.statusCode}');
+        throw Exception('ಸರ್ವರ್ ದೋಷ: HTTP ${response.statusCode}');
       }
 
       final totalBytes = response.contentLength ?? 0;
       final dir = await getTemporaryDirectory();
-      final apkFile = File('${dir.path}/summa.apk');
+      final apkFile = File('${dir.path}/sikkithu.apk');
 
       if (await apkFile.exists()) {
         try {
@@ -187,7 +187,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
       if (mounted) {
         setState(() {
           _status = UpdateDownloadStatus.error;
-          _errorMessage = 'டவுன்லோட் தோல்வியடைந்தது: $e';
+          _errorMessage = 'ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ: $e';
         });
       }
     }
@@ -222,7 +222,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
       if (mounted) {
         setState(() {
           _status = UpdateDownloadStatus.error;
-          _errorMessage = 'இன்ஸ்டால் செய்வதில் பிழை: $e';
+          _errorMessage = 'ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವಲ್ಲಿ ದೋಷ: $e';
         });
       }
     }
@@ -237,11 +237,22 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
   }
 
   Future<void> _launchBrowserDownload() async {
-    final url = _currentApkUrl.isNotEmpty
-        ? _currentApkUrl
-        : 'https://github.com/Click-assist-official/Click-Assist-APK-Download/releases';
+    if (_currentApkUrl.isEmpty) {
+      await _fetchLatestApkUrl();
+    }
+    if (_currentApkUrl.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('APK download URL is not configured yet. Please try again later.'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+      return;
+    }
     try {
-      final uri = Uri.parse(url);
+      final uri = Uri.parse(_currentApkUrl);
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
       if (mounted) {
@@ -287,7 +298,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                   Text(
-                    'புதிய அப்டேட் வந்துள்ளது',
+                    'ಹೊಸ ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ',
                     style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
@@ -334,7 +345,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
               ),
               const Center(
                 child: Text(
-                  'சமீபத்திய APK விபரங்கள் பெறப்படுகின்றன...',
+                  'ಇತ್ತೀಚಿನ APK ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...',
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ),
@@ -353,7 +364,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'பதிவிறக்கம் செய்யப்படுகிறது...',
+                          'ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
                           style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                         Text(
@@ -407,7 +418,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'பதிவிறக்கம் முடிந்தது! ஆண்ட்ராய்டு இன்ஸ்டாலர் திறக்கப்படுகிறது...',
+                        'ಡೌನ್‌ಲೋಡ್ ಪೂರ್ಣಗೊಂಡಿದೆ! Android ಇನ್‌ಸ್ಟಾಲರ್ ತೆರೆಯುತ್ತಿದೆ...',
                         style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
                       ),
                     ),
@@ -419,7 +430,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                 onPressed: _installApk,
                 icon: const Icon(Icons.install_mobile, color: Colors.black),
                 label: const Text(
-                  'இன்ஸ்டால் செய் (Install Now)',
+                  'ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ (Install Now)',
                   style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -444,21 +455,21 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                         Icon(Icons.security, color: Colors.amberAccent, size: 24),
                         SizedBox(width: 8),
                         Text(
-                          'அனுமதி தேவை (Permission Required)',
+                          'ಅನುಮತಿ ಅಗತ್ಯವಿದೆ (Permission Required)',
                           style: TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.bold, fontSize: 13),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'ஆப்பை இன்ஸ்டால் செய்ய "Allow from this source" அனுமதியை இயக்கவும்.',
+                      'ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು "Allow from this source" ಅನುಮತಿಯನ್ನು ಆನ್ ಮಾಡಿ.',
                       style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                     const SizedBox(height: 10),
                     ElevatedButton.icon(
                       onPressed: _openInstallSettings,
                       icon: const Icon(Icons.settings, size: 18),
-                      label: const Text('செட்டிங்ஸில் அனுமதி தாருங்கள்'),
+                      label: const Text('ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.amberAccent,
                         foregroundColor: Colors.black,
@@ -486,7 +497,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
               ElevatedButton.icon(
                 onPressed: _startInAppDownload,
                 icon: const Icon(Icons.refresh),
-                label: const Text('மீண்டும் முயற்சி செய் (Retry)'),
+                label: const Text('ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ (Retry)'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00E5FF),
                   foregroundColor: Colors.black,
@@ -504,7 +515,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                   border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.2)),
                 ),
                 child: const Text(
-                  'தொடர்ந்து ஆப்பைப் பயன்படுத்த புதிய பதிப்பை இன்ஸ்டால் செய்யவும். கீழே உள்ள பட்டனை அழுத்தினால் ஆப்பிற்குள்ளேயே உடனே டவுன்லோட் ஆகிவிடும்.',
+                  'ಆ್ಯಪ್ ಬಳಸುವುದನ್ನು ಮುಂದುವರಿಸಲು ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿದರೆ ಆ್ಯಪ್‌ನಲ್ಲಿಯೇ ತಕ್ಷಣ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತದೆ.',
                   style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
                   textAlign: TextAlign.center,
                 ),
@@ -516,7 +527,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                 onPressed: _startInAppDownload,
                 icon: const Icon(Icons.download_rounded, color: Colors.black, size: 22),
                 label: const Text(
-                  'இப்போதே அப்டேட் செய் (Update Now)',
+                  'ಈಗಲೇ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ (Update Now)',
                   style: TextStyle(
                     color: Colors.black,
                     fontWeight: FontWeight.bold,
@@ -539,7 +550,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
               onPressed: _launchBrowserDownload,
               icon: const Icon(Icons.open_in_browser, color: Color(0xFF00E5FF), size: 18),
               label: const Text(
-                'Chrome வழியே பதிவிறக்கு (Browser)',
+                'Chrome ಮೂಲಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (Browser)',
                 style: TextStyle(color: Color(0xFF00E5FF), fontSize: 13, fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(

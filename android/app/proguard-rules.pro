@@ -7,8 +7,8 @@
 -keep class io.flutter.plugins.** { *; }
 
 # ── App Code (Keep Core Service & Managers Intact) ────────────────────────────
--keep class com.summa.app.** { *; }
--keepclassmembers class com.summa.app.** { *; }
+-keep class com.sikkithu.app.** { *; }
+-keepclassmembers class com.sikkithu.app.** { *; }
 
 # ── libadb-android (Keep All ADB Connection & Protocol Classes) ───────────────
 -keep class io.github.muntashirakon.adb.** { *; }

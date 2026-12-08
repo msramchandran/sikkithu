@@ -1,4 +1,4 @@
-package com.summa.app
+package com.sikkithu.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,13 +12,13 @@ import androidx.core.app.NotificationCompat
 class BlockNotificationReceiver : BroadcastReceiver() {
 
     companion object {
-        const val CHANNEL_ID = "summa_alerts_channel"
-        const val CHANNEL_NAME = "SUMMA Alerts"
+        const val CHANNEL_ID = "sikkithu_alerts_channel"
+        const val CHANNEL_NAME = "Sikkithu Alerts"
         const val NOTIFICATION_ID = 1005
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        val title = intent.getStringExtra("title") ?: "SUMMA"
+        val title = intent.getStringExtra("title") ?: "Sikkithu"
         val message = intent.getStringExtra("message") ?: "Your 12-hour block has ended! You can now use the app."
         val notifId = intent.getIntExtra("id", NOTIFICATION_ID)
 
@@ -40,7 +40,7 @@ class BlockNotificationReceiver : BroadcastReceiver() {
             nm.createNotificationChannel(channel)
         }
 
-        // Tap notification to open SUMMA MainActivity
+        // Tap notification to open Sikkithu MainActivity
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }

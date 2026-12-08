@@ -75,71 +75,71 @@ class AppThemeColors {
 
 final Map<String, String> _ta = {
 
-  'Dark Mode': 'டார்க் மோட்',
-  'Light Mode': 'லைட் மோட்',
-  'SUMMA': 'SUMMA',
-  'Azhai SUMMA': 'SUMMA',
+  'Dark Mode': 'ಡಾರ್ಕ್ ಮೋಡ್',
+  'Light Mode': 'ಲೈಟ್ ಮೋಡ್',
+  'Sikkithu': 'Sikkithu',
+  'Azhai Sikkithu': 'Sikkithu',
 
-  'Open Profile': 'புரொஃபைல்',
+  'Open Profile': 'ಪ್ರೊಫೈಲ್',
 
-  'Ride Accept Automation': 'தானாக சவாரி ஏற்கும் வசதி',
+  'Ride Accept Automation': 'ಸ್ವಯಂ ರೈಡ್ ಸ್ವೀಕಾರ',
 
-  'Active': 'செயலில்',
+  'Active': 'ಸಕ್ರಿಯ',
 
-  'Show Floating Icon': 'மிதக்கும் ஐகானைக் காட்டு',
+  'Show Floating Icon': 'ತೇಲುವ ಐಕಾನ್ ತೋರಿಸಿ',
 
-  'Display status over other apps': 'மற்ற ஆப்கள் மீதும் நிலையைக் காட்டு',
+  'Display status over other apps': 'ಇತರ ಆ್ಯಪ್‌ಗಳ ಮೇಲೂ ಸ್ಥಿತಿ ತೋರಿಸಿ',
 
-  'Location Profiles': 'லொகேஷன் ப்ரொஃபைல்ஸ்',
-  'Manage Profiles': 'நிர்வகிக்க',
-  'Active Profiles': 'செயலில் உள்ளவை',
-  'No Location Profile Active': 'எந்த லொகேஷன் ப்ரொஃபைலும் செயலில் இல்லை',
-  'Tap to manage profiles or use Smart Fare': 'Profiles-ஐத் தொடவும் அல்லது Smart Fare பயன்படுத்தவும்',
-  'Confirm & Start': 'உறுதி செய்து தொடங்கு',
-  'Cancel': 'ரத்து செய்',
+  'Location Profiles': 'ಲೊಕೇಶನ್ ಪ್ರೊಫೈಲ್ಸ್',
+  'Manage Profiles': 'ನಿರ್ವಹಿಸಿ',
+  'Active Profiles': 'ಸಕ್ರಿಯ ಪ್ರೊಫೈಲ್‌ಗಳು',
+  'No Location Profile Active': 'ಯಾವುದೇ ಲೊಕೇಶನ್ ಪ್ರೊಫೈಲ್ ಸಕ್ರಿಯವಾಗಿಲ್ಲ',
+  'Tap to manage profiles or use Smart Fare': 'Profiles ಟ್ಯಾಪ್ ಮಾಡಿ ಅಥವಾ Smart Fare ಬಳಸಿ',
+  'Confirm & Start': 'ದೃಢೀಕರಿಸಿ ಮತ್ತು ಪ್ರಾರಂಭಿಸಿ',
+  'Cancel': 'ರದ್ದುಮಾಡಿ',
 
 
-  'No profiles added. Add a profile for predefined locations.': 'இன்னும் ப்ரொஃபைல் சேர்க்கப்படவில்லை. மேலே புதிய ப்ரொஃபைலைச் சேர்க்கவும்.',
+  'No profiles added. Add a profile for predefined locations.': 'ಇನ್ನೂ ಯಾವುದೇ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಲಾಗಿಲ್ಲ. ಮೇಲೆ ಹೊಸ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ.',
 
-  'Accepted': 'ஏற்றுக்கொண்டவை',
+  'Accepted': 'ಸ್ವೀಕರಿಸಿದವು',
 
-  'Skipped': 'தவிர்த்தவை',
+  'Skipped': 'ಬಿಟ್ಟವು',
 
-  'Earnings': 'வருமானம்',
+  'Earnings': 'ಗಳಿಕೆ',
 
-  'Status': 'நிலை',
+  'Status': 'ಸ್ಥಿತಿ',
 
-  'Open Ride History Page': 'சவாரி வரலாற்றைத் திறக்க',
+  'Open Ride History Page': 'ರೈಡ್ ಇತಿಹಾಸ ತೆರೆಯಿರಿ',
 
-  'Apps': 'ஆப்கள்',
+  'Apps': 'ಆ್ಯಪ್‌ಗಳು',
 
-  'Enable Auto Click': 'ஆட்டோ கிளிக்கரை ஆன் செய்',
+  'Enable Auto Click': 'ಆಟೋ ಕ್ಲಿಕ್ಕರ್ ಆನ್ ಮಾಡಿ',
 
-  'Pickup Distance': 'பிக்-அப் தூரம்',
+  'Pickup Distance': 'ಪಿಕಪ್ ದೂರ',
 
-  'Drop Distance': 'ட்ராப் தூரம்',
+  'Drop Distance': 'ಡ್ರಾಪ್ ದೂರ',
 
-  'Price Range': 'கட்டணம்',
+  'Price Range': 'ಬೆಲೆ ಶ್ರೇಣಿ',
 
-  'Set Crop Box': 'க்ராப் பாக்ஸ் (Crop Box) அமை',
+  'Set Crop Box': 'ಕ್ರಾಪ್ ಬಾಕ್ಸ್ (Crop Box) ಸೆಟ್ ಮಾಡಿ',
 
-  'Save Filters': 'சேமி',
+  'Save Filters': 'ಉಳಿಸಿ',
 
-  'How It Works': 'இது எப்படி இயங்குகிறது?',
+  'How It Works': 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?',
 
-  'First enable Accessibility Service!': 'முதலில் Accessibility Service-ஐ ஆன் செய்யவும்!',
+  'First enable Accessibility Service!': 'ಮೊದಲು Accessibility Service ಅನ್ನು ಆನ್ ಮಾಡಿ!',
 
-  'Enable Accessibility Service': 'Accessibility Service-ஐ ஆன் செய்யவும்',
+  'Enable Accessibility Service': 'Accessibility Service ಅನ್ನು ಆನ್ ಮಾಡಿ',
 
-  'Required to auto-click Accept buttons': 'Accept பட்டனை தானாக கிளிக் செய்ய இது அவசியம்',
+  'Required to auto-click Accept buttons': 'Accept ಬಟನ್ ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕ್ಲಿಕ್ ಮಾಡಲು ಇದು ಅಗತ್ಯವಿದೆ',
 
-  'GO TO SETTINGS': 'செட்டிங்ஸ் செல்',
+  'GO TO SETTINGS': 'ಸೆಟ್ಟಿಂಗ್ಸ್‌ಗೆ ಹೋಗಿ',
 
-  'Ride History': 'சவாரி வரலாறு',
+  'Ride History': 'ರೈಡ್ ಇತಿಹಾಸ',
 
-  'Valid Data': 'சரியான தரவு',
+  'Valid Data': 'ಸರಿಯಾದ ಡೇಟಾ',
 
-  'All': 'அனைத்தும்',
+  'All': 'ಎಲ್ಲಾ',
 
 };
 
@@ -183,7 +183,7 @@ void main() async {
 
   final bool isLoggedIn = prefs.getString('driverId') != null;
 
-  runApp(SummaApp(home: isLoggedIn ? const HomePage() : const LoginPage()));
+  runApp(SikkithuApp(home: isLoggedIn ? const HomePage() : const LoginPage()));
 
 }
 
@@ -197,9 +197,9 @@ void main() async {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-class SummaApp extends StatelessWidget {
+class SikkithuApp extends StatelessWidget {
   final Widget home;
-  const SummaApp({super.key, required this.home});
+  const SikkithuApp({super.key, required this.home});
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +207,7 @@ class SummaApp extends StatelessWidget {
       valueListenable: isDarkModeNotifier,
       builder: (context, isDark, child) {
         return MaterialApp(
-          title: 'SUMMA',
+          title: 'Sikkithu',
           debugShowCheckedModeBanner: false,
           themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
           theme: ThemeData(
@@ -350,6 +350,14 @@ const List<AppInfo> kApps = [
     acceptButtonName: '"Accept in Xs" slider',
   ),
   AppInfo(
+    id: 'nammayatri',
+    name: 'Namma Yatri',
+    emoji: '🛺',
+    primaryColor: Color(0xFF16A34A),
+    cardColor: Color(0xFF0A2616),
+    acceptButtonName: '"Accept" button',
+  ),
+  AppInfo(
     id: 'zomato',
     name: 'Zomato',
     emoji: '🛵',
@@ -363,7 +371,7 @@ const List<AppInfo> kApps = [
 
 // LocationProfile model is imported from location_profiles_page.dart
 
-const _channel = MethodChannel('com.summa.app/core');
+const _channel = MethodChannel('com.sikkithu.app/core');
 
 
 
@@ -429,11 +437,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         'triggerAtMillis': triggerAtMillis,
 
-        'title': isTamil ? 'SUMMA - 12 மணி நேர தடை முடிந்தது!' : 'SUMMA - 12hr Block Ended',
+        'title': isTamil ? 'Sikkithu - 12 ಗಂಟೆಗಳ ನಿರ್ಬಂಧ ಮುಗಿದಿದೆ!' : 'Sikkithu - 12hr Block Ended',
 
         'message': isTamil
 
-            ? 'உங்கள் தடை நீக்கப்பட்டது! இப்போது நீங்கள் ஆப்பை பயன்படுத்தலாம்.'
+            ? 'ನಿಮ್ಮ ನಿರ್ಬಂಧವನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ! ಈಗ ನೀವು ಆ್ಯಪ್ ಅನ್ನು ಬಳಸಬಹುದು.'
 
             : 'Your block is removed and you can use the app now.',
 
@@ -512,7 +520,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   int _remainingSeconds = 0;
 
   int get _currentServerNowMs => DateTime.now().millisecondsSinceEpoch + _serverTimeOffsetMs;
-  bool get _isPaidSubscriptionActive => !_isFreeByAdmin && _expiryTimestampMs > _currentServerNowMs;
+  bool get _isFreeTrialActive => !_isFreeByAdmin && _subscriptionPlan == 'trial' && _expiryTimestampMs > _currentServerNowMs;
+  bool get _isPaidSubscriptionActive => !_isFreeByAdmin && _subscriptionPlan != 'trial' && _expiryTimestampMs > _currentServerNowMs;
   bool get _hasActiveAccess => _isFreeByAdmin || (_expiryTimestampMs > _currentServerNowMs);
 
   int _totalAccepted = 0;
@@ -629,22 +638,40 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
   Future<void> _initDriverId() async {
-
     final prefs = await SharedPreferences.getInstance();
+    final cachedFree = prefs.getBool('isFreeByAdmin') ?? false;
+    final cachedPlan = prefs.getString('subscriptionPlan') ?? 'none';
+    final cachedExpiryMs = prefs.getInt('expiryTimestampMs') ?? 0;
+    final cachedOffsetMs = prefs.getInt('serverTimeOffsetMs') ?? 0;
+    final nowMs = DateTime.now().millisecondsSinceEpoch + cachedOffsetMs;
+    final hasCachedSubState =
+        prefs.containsKey('subscriptionPlan') ||
+        prefs.containsKey('expiryTimestampMs') ||
+        prefs.containsKey('isFreeByAdmin');
 
     setState(() {
-
       _driverId = prefs.getString('driverId');
-
       _deviceId = prefs.getString('deviceId');
-
+      if (hasCachedSubState) {
+        _isFreeByAdmin = cachedFree;
+        _subscriptionPlan = cachedPlan;
+        _expiryTimestampMs = cachedExpiryMs;
+        _serverTimeOffsetMs = cachedOffsetMs;
+        _isSubscriptionLoaded = true;
+        _remainingSeconds = (!cachedFree && cachedExpiryMs > nowMs)
+            ? ((cachedExpiryMs - nowMs) / 1000).ceil().clamp(0, 99999999)
+            : 0;
+      }
     });
+
+    if (hasCachedSubState) {
+      _syncSubscriptionToNative();
+      _startSubscriptionCountdownTimer();
+    }
 
     _initSocketAndDriver();
     _checkAdStatus();
-
     _fetchAcceptedTripsFromDB();
-
   }
 
   // 🔒 Device Binding: Home Screen-ல் உள்ள பழைய users-க்கு silent sync
@@ -667,7 +694,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (deviceId.isEmpty) return;
 
       final response = await http.post(
-        Uri.parse('http://43.205.135.3:3000/api/sync-device'),
+        Uri.parse('http://43.205.135.3:3000/api/sikkithu/sync-device'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'phone': phone, 'device_id': deviceId}),
       ).timeout(const Duration(seconds: 12));
@@ -686,7 +713,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             SnackBar(
               content: Text(
                 data['message']?.toString() ??
-                    'வேற கருவியில் Login ஆனது. மீண்டும் Login செய்யவும்.',
+                    'ಬೇರೆ ಸಾಧನದಲ್ಲಿ Login ಆಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ Login ಮಾಡಿ.',
               ),
               backgroundColor: Colors.redAccent,
               duration: const Duration(seconds: 5),
@@ -705,7 +732,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     if (_driverId == null) return;
 
-    _socket = IO.io('http://43.205.135.3:3000', <String, dynamic>{
+    _socket = IO.io('http://43.205.135.3:3000/sikkithu', <String, dynamic>{
 
       'transports': ['websocket'],
 
@@ -723,7 +750,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       if (_driverId != null) {
 
-        _socket?.emit('identifyClicker', {
+        _socket?.emit('identifySikkithu', {
 
           'driverId': _driverId,
 
@@ -839,7 +866,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
             : (isTamil
 
-                ? 'அட்மின் உங்கள் 12 மணி நேர தடையை நீக்கிவிட்டார்! இப்போது ஆப்களை பயன்படுத்தலாம்.'
+                ? 'ಅಡ್ಮಿನ್ ನಿಮ್ಮ 12 ಗಂಟೆಗಳ ನಿರ್ಬಂಧವನ್ನು ತೆಗೆದುಹಾಕಿದ್ದಾರೆ! ಈಗ ಆ್ಯಪ್‌ಗಳನ್ನು ಬಳಸಬಹುದು.'
 
                 : 'Your block is removed and you can use the app.');
 
@@ -847,7 +874,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         _showAppNotification(
 
-          isTamil ? 'SUMMA - தடை நீக்கப்பட்டது!' : 'SUMMA - Block Removed',
+          isTamil ? 'Sikkithu - ನಿರ್ಬಂಧ ತೆಗೆಯಲಾಗಿದೆ!' : 'Sikkithu - Block Removed',
 
           msg,
 
@@ -884,67 +911,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
 
   Future<void> _checkAdStatus() async {
-
-    if (_driverId == null) return;
-
-    try {
-
-      final response = await http.get(
-
-        Uri.parse('http://43.205.135.3:3000/api/ad/status?driverId=$_driverId'),
-
-      ).timeout(const Duration(seconds: 6));
-
-      if (response.statusCode == 200) {
-
-        final data = jsonDecode(response.body);
-
-        final bool needsAd = data['needsAd'] ?? true;
-
-        final double hoursRem = (data['hoursRemaining'] as num?)?.toDouble() ?? 0.0;
-
-        if (mounted) {
-
-          setState(() {
-
-            _isAdRequired = needsAd;
-
-            _adHoursRemaining = hoursRem;
-
-          });
-
-          if (needsAd) {
-
-            if (!_isAdDialogShowing) {
-
-              _showWatchAdDialog(hoursRem);
-
-            }
-
-          } else {
-
-            // Already valid, close dialog if open
-
-            if (_isAdDialogShowing) {
-
-              Navigator.of(context, rootNavigator: true).pop();
-
-              _isAdDialogShowing = false;
-
-            }
-
-          }
-
-        }
-
-      }
-
-    } catch (e) {
-
-      debugPrint('[AD Check] Error: $e');
-
+    if (mounted && _isAdRequired) {
+      setState(() {
+        _isAdRequired = false;
+        _adHoursRemaining = 0.0;
+      });
     }
-
   }
 
 
@@ -999,11 +971,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     _showAppNotification(
 
-      isTamil ? 'SUMMA - சலுகை கிடைத்தது! 🎬' : 'SUMMA - Reward Unlocked! 🎬',
+      isTamil ? 'Sikkithu - ಬಹುಮಾನ ಸಿಕ್ಕಿದೆ! 🎬' : 'Sikkithu - Reward Unlocked! 🎬',
 
       isTamil
 
-          ? 'விளம்பரம் பார்த்ததற்கு நன்றி! இப்போது 6 மணி நேர பாஸ் கிடைத்தது. ஆப் பயன்பாட்டிற்கு தயார்.'
+          ? 'ಜಾಹೀರಾತು ನೋಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು! ಈಗ 6 ಗಂಟೆಗಳ ಪಾಸ್ ಸಿಕ್ಕಿದೆ. ಆ್ಯಪ್ ಬಳಕೆಗೆ ಸಿದ್ಧವಾಗಿದೆ.'
 
           : 'Now you get reward! Now you can use the app (6 hours access).',
 
@@ -1021,7 +993,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           isTamil
 
-              ? '✅ விளம்பரம் முடிந்தது! இப்போது SUMMA பயன்படுத்தலாம்.'
+              ? '✅ ಜಾಹೀರಾತು ಮುಗಿದಿದೆ! ಈಗ Sikkithu ಬಳಸಬಹುದು.'
 
               : '✅ Ad watched! Now you can use the app (6 hrs access).',
 
@@ -1177,7 +1149,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           http.post(
 
-            Uri.parse('http://43.205.135.3:3000/api/update-clicker-trip'),
+            Uri.parse('http://43.205.135.3:3000/api/sikkithu/update-trip'),
 
             headers: {'Content-Type': 'application/json'},
 
@@ -1409,7 +1381,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       final response = await http.post(
 
-        Uri.parse('http://43.205.135.3:3000/api/clicker-profile'),
+        Uri.parse('http://43.205.135.3:3000/api/sikkithu/profile'),
 
         headers: {'Content-Type': 'application/json'},
 
@@ -1522,9 +1494,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _subscriptionPlan = plan;
       _expiryTimestampMs = expiryMs;
       _isSubscriptionLoaded = true;
-      _remainingSeconds = _isPaidSubscriptionActive
+      _remainingSeconds = (!isFree && _hasActiveAccess)
           ? ((_expiryTimestampMs - _currentServerNowMs) / 1000).ceil().clamp(0, 99999999)
           : 0;
+    });
+
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setBool('isFreeByAdmin', isFree);
+      prefs.setString('subscriptionPlan', plan);
+      prefs.setInt('expiryTimestampMs', expiryMs);
+      prefs.setInt('serverTimeOffsetMs', _serverTimeOffsetMs);
     });
 
     if (!_hasActiveAccess) {
@@ -1550,7 +1529,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   void _startSubscriptionCountdownTimer() {
     _subscriptionCountdownTimer?.cancel();
-    if (!_isPaidSubscriptionActive) return;
+    if (_isFreeByAdmin || !_hasActiveAccess) return;
 
     _subscriptionCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
@@ -1564,15 +1543,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       final diffMs = _expiryTimestampMs - _currentServerNowMs;
       if (diffMs <= 0) {
         timer.cancel();
+        final wasTrial = _subscriptionPlan == 'trial';
         setState(() {
           _remainingSeconds = 0;
         });
         _disableAllApps();
         _syncSubscriptionToNative();
         _showSnack(
-          isTamil
-              ? 'உங்கள் Subscription காலம் முடிந்துவிட்டது. தொடர மீண்டும் Subscribe செய்யவும்.'
-              : 'Your subscription has expired. Please subscribe to continue.',
+          wasTrial
+              ? (isTamil
+                  ? 'ನಿಮ್ಮ 5 ದಿನಗಳ ಉಚಿತ ಟ್ರಯಲ್ ಅವಧಿ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಸಲು Subscribe ಮಾಡಿ.'
+                  : 'Your 5-day free trial has ended. Please subscribe to continue.')
+              : (isTamil
+                  ? 'ನಿಮ್ಮ Subscription ಅವಧಿ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಸಲು ಮತ್ತೆ Subscribe ಮಾಡಿ.'
+                  : 'Your subscription has expired. Please subscribe to continue.'),
         );
       } else {
         setState(() {
@@ -1600,7 +1584,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _openPaymentPage() async {
     final driverId = _driverId;
     if (driverId == null || driverId.isEmpty) {
-      _showSnack(isTamil ? 'முதலில் Login செய்யவும்.' : 'Please login first.');
+      _showSnack(isTamil ? 'ಮೊದಲು Login ಮಾಡಿ.' : 'Please login first.');
       return;
     }
     final result = await Navigator.push(
@@ -1661,7 +1645,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       if (_socket != null && _socket!.connected) {
 
-        _socket?.emit('identifyClicker', {
+        _socket?.emit('identifySikkithu', {
 
           'driverId': _driverId,
 
@@ -1689,7 +1673,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       final response = await http
 
-          .get(Uri.parse('http://43.205.135.3:3000/api/clicker-version'))
+          .get(Uri.parse('http://43.205.135.3:3000/api/sikkithu/version'))
 
           .timeout(const Duration(seconds: 8));
 
@@ -1833,11 +1817,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         _showAppNotification(
 
-          isTamil ? 'SUMMA - 12 மணி நேர தடை முடிந்தது!' : 'SUMMA - 12hr Block Ended',
+          isTamil ? 'Sikkithu - 12 ಗಂಟೆಗಳ ನಿರ್ಬಂಧ ಮುಗಿದಿದೆ!' : 'Sikkithu - 12hr Block Ended',
 
           isTamil
 
-              ? 'உங்கள் தடை நீக்கப்பட்டது! இப்போது நீங்கள் ஆப்பை பயன்படுத்தலாம்.'
+              ? 'ನಿಮ್ಮ ನಿರ್ಬಂಧವನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ! ಈಗ ನೀವು ಆ್ಯಪ್ ಅನ್ನು ಬಳಸಬಹುದು.'
 
               : 'Your block is removed and you can use the app now.',
 
@@ -1951,7 +1935,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                     Text(
 
-                      isTamil ? 'இன்றைய வரம்பு முடிந்தது!' : "Today's Limit Reached!",
+                      isTamil ? 'ಇಂದಿನ ಮಿತಿ ಮುಗಿದಿದೆ!' : "Today's Limit Reached!",
 
                       style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
 
@@ -1971,7 +1955,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                       isTamil
 
-                          ? 'இன்று நீங்கள் $_dailyTripCount சவாரிகள் / ₹${_dailyEarnings.toStringAsFixed(0)} ஈட்டியுள்ளீர்கள்.\n(வரம்பு: 6 சவாரிகள் அல்லது ₹1000)'
+                          ? 'ಇಂದು ನೀವು $_dailyTripCount ರೈಡ್‌ಗಳು / ₹${_dailyEarnings.toStringAsFixed(0)} ಗಳಿಸಿದ್ದೀರಿ.\n(ಮಿತಿ: 6 ರೈಡ್‌ಗಳು ಅಥವಾ ₹1000)'
 
                           : 'You have completed $_dailyTripCount trips / ₹${_dailyEarnings.toStringAsFixed(0)} today.\n(Limit: 6 trips or ₹1000)',
 
@@ -2003,7 +1987,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                           Text(
 
-                            isTamil ? 'மீண்டும் இயக்க மீதமுள்ள நேரம்:' : 'Time remaining to unlock:',
+                            isTamil ? 'ಮತ್ತೆ ಆನ್ ಮಾಡಲು ಉಳಿದಿರುವ ಸಮಯ:' : 'Time remaining to unlock:',
 
                             style: TextStyle(color: AppThemeColors.textMuted, fontSize: 11),
 
@@ -2041,9 +2025,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                       isTamil
 
-                          ? '12 மணி நேரம் முடியும் வரை ஆட்டோ கிளிக்கர் இயங்காது.'
+                          ? '12 ಗಂಟೆಗಳು ಮುಗಿಯುವವರೆಗೆ ಆಟೋ ಕ್ಲಿಕ್ಕರ್ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲ.'
 
-                          : 'SUMMA is disabled for 12 hours. Please wait.',
+                          : 'Sikkithu is disabled for 12 hours. Please wait.',
 
                       style: const TextStyle(color: Colors.white38, fontSize: 11),
 
@@ -2143,7 +2127,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
               isTamil
 
-                  ? '🏦 Banking Mode இயக்கப்பட்டது!\nAccessibility நிறுத்தப்பட்டது. இப்போது GPay, PhonePe பயன்படுத்தலாம்.'
+                  ? '🏦 Banking Mode ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ!\nAccessibility ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಈಗ GPay, PhonePe ಬಳಸಬಹುದು.'
 
                   : '🏦 Banking Mode Enabled!\nAccessibility disabled. You can now use banking apps safely.',
 
@@ -2318,7 +2302,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ),
           content: Text(
             isTamil
-                ? 'Zomato-வில் உணவு டெலிவரி ஆர்டர் வரும்போது "Swipe to accept" பட்டன் தானாகவே ஸ்வைப் செய்து ஏற்றுக்கொள்ளப்படும்.'
+                ? 'Zomato ನಲ್ಲಿ ಆಹಾರ ಡೆಲಿವರಿ ಆರ್ಡರ್ ಬಂದಾಗ "Swipe to accept" ಬಟನ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸ್ವೈಪ್ ಮಾಡಿ ಸ್ವೀಕರಿಸುತ್ತದೆ.'
                 : 'When a Zomato order arrives, the "Swipe to accept" slider will be automatically swiped to accept the order.',
             style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
@@ -2338,7 +2322,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 _setAppEnabled(app.id, true);
               },
               child: Text(
-                isTamil ? 'தொடங்கு (Start)' : 'START',
+                isTamil ? 'ಪ್ರಾರಂಭಿಸಿ (Start)' : 'START',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -2392,7 +2376,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     Expanded(
                       child: Text(
                         isTamil
-                            ? 'Smart Fare ஆன்-ல் உள்ளது. Drop Location பெயர் பார்க்கப்படாது.'
+                            ? 'Smart Fare ಆನ್ ಆಗಿದೆ. Drop Location ಹೆಸರನ್ನು ನೋಡಲಾಗುವುದಿಲ್ಲ.'
                             : 'Smart Fare is ON. Drop location name is NOT required.',
                         style: const TextStyle(color: Color(0xFF2979FF), fontSize: 12),
                       ),
@@ -2402,7 +2386,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 14),
               Text(
-                isTamil ? 'சேமிக்கப்பட்ட ஃபில்டர்கள்:' : 'Saved Filter Range:',
+                isTamil ? 'ಉಳಿಸಿದ ಫಿಲ್ಟರ್‌ಗಳು:' : 'Saved Filter Range:',
                 style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 13),
               ),
               const SizedBox(height: 6),
@@ -2412,7 +2396,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               const SizedBox(height: 12),
               Text(
                 isTamil
-                    ? 'இந்த அளவுகளுக்குள் வரும் சவாரிகள் தானாக ஏற்றுக்கொள்ளப்படும்.'
+                    ? 'ಈ ಮಿತಿಗಳ ಒಳಗೆ ಬರುವ ರೈಡ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸ್ವೀಕರಿಸಲಾಗುತ್ತದೆ.'
                     : 'Rides falling within these limits will be automatically accepted.',
                 style: const TextStyle(color: Colors.white54, fontSize: 11, fontStyle: FontStyle.italic),
               ),
@@ -2434,7 +2418,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 _setAppEnabled(app.id, true);
               },
               child: Text(
-                isTamil ? 'உறுதி செய் (Confirm)' : 'CONFIRM & START',
+                isTamil ? 'ದೃಢೀಕರಿಸಿ (Confirm)' : 'CONFIRM & START',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -2464,7 +2448,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             content: Text(
               isTamil
-                  ? 'எந்த Location Profile-ம் ஆன்-ல் இல்லை! SUMMA இயங்க குறைந்தபட்சம் ஒரு Profile ஆன்-ல் இருக்க வேண்டும், அல்லது Smart Fare Mode-ஐப் பயன்படுத்தவும்.'
+                  ? 'ಯಾವುದೇ Location Profile ಆನ್ ಆಗಿಲ್ಲ! Sikkithu ಕಾರ್ಯನಿರ್ವಹಿಸಲು ಕನಿಷ್ಠ ಒಂದು Profile ಆನ್ ಆಗಿರಬೇಕು, ಅಥವಾ Smart Fare Mode ಬಳಸಿ.'
                   : 'No Location Profile is turned ON! You must activate at least one profile to accept rides, or enable Smart Fare Mode.',
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
@@ -2524,7 +2508,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isTamil ? 'செயலில் உள்ள லொகேஷன் ப்ரொஃபைல்கள்:' : 'Active Location Profiles:',
+                  isTamil ? 'ಸಕ್ರಿಯ ಲೊಕೇಶನ್ ಪ್ರೊಫೈಲ್‌ಗಳು:' : 'Active Location Profiles:',
                   style: const TextStyle(color: Color(0xFF00C853), fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
@@ -2555,7 +2539,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     )),
                 const SizedBox(height: 10),
                 Text(
-                  isTamil ? 'ஃபில்டர் அளவுகள்:' : 'Filter Limits:',
+                  isTamil ? 'ಫಿಲ್ಟರ್ ಮಿತಿಗಳು:' : 'Filter Limits:',
                   style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 12),
                 ),
                 const SizedBox(height: 6),
@@ -2565,7 +2549,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 const SizedBox(height: 10),
                 Text(
                   isTamil
-                      ? 'மேலே உள்ள Active Profile Drop Location மேட்ச் ஆனால் மட்டுமே சவாரி ஏற்றுக்கொள்ளப்படும்.'
+                      ? 'ಮೇಲಿನ Active Profile Drop Location ಮ್ಯಾಚ್ ಆದರೆ ಮಾತ್ರ ರೈಡ್ ಸ್ವೀಕರಿಸಲಾಗುತ್ತದೆ.'
                       : 'Rides will ONLY be accepted if the drop location matches these active profiles and limits.',
                   style: const TextStyle(color: Colors.white54, fontSize: 11, fontStyle: FontStyle.italic),
                 ),
@@ -2588,7 +2572,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 _setAppEnabled(app.id, true);
               },
               child: Text(
-                isTamil ? 'உறுதி செய் (Confirm)' : 'CONFIRM & START',
+                isTamil ? 'ದೃಢೀಕರಿಸಿ (Confirm)' : 'CONFIRM & START',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -2708,9 +2692,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
           isTamil
 
-              ? 'Smart Fare Mode மற்றும் Location Profile இரண்டும் ஒரே நேரத்தில் ON பண்ண முடியாது.\\n\\n'
+              ? 'Smart Fare Mode ಮತ್ತು Location Profile ಎರಡನ್ನೂ ಒಂದೇ ಸಮಯದಲ್ಲಿ ON ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.\\n\\n'
 
-                'முதலில் Location Profiles section-ல் உள்ள அனைத்து toggles-ஐயும் OFF செய்யவும், பிறகு Smart Fare Mode ON பண்ணலாம்.'
+                'ಮೊದಲು Location Profiles section ನಲ್ಲಿರುವ ಎಲ್ಲಾ toggles ಅನ್ನು OFF ಮಾಡಿ, ನಂತರ Smart Fare Mode ON ಮಾಡಬಹುದು.'
 
               : 'Smart Fare Mode and Location Profile cannot be ON at the same time.\\n\\n'
 
@@ -2732,7 +2716,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
               child: Text(
 
-                isTamil ? 'சரி (OK)' : 'Got it',
+                isTamil ? 'ಸರಿ (OK)' : 'Got it',
 
                 style: const TextStyle(color: Color(0xFFFFCC00), fontWeight: FontWeight.bold, fontSize: 15),
 
@@ -2806,7 +2790,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isTamil ? '✅ அனைத்து செயலிகளுக்குமான ஃபில்டர்கள் சேமிக்கப்பட்டன!' : '✅ Global filters saved for all apps!',
+              isTamil ? '✅ ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳಿಗಾಗಿ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ!' : '✅ Global filters saved for all apps!',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             backgroundColor: const Color(0xFF00C853),
@@ -2967,7 +2951,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isTamil ? 'Setup Checkup (தயார் நிலை)' : 'Setup Checkup',
+                    isTamil ? 'Setup Checkup (ಸಿದ್ಧತೆ ಸ್ಥಿತಿ)' : 'Setup Checkup',
                     style: TextStyle(
                       color: AppThemeColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -2977,13 +2961,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const SizedBox(height: 2),
                   Text(
                     !_isSetupCheckupLoaded
-                        ? (isTamil ? 'அமைப்புகள் சரிபார்க்கப்படுகின்றன...' : 'Checking permissions & setup...')
+                        ? (isTamil ? 'ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...' : 'Checking permissions & setup...')
                         : (allReady
                             ? (isTamil
-                                ? '✅ அனைத்தும் தயார்! Auto Clicker இயங்கத் தயாராக உள்ளது'
+                                ? '✅ ಎಲ್ಲವೂ ಸಿದ್ಧ! Auto Clicker ಕಾರ್ಯನಿರ್ವಹಿಸಲು ಸಿದ್ಧವಾಗಿದೆ'
                                 : '✅ All Set! Ready to auto-accept rides')
                             : (isTamil
-                                ? '⚠️ $_setupMissingCount அமைப்புகள் சரிசெய்ய வேண்டும்'
+                                ? '⚠️ $_setupMissingCount ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಸರಿಪಡಿಸಬೇಕು'
                                 : '⚠️ $_setupMissingCount item${_setupMissingCount == 1 ? '' : 's'} need attention')),
                     style: TextStyle(
                       color: !_isSetupCheckupLoaded
@@ -3010,8 +2994,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 children: [
                   Text(
                     !_isSetupCheckupLoaded || allReady
-                        ? (isTamil ? 'பார்க்க' : 'Check')
-                        : (isTamil ? 'சரி செய்' : 'Fix Now'),
+                        ? (isTamil ? 'ನೋಡಿ' : 'Check')
+                        : (isTamil ? 'ಸರಿಪಡಿಸಿ' : 'Fix Now'),
                     style: const TextStyle(
                       color: Colors.black,
                       fontWeight: FontWeight.bold,
@@ -3071,7 +3055,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             const SizedBox(width: 10),
             Text(
-              'SUMMA',
+              'Sikkithu',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 19,
@@ -3278,7 +3262,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 const Icon(Icons.settings_rounded, color: Color(0xFF00E5FF), size: 22),
                 const SizedBox(width: 10),
                 Text(
-                  isTamil ? 'அமைப்புகள்' : 'Settings',
+                  isTamil ? 'ಸೆಟ್ಟಿಂಗ್ಸ್' : 'Settings',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -3357,17 +3341,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           BottomNavigationBarItem(
             icon: const Icon(Icons.home_outlined),
             activeIcon: const Icon(Icons.home_rounded),
-            label: isTamil ? 'முகப்பு' : 'Home',
+            label: isTamil ? 'ಮುಖಪುಟ' : 'Home',
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.history_outlined),
             activeIcon: const Icon(Icons.history_rounded),
-            label: isTamil ? 'சவாரி வரலாறு' : 'Ride History',
+            label: isTamil ? 'ರೈಡ್ ಇತಿಹಾಸ' : 'Ride History',
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.settings_outlined),
             activeIcon: const Icon(Icons.settings_rounded),
-            label: isTamil ? 'அமைப்புகள்' : 'Settings',
+            label: isTamil ? 'ಸೆಟ್ಟಿಂಗ್ಸ್' : 'Settings',
           ),
         ],
       ),
@@ -3405,7 +3389,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const Icon(Icons.translate_rounded, size: 16, color: Color(0xFF00E5FF)),
                   const SizedBox(width: 6),
                   Text(
-                    isTamil ? 'தமிழ்' : 'English',
+                    isTamil ? 'ಕನ್ನಡ' : 'English',
                     style: TextStyle(
                       color: AppThemeColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -3420,7 +3404,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      isTamil ? 'TA' : 'EN',
+                      isTamil ? 'KN' : 'EN',
                       style: const TextStyle(
                         color: Color(0xFF00E5FF),
                         fontSize: 9,
@@ -3504,7 +3488,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             const SizedBox(width: 12),
             Text(
-              isTamil ? 'Subscription நிலை சரிபார்க்கப்படுகிறது...' : 'Checking subscription status...',
+              isTamil ? 'Subscription ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...' : 'Checking subscription status...',
               style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 13),
             ),
           ],
@@ -3550,7 +3534,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isTamil ? 'Admin இலவச அனுமதி வழங்கப்பட்டுள்ளது' : 'Free Access Enabled by Admin',
+                    isTamil ? 'Admin ಉಚಿತ ಅನುಮತಿ ನೀಡಲಾಗಿದೆ' : 'Free Access Enabled by Admin',
                     style: TextStyle(
                       color: AppThemeColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -3560,7 +3544,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const SizedBox(height: 2),
                   Text(
                     isTamil
-                        ? 'கட்டணம் தேவையில்லை • அனைத்து அம்சங்களும் திறக்கப்பட்டுள்ளன'
+                        ? 'ಪಾವತಿ ಅಗತ್ಯವಿಲ್ಲ • ಎಲ್ಲಾ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ'
                         : 'Full unlimited access active • No payment required',
                     style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 11.5),
                   ),
@@ -3589,11 +3573,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       );
     }
 
-    // Case 2: Paid & Active — Live Countdown Timer
-    if (_isPaidSubscriptionActive) {
-      final planLabel = _subscriptionPlan == 'weekly'
-          ? (isTamil ? 'Weekly Plan (₹49)' : 'Weekly Plan • ₹49')
-          : (isTamil ? 'Daily Plan (₹9)' : 'Daily Plan • ₹9');
+    // Case 2: 5-Day Free Trial OR Paid & Active — Live Countdown Timer
+    if (_isFreeTrialActive || _isPaidSubscriptionActive) {
+      final isTrial = _isFreeTrialActive;
+      final accentColor = isTrial ? const Color(0xFF7C4DFF) : const Color(0xFF00E5FF);
+      final planLabel = isTrial
+          ? (isTamil ? '5 ದಿನಗಳ ಉಚಿತ ಟ್ರಯಲ್' : '5-Day Free Trial')
+          : (_subscriptionPlan == 'weekly'
+              ? (isTamil ? 'Weekly Plan (₹49)' : 'Weekly Plan • ₹49')
+              : (isTamil ? 'Daily Plan (₹9)' : 'Daily Plan • ₹9'));
       final countdownText = _formatRemainingDuration(_remainingSeconds);
 
       return Container(
@@ -3602,14 +3590,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: isDarkMode
-                ? [const Color(0xFF0A1E38), const Color(0xFF0B1426)]
-                : [const Color(0xFFE0F7FA), Colors.white],
+                ? (isTrial
+                    ? [const Color(0xFF1A1038), const Color(0xFF0B1426)]
+                    : [const Color(0xFF0A1E38), const Color(0xFF0B1426)])
+                : (isTrial
+                    ? [const Color(0xFFEDE9FE), Colors.white]
+                    : [const Color(0xFFE0F7FA), Colors.white]),
           ),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFF00E5FF), width: 1.5),
+          border: Border.all(color: accentColor, width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00E5FF).withOpacity(0.14),
+              color: accentColor.withOpacity(0.14),
               blurRadius: 12,
               spreadRadius: 1,
             ),
@@ -3621,10 +3613,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF00E5FF).withOpacity(0.15),
-                border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.6)),
+                color: accentColor.withOpacity(0.15),
+                border: Border.all(color: accentColor.withOpacity(0.6)),
               ),
-              child: const Icon(Icons.timer_rounded, color: Color(0xFF00E5FF), size: 22),
+              child: Icon(
+                isTrial ? Icons.card_giftcard_rounded : Icons.timer_rounded,
+                color: accentColor,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -3636,13 +3632,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00E5FF).withOpacity(0.16),
+                          color: accentColor.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           planLabel,
-                          style: const TextStyle(
-                            color: Color(0xFF00E5FF),
+                          style: TextStyle(
+                            color: accentColor,
                             fontSize: 10.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -3650,7 +3646,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        isTamil ? 'செயலில்' : 'ACTIVE',
+                        isTrial
+                            ? (isTamil ? 'ಉಚಿತ' : 'FREE TRIAL')
+                            : (isTamil ? 'ಸಕ್ರಿಯ' : 'ACTIVE'),
                         style: const TextStyle(
                           color: Color(0xFF00E676),
                           fontSize: 10.5,
@@ -3671,7 +3669,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     ),
                   ),
                   Text(
-                    isTamil ? 'மீதமுள்ள நேரம் (Live Countdown)' : 'Remaining subscription time',
+                    isTrial
+                        ? (isTamil
+                            ? 'ಉಚಿತ ಟ್ರಯಲ್ ಉಳಿದ ಸಮಯ (Live Countdown)'
+                            : 'Remaining free trial time')
+                        : (isTamil
+                            ? 'ಉಳಿದಿರುವ ಸಮಯ (Live Countdown)'
+                            : 'Remaining subscription time'),
                     style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 11),
                   ),
                 ],
@@ -3680,13 +3684,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             TextButton(
               onPressed: _openPaymentPage,
               style: TextButton.styleFrom(
-                backgroundColor: const Color(0xFF00E5FF).withOpacity(0.14),
-                foregroundColor: const Color(0xFF00E5FF),
+                backgroundColor: accentColor.withOpacity(0.14),
+                foregroundColor: accentColor,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               child: Text(
-                isTamil ? 'நீட்டிக்க' : 'Extend',
+                isTrial
+                    ? (isTamil ? 'ಅಪ್‌ಗ್ರೇಡ್' : 'Upgrade')
+                    : (isTamil ? 'ವಿಸ್ತರಿಸಿ' : 'Extend'),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
               ),
             ),
@@ -3735,7 +3741,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isTamil ? 'Auto-Clicker பூட்டப்பட்டுள்ளது' : 'Subscription Required',
+                    isTamil ? 'Auto-Clicker ಲಾಕ್ ಆಗಿದೆ' : 'Subscription Required',
                     style: TextStyle(
                       color: AppThemeColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -3745,7 +3751,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   const SizedBox(height: 3),
                   Text(
                     isTamil
-                        ? 'தொடர Daily ₹9 (24 மணி) அல்லது Weekly ₹49 (7 நாட்கள்) தேர்வு செய்க'
+                        ? 'ಮುಂದುವರಿಸಲು Daily ₹9 (24 ಗಂಟೆ) ಅಥವಾ Weekly ₹49 (7 ದಿನಗಳು) ಆಯ್ಕೆಮಾಡಿ'
                         : 'Unlock now • Daily ₹9 (24h) or Weekly ₹49 (7 days)',
                     style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 11.5),
                   ),
@@ -3908,7 +3914,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 Text(
                   !_serviceActive
                       ? 'Accessibility is turned off. Banking apps will open without warnings.'
-                      : (isTamil ? 'வங்கி செயலிகள் திறக்கும் முன் ஆஃப் செய்யவும்' : 'Tap to turn off accessibility for banking apps'),
+                      : (isTamil ? 'ಬ್ಯಾಂಕ್ ಆ್ಯಪ್‌ಗಳನ್ನು ತೆರೆಯುವ ಮೊದಲು ಆಫ್ ಮಾಡಿ' : 'Tap to turn off accessibility for banking apps'),
                   style: TextStyle(
                     color: isDarkMode ? Colors.white70 : const Color(0xFF166534),
                     fontSize: 11,
@@ -3930,7 +3936,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
               onPressed: _disableAccessibilityForBanking,
               child: Text(
-                isTamil ? 'ஆஃப் செய்' : 'Turn Off',
+                isTamil ? 'ಆಫ್ ಮಾಡಿ' : 'Turn Off',
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
               ),
             ),
@@ -3973,7 +3979,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (disabledApps.isNotEmpty && mounted) {
       _showSnack(
         isTamil
-            ? '⚠️ Wi-Fi ADB இணைப்பு துண்டிக்கப்பட்டதால் ${disabledApps.join(" & ")} பாதுகாப்பிற்காக OFF செய்யப்பட்டது.'
+            ? '⚠️ Wi-Fi ADB ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿರುವುದರಿಂದ ${disabledApps.join(" & ")} ಸುರಕ್ಷತೆಗಾಗಿ OFF ಮಾಡಲಾಗಿದೆ.'
             : '⚠️ Wi-Fi ADB disconnected. ${disabledApps.join(" & ")} turned OFF for safety.',
       );
     }
@@ -3992,7 +3998,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             Expanded(
               child: Text(
                 isTamil
-                    ? '${app.name}-க்கு Wi-Fi ADB தேவை'
+                    ? '${app.name} ಗೆ Wi-Fi ADB ಅಗತ್ಯವಿದೆ'
                     : 'Wi-Fi ADB Required for ${app.name}',
                 style: TextStyle(
                   color: AppThemeColors.textPrimary,
@@ -4005,7 +4011,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ),
         content: Text(
           isTamil
-              ? '${app.name} சரியாக இயங்க Wi-Fi ADB இணைப்பு கட்டாயம் தேவை. முதலில் ADB Setup செய்துவிட்டு மீண்டும் இதை ON செய்யவும்.'
+              ? '${app.name} ಸರಿಯಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸಲು Wi-Fi ADB ಸಂಪರ್ಕ ಖಂಡಿತವಾಗಿ ಅಗತ್ಯವಿದೆ. ಮೊದಲು ADB Setup ಮಾಡಿ ಮತ್ತೆ ಇದನ್ನು ON ಮಾಡಿ.'
               : '${app.name} requires an active Wi-Fi ADB connection to work properly. Please complete the ADB Setup first.',
           style: TextStyle(
             color: AppThemeColors.textSecondary,
@@ -4026,7 +4032,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             icon: const Icon(Icons.settings_ethernet_rounded, size: 16),
             label: Text(
-              isTamil ? 'ADB Setup திறக்க' : 'Open ADB Setup',
+              isTamil ? 'ADB Setup ತೆರೆಯಿರಿ' : 'Open ADB Setup',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             onPressed: () async {
@@ -4107,7 +4113,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isTamil ? 'WiFi ADB செட்டப்' : 'WiFi ADB Setup',
+                  isTamil ? 'WiFi ADB ಸೆಟಪ್' : 'WiFi ADB Setup',
                   style: TextStyle(
                     color: AppThemeColors.textPrimary,
                     fontWeight: FontWeight.bold,
@@ -4133,7 +4139,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isTamil ? '📖 எளிய வழிமுறைகள் (Steps):' : '📖 Simple Steps:',
+                        isTamil ? '📖 ಸರಳ ಹಂತಗಳು (Steps):' : '📖 Simple Steps:',
                         style: TextStyle(
                           color: isDarkMode ? Colors.white : const Color(0xFF0F172A),
                           fontWeight: FontWeight.bold,
@@ -4143,11 +4149,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       const SizedBox(height: 6),
                       Text(
                         isTamil
-                            ? '1️⃣ Phone Settings ➔ Developer Options ➔ Wireless Debugging ஆன் செய்யவும்.\n'
-                              '2️⃣ "Pair device with pairing code" தொடவும் (Keep in Split-screen).\n'
-                              '3️⃣ பாப்-அப்பில் உள்ள 5-இலக்க Pairing Port & 6-இலக்க Code உள்ளிடவும்.\n'
-                              '4️⃣ பாப்-அப்-க்கு வெளியே திரையில் காட்டும் 5-இலக்க Main Port-ஐ உள்ளிடவும்.\n'
-                              '💡 ஏற்கனவே Settings-ல் SUMMA "Paired devices"-ல் இருந்தால், Main Port மட்டும் கொடுத்து "Connect Only" அழுத்தினால் போதும்!'
+                            ? '1️⃣ Phone Settings ➔ Developer Options ➔ Wireless Debugging ಆನ್ ಮಾಡಿ.\n'
+                              '2️⃣ "Pair device with pairing code" ಟ್ಯಾಪ್ ಮಾಡಿ (Keep in Split-screen).\n'
+                              '3️⃣ ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿರುವ 5-ಅಂಕಿಯ Pairing Port & 6-ಅಂಕಿಯ Code ನಮೂದಿಸಿ.\n'
+                              '4️⃣ ಪಾಪ್-ಅಪ್ ಹೊರಗೆ ಪರದೆಯ ಮೇಲೆ ತೋರಿಸುವ 5-ಅಂಕಿಯ Main Port ನಮೂದಿಸಿ.\n'
+                              '💡 ಈಗಾಗಲೇ Settings ನಲ್ಲಿ Sikkithu "Paired devices" ನಲ್ಲಿದ್ದರೆ, Main Port ಮಾತ್ರ ನೀಡಿ "Connect Only" ಒತ್ತಿದರೆ ಸಾಕು!'
                             : '1️⃣ Open Settings ➔ Developer Options ➔ Wireless Debugging.\n'
                               '2️⃣ Tap "Pair device with pairing code" (use Split-screen).\n'
                               '3️⃣ Enter 5-digit Pairing Port & 6-digit Code from popup.\n'
@@ -4168,7 +4174,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   keyboardType: TextInputType.number,
                   style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
-                    labelText: isTamil ? 'Pairing Port (எ.கா: 38491)' : 'Pairing Port (e.g. 38491)',
+                    labelText: isTamil ? 'Pairing Port (ಉದಾ: 38491)' : 'Pairing Port (e.g. 38491)',
                     labelStyle: TextStyle(color: AppThemeColors.textSecondary, fontSize: 12),
                     hintText: '38491',
                     hintStyle: TextStyle(color: AppThemeColors.textMuted, fontSize: 12),
@@ -4183,7 +4189,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   keyboardType: TextInputType.number,
                   style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
-                    labelText: isTamil ? '6-Digit Pairing Code (எ.கா: 481923)' : '6-Digit Pairing Code (e.g. 481923)',
+                    labelText: isTamil ? '6-Digit Pairing Code (ಉದಾ: 481923)' : '6-Digit Pairing Code (e.g. 481923)',
                     labelStyle: TextStyle(color: AppThemeColors.textSecondary, fontSize: 12),
                     hintText: '481923',
                     hintStyle: TextStyle(color: AppThemeColors.textMuted, fontSize: 12),
@@ -4198,7 +4204,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   keyboardType: TextInputType.number,
                   style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
-                    labelText: isTamil ? 'Main Connect Port (எ.கா: 41235)' : 'Main Connect Port (e.g. 41235)',
+                    labelText: isTamil ? 'Main Connect Port (ಉದಾ: 41235)' : 'Main Connect Port (e.g. 41235)',
                     labelStyle: TextStyle(color: AppThemeColors.textSecondary, fontSize: 12),
                     hintText: '41235',
                     hintStyle: TextStyle(color: AppThemeColors.textMuted, fontSize: 12),
@@ -4222,7 +4228,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            isTamil ? 'இணைப்பு செயலில் உள்ளது (Port: $_adbConnectPort)' : 'ADB is active on Port: $_adbConnectPort',
+                            isTamil ? 'ಸಂಪರ್ಕ ಸಕ್ರಿಯವಾಗಿದೆ (Port: $_adbConnectPort)' : 'ADB is active on Port: $_adbConnectPort',
                             style: const TextStyle(color: Color(0xFF00C853), fontSize: 11, fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -4255,7 +4261,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isTamil ? 'Ola Dev Options மறைப்பு' : 'Ola Dev Options Bypass',
+                              isTamil ? 'Ola Dev Options ಮರೆಮಾಡುವಿಕೆ' : 'Ola Dev Options Bypass',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -4265,7 +4271,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              isTamil ? 'Ola "Disable developer options" வராமல் தடுக்கும்' : 'Prevents Ola "Disable developer options" popup',
+                              isTamil ? 'Ola "Disable developer options" ಬರದಂತೆ ತಡೆಯುತ್ತದೆ' : 'Prevents Ola "Disable developer options" popup',
                               style: TextStyle(fontSize: 10, color: AppThemeColors.textSecondary),
                             ),
                           ],
@@ -4290,7 +4296,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               TextButton.icon(
                 icon: const Icon(Icons.touch_app, size: 16, color: Color(0xFF2196F3)),
                 label: Text(
-                  isTamil ? 'டச் டெஸ்ட்' : 'Test Tap',
+                  isTamil ? 'ಟಚ್ ಟೆಸ್ಟ್' : 'Test Tap',
                   style: const TextStyle(color: Color(0xFF2196F3), fontWeight: FontWeight.bold),
                 ),
                 onPressed: () async {
@@ -4307,11 +4313,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   Navigator.pop(ctx);
                   _showSnack('WiFi ADB Disconnected');
                 },
-                child: Text(isTamil ? 'துண்டி' : 'Disconnect', style: const TextStyle(color: Colors.redAccent)),
+                child: Text(isTamil ? 'ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ' : 'Disconnect', style: const TextStyle(color: Colors.redAccent)),
               ),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(isTamil ? 'மூடு' : 'Close', style: TextStyle(color: AppThemeColors.textSecondary)),
+              child: Text(isTamil ? 'ಮುಚ್ಚಿ' : 'Close', style: TextStyle(color: AppThemeColors.textSecondary)),
             ),
             OutlinedButton(
               style: OutlinedButton.styleFrom(
@@ -4324,7 +4330,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   : () async {
                       final cPort = int.tryParse(connectPortCtrl.text.trim()) ?? 0;
                       if (cPort <= 0) {
-                        _showSnack(isTamil ? 'தயவுசெய்து Main Connect Port உள்ளிடவும் (Settings திரையில் உள்ளது)' : 'Please enter Main Connect Port (shown on Settings screen)');
+                        _showSnack(isTamil ? 'ದಯವಿಟ್ಟು Main Connect Port ನಮೂದಿಸಿ (Settings ಪರದೆಯಲ್ಲಿದೆ)' : 'Please enter Main Connect Port (shown on Settings screen)');
                         return;
                       }
                       setDialogState(() => isPairing = true);
@@ -4342,7 +4348,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         _showSnack('Connect failed: $e');
                       }
                     },
-              child: Text(isTamil ? 'இணை மட்டும்' : 'Connect Only', style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(isTamil ? 'ಸಂಪರ್ಕ ಮಾತ್ರ' : 'Connect Only', style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -4363,7 +4369,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       }
 
                       if (pPort == cPort) {
-                        _showSnack(isTamil ? '⚠️ Pairing Port மற்றும் Main Port வெவ்வேறாக இருக்க வேண்டும்!' : '⚠️ Pairing Port & Main Port must be different!');
+                        _showSnack(isTamil ? '⚠️ Pairing Port ಮತ್ತು Main Port ಬೇರೆ ಬೇರೆಯಾಗಿರಬೇಕು!' : '⚠️ Pairing Port & Main Port must be different!');
                         return;
                       }
 
@@ -4388,7 +4394,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     },
               child: isPairing
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                  : Text(isTamil ? 'Pair செய்து இணை' : 'Pair & Connect', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  : Text(isTamil ? 'Pair ಮಾಡಿ ಸಂಪರ್ಕಿಸಿ' : 'Pair & Connect', style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -4501,7 +4507,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
               onPressed: openAdbSetup,
               child: Text(
-                isConnected ? (isTamil ? 'விவரம்' : 'Manage') : 'Open',
+                isConnected ? (isTamil ? 'ವಿವರ' : 'Manage') : 'Open',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
               ),
             ),
@@ -4596,7 +4602,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isTamil ? 'தானியங்கி நிராகரிப்பு (Auto Decline)' : 'Auto Decline',
+                  isTamil ? 'ಸ್ವಯಂ ನಿರಾಕರಣೆ (Auto Decline)' : 'Auto Decline',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -4605,7 +4611,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 ),
                 Text(
                   isTamil
-                      ? 'பொருந்தாத சவாரிகளை தானாகவே நிராகரிக்கும்'
+                      ? 'ಹೊಂದಿಕೆಯಾಗದ ರೈಡ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿರಾಕರಿಸುತ್ತದೆ'
                       : 'Automatically dismiss unmatched rides',
                   style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary),
                 ),
@@ -5094,7 +5100,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           children: [
                             Text(
                               isTamil
-                                  ? 'தவிர்க்க வேண்டிய Drop இடங்கள்'
+                                  ? 'ತಪ್ಪಿಸಬೇಕಾದ Drop ಸ್ಥಳಗಳು'
                                   : 'Avoid Drop Locations',
                               style: TextStyle(
                                 color: isDarkMode ? Colors.white : const Color(0xFF1E293B),
@@ -5106,10 +5112,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                             Text(
                               !isSmartFareOn
                                   ? (isTamil
-                                      ? 'இதைப் பயன்படுத்த முதலில் Matching Filter-ஐ ON செய்யவும்'
+                                      ? 'ಇದನ್ನು ಬಳಸಲು ಮೊದಲು Matching Filter ಅನ್ನು ON ಮಾಡಿ'
                                       : 'Enable Matching Filter first to use this')
                                   : (isTamil
-                                      ? 'Matching Filter ON-ல் இருக்கும்போது இந்த இடங்களைத் தவிர்க்கும்'
+                                      ? 'Matching Filter ON ಆಗಿರುವಾಗ ಈ ಸ್ಥಳಗಳನ್ನು ತಪ್ಪಿಸುತ್ತದೆ'
                                       : 'Block specific drop areas in Matching Filter mode'),
                               style: TextStyle(
                                 color: isDarkMode ? const Color(0xFF8FA0B8) : const Color(0xFF64748B),
@@ -5128,7 +5134,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                               SnackBar(
                                 content: Text(
                                   isTamil
-                                      ? 'Avoid Drop Locations பயன்படுத்த முதலில் Matching Filter-ஐ ON செய்யவும்'
+                                      ? 'Avoid Drop Locations ಬಳಸಲು ಮೊದಲು Matching Filter ಅನ್ನು ON ಮಾಡಿ'
                                       : 'Enable Matching Filter first to use Avoid Drop Locations',
                                   style: const TextStyle(fontWeight: FontWeight.bold),
                                 ),
@@ -5163,7 +5169,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           onSubmitted: (_) => _addAvoidDropLocation(),
                           decoration: InputDecoration(
                             hintText: isTamil
-                                ? 'Drop இடத்தைத் தட்டச்சு செய்க (எ.கா. Tambaram)'
+                                ? 'Drop ಸ್ಥಳವನ್ನು ಟೈಪ್ ಮಾಡಿ (ಉದಾ. Tambaram)'
                                 : 'Enter drop area to avoid (e.g. Tambaram)',
                             hintStyle: TextStyle(
                               color: isDarkMode ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
@@ -5203,7 +5209,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           minimumSize: const Size(0, 38),
                         ),
                         child: Text(
-                          isTamil ? 'சேர்' : 'Add',
+                          isTamil ? 'ಸೇರಿಸಿ' : 'Add',
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -5255,7 +5261,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.save, size: 16, color: Colors.black),
                 label: Text(
-                  isTamil ? 'சேமிக்க (மாற்றங்கள் உள்ளன)' : 'SAVE FILTERS FOR ALL APPS',
+                  isTamil ? 'ಉಳಿಸಿ (ಬದಲಾವಣೆಗಳಿವೆ)' : 'SAVE FILTERS FOR ALL APPS',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -5406,7 +5412,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           fontWeight: FontWeight.bold,
                           color: isDarkMode ? Colors.greenAccent : const Color(0xFF16A34A),
                         )),
-                    Text(isTamil ? 'இன்றைய வருமானம்' : "Today's Earning", style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary)),
+                    Text(isTamil ? 'ಇಂದಿನ ಗಳಿಕೆ' : "Today's Earning", style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary)),
                     Text('Total: ₹${_totalEarnings.toStringAsFixed(0)}', style: TextStyle(fontSize: 9, color: AppThemeColors.textMuted)),
                   ],
                 ),
@@ -5422,7 +5428,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(isTamil ? 'செயல்பாடு சுருக்கம்' : 'Activity Summary',
+                    Text(isTamil ? 'ಚಟುವಟಿಕೆ ಸಾರಾಂಶ' : 'Activity Summary',
                         style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary)),
                     const SizedBox(height: 2),
                     Text(
@@ -5479,10 +5485,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             : (isDetected ? const Color(0xFFFF9800) : Colors.grey));
 
     final String statusBadgeText = isAccepted
-        ? (isTamil ? 'ஏற்றுக்கொள்ளப்பட்டது' : 'ACCEPTED')
+        ? (isTamil ? 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ' : 'ACCEPTED')
         : (isSkipped
-            ? (isTamil ? 'தவிர்க்கப்பட்டது' : 'SKIPPED')
-            : (isDetected ? (isTamil ? 'சவாரி வந்தது' : 'INCOMING') : (isTamil ? 'காத்திருக்கிறது' : 'WAITING')));
+            ? (isTamil ? 'ಬಿಡಲಾಗಿದೆ' : 'SKIPPED')
+            : (isDetected ? (isTamil ? 'ರೈಡ್ ಬಂದಿದೆ' : 'INCOMING') : (isTamil ? 'ಕಾಯುತ್ತಿದೆ' : 'WAITING')));
 
     final int ts = hasDetails ? ((_lastRideDetails!['timestamp'] as num?)?.toInt() ?? 0) : 0;
     String timeStr = '';
@@ -5536,7 +5542,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isTamil ? 'கடைசி சவாரி செயல்பாடு (Last Activity)' : 'Last Ride Activity',
+                  isTamil ? 'ಕೊನೆಯ ರೈಡ್ ಚಟುವಟಿಕೆ (Last Activity)' : 'Last Ride Activity',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -5577,7 +5583,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   Expanded(
                     child: Text(
                       isTamil
-                          ? 'சவாரிக்காக காத்திருக்கிறது... (Rapido, OLA, Uber)'
+                          ? 'ರೈಡ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ... (Rapido, OLA, Uber)'
                           : 'Waiting for ride requests... (Listening on Rapido, OLA, Uber)',
                       style: TextStyle(fontSize: 12, color: AppThemeColors.textSecondary),
                     ),
@@ -5648,7 +5654,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     const Icon(Icons.trip_origin, size: 14, color: Color(0xFF00C853)),
                     const SizedBox(width: 8),
                     Text(
-                      isTamil ? 'பிக்கப்: ' : 'Pickup: ',
+                      isTamil ? 'ಪಿಕಪ್: ' : 'Pickup: ',
                       style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppThemeColors.textSecondary),
                     ),
                     Expanded(
@@ -5669,7 +5675,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 const Icon(Icons.location_on, size: 14, color: Colors.redAccent),
                 const SizedBox(width: 8),
                 Text(
-                  isTamil ? 'டிராப்: ' : 'Drop: ',
+                  isTamil ? 'ಡ್ರಾಪ್: ' : 'Drop: ',
                   style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppThemeColors.textSecondary),
                 ),
                 Expanded(
@@ -5696,7 +5702,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      isTamil ? 'அனைத்து சவாரி வரலாறு பார்க்க' : 'View Full Ride History',
+                      isTamil ? 'ಎಲ್ಲಾ ರೈಡ್ ಇತಿಹಾಸ ನೋಡಿ' : 'View Full Ride History',
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2196F3)),
                     ),
                     const SizedBox(width: 4),
@@ -5753,8 +5759,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 ),
                 Text(
                   _serviceActive
-                      ? (isTamil ? 'இயங்குகிறது (Direct Toggle தயார்)' : 'Active • One-tap ON/OFF enabled')
-                      : (isTamil ? 'ஆஃப்-ல் உள்ளது • இங்கேயே ON செய்யவும்' : 'Off • Tap switch to enable directly'),
+                      ? (isTamil ? 'ಸಕ್ರಿಯವಾಗಿದೆ (Direct Toggle ಸಿದ್ಧ)' : 'Active • One-tap ON/OFF enabled')
+                      : (isTamil ? 'ಆಫ್ ಆಗಿದೆ • ಇಲ್ಲಿಯೇ ON ಮಾಡಿ' : 'Off • Tap switch to enable directly'),
                   style: TextStyle(fontSize: 11, color: AppThemeColors.textSecondary),
                 ),
               ],
@@ -5831,7 +5837,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       children: [
                         _buildStepBadge('3'),
                         const SizedBox(width: 4),
-                        Text('SUMMA', style: TextStyle(color: isDarkMode ? Colors.white70 : const Color(0xFF334155), fontSize: 10)),
+                        Text('Sikkithu', style: TextStyle(color: isDarkMode ? Colors.white70 : const Color(0xFF334155), fontSize: 10)),
                         const SizedBox(width: 4),
                         Icon(Icons.arrow_forward, size: 10, color: isDarkMode ? Colors.white38 : const Color(0xFF64748B)),
                         const SizedBox(width: 4),
@@ -6005,6 +6011,49 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ),
         ),
       );
+    } else if (app.id == 'nammayatri') {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: isDarkMode ? const Color(0xFF0A2616) : const Color(0xFFECFDF5),
+          border: Border.all(
+            color: isDarkMode ? const Color(0xFF22C55E) : const Color(0xFF16A34A),
+            width: 1.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF16A34A).withValues(alpha: isDarkMode ? 0.35 : 0.18),
+              blurRadius: 8,
+            ),
+          ],
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              Icons.local_taxi_rounded,
+              color: isDarkMode ? const Color(0xFF4ADE80) : const Color(0xFF15803D),
+              size: 23,
+            ),
+            const Positioned(
+              top: 7,
+              right: 7,
+              child: SizedBox(
+                width: 7,
+                height: 7,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color(0xFFFACC15),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
     }
     return Text(app.emoji, style: const TextStyle(fontSize: 28));
   }
@@ -6102,7 +6151,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         Padding(
                           padding: const EdgeInsets.only(top: 3),
                           child: Text(
-                            isTamil ? '⚠️ Wi-Fi ADB தேவை' : '⚠️ Wi-Fi ADB Required',
+                            isTamil ? '⚠️ Wi-Fi ADB ಅಗತ್ಯವಿದೆ' : '⚠️ Wi-Fi ADB Required',
                             style: const TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
@@ -6129,7 +6178,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       if (!_hasActiveAccess) {
                         _showSnack(
                           isTamil
-                              ? 'Auto-Clicker பயன்படுத்த முதலில் Subscribe செய்யவும்!'
+                              ? 'Auto-Clicker ಬಳಸಲು ಮೊದಲು Subscribe ಮಾಡಿ!'
                               : 'Please subscribe first to unlock Auto-Clicker!',
                         );
                         _openPaymentPage();
@@ -6229,7 +6278,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          isTamil ? 'கிளிக் வேகம் (Accept Speed)' : 'Accept Click Speed',
+                          isTamil ? 'ಕ್ಲಿಕ್ ವೇಗ (Accept Speed)' : 'Accept Click Speed',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -6266,7 +6315,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         _buildSpeedOption(
                           delayMs: 0,
                           label: '0 ms',
-                          tag: isTamil ? 'மிக வேகமாக' : 'Ultra fast',
+                          tag: isTamil ? 'ಅತಿ ವೇಗ' : 'Ultra fast',
                           icon: Icons.bolt_rounded,
                         ),
                         const SizedBox(width: 6),
@@ -6280,14 +6329,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         _buildSpeedOption(
                           delayMs: 10,
                           label: '10 ms',
-                          tag: isTamil ? 'பாதுகாப்பு' : 'Safe click',
+                          tag: isTamil ? 'ಸುರಕ್ಷಿತ' : 'Safe click',
                           icon: Icons.shield_outlined,
                         ),
                         const SizedBox(width: 6),
                         _buildSpeedOption(
                           delayMs: 50,
                           label: '50 ms',
-                          tag: isTamil ? 'பார்வையிட்டு' : 'View trip',
+                          tag: isTamil ? 'ವೀಕ್ಷಿಸಿ' : 'View trip',
                           icon: Icons.visibility_outlined,
                         ),
                       ],
@@ -6305,18 +6354,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       child: Text(
                         _rapidoClickDelay == 0
                             ? (isTamil
-                                ? '🚀 0 ms: தாமதமில்லாத அதிவேக உடனடி 3x கிளிக் (Zero Delay Turbo)'
+                                ? '🚀 0 ms: ವಿಳಂಬವಿಲ್ಲದ ಅತಿ ವೇಗದ ತಕ್ಷಣದ 3x ಕ್ಲಿಕ್ (Zero Delay Turbo)'
                                 : '🚀 0 ms: Zero-delay instant 3x rapid click trigger (Fastest)')
                             : _rapidoClickDelay == 1
                                 ? (isTamil
-                                    ? '⚡ 1 ms: இரவு நேரத்திற்கான அதிவேக 3x ஏற்பு (Night time)'
+                                    ? '⚡ 1 ms: ರಾತ್ರಿ ಸಮಯಕ್ಕಾಗಿ ಅತಿ ವೇಗದ 3x ಸ್ವೀಕಾರ (Night time)'
                                     : '⚡ 1 ms: Ultra fast 3x accept (Best for Night Time)')
                                 : _rapidoClickDelay == 10
                                     ? (isTamil
-                                        ? '🛡️ 10 ms: பாதுகாப்பான அதிவேக 3x ஏற்பு (Safe clicking)'
+                                        ? '🛡️ 10 ms: ಸುರಕ್ಷಿತ ಅತಿ ವೇಗದ 3x ಸ್ವೀಕಾರ (Safe clicking)'
                                         : '🛡️ 10 ms: Fast & safe 3x clicking')
                                     : (isTamil
-                                        ? '👁️ 50 ms: சவாரி விவரங்களைப் பார்த்து 3x கிளிக் ஏற்கலாம் (Default)'
+                                        ? '👁️ 50 ms: ರೈಡ್ ವಿವರಗಳನ್ನು ನೋಡಿ 3x ಕ್ಲಿಕ್ ಸ್ವೀಕರಿಸಬಹುದು (Default)'
                                         : '👁️ 50 ms: View trip details before 3x rapid accept (Default)'),
                         style: TextStyle(
                           fontSize: 11,
@@ -6403,7 +6452,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           Text(
                             _olaDevBypassEnabled
                                 ? '✓ Ola developer options block dialog is bypassed'
-                                : (isTamil ? 'Ola-வில் பிளாக் வராமல் தடுக்க இதை ஆன் செய்யவும்' : 'Enable to bypass Ola blocking developer options dialog'),
+                                : (isTamil ? 'Ola ದಲ್ಲಿ ಬ್ಲಾಕ್ ಬರದಂತೆ ತಡೆಯಲು ಇದನ್ನು ಆನ್ ಮಾಡಿ' : 'Enable to bypass Ola blocking developer options dialog'),
                             style: TextStyle(
                               color: isDarkMode ? Colors.white70 : const Color(0xFF334155),
                               fontSize: 11,
@@ -6451,7 +6500,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     Expanded(
                       child: Text(
                         isTamil
-                            ? 'Zomato-வில் "Swipe to accept" பட்டன் வந்தவுடன் ஆட்டோமேட்டிக்காக Swipe செய்து ஆர்டரை ஏற்கும்.'
+                            ? 'Zomato ನಲ್ಲಿ "Swipe to accept" ಬಟನ್ ಬಂದ ತಕ್ಷಣ ಸ್ವಯಂಚಾಲಿತವಾಗಿ Swipe ಮಾಡಿ ಆರ್ಡರ್ ಸ್ವೀಕರಿಸುತ್ತದೆ.'
                             : 'Automatically swipes to accept when "Swipe to accept" appears in Zomato.',
                         style: TextStyle(
                           fontSize: 12,
@@ -6494,16 +6543,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
               child: Text(
                 app.id == 'zomato'
-                    ? (isTamil ? '⚡ Zomato ஆர்டர் வரும்போது தானாகவே Swipe to Accept செய்யப்படும்' : '⚡ Automatically executes Swipe to Accept when order arrives')
+                    ? (isTamil ? '⚡ Zomato ಆರ್ಡರ್ ಬಂದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ Swipe to Accept ಆಗುತ್ತದೆ' : '⚡ Automatically executes Swipe to Accept when order arrives')
                     : (app.id == 'porter'
-                        ? (isTamil ? '⚡ Porter சவாரி வந்தவுடன் உடனடியாக Left-to-Right Swipe செய்யப்படும்' : '⚡ Auto-swipes Left-to-Right immediately on "Accept in Xs" slider')
-                        : '🤖 Auto-clicks: ${app.acceptButtonName}'),
+                        ? (isTamil ? '⚡ Porter ರೈಡ್ ಬಂದ ತಕ್ಷಣ Left-to-Right Swipe ಆಗುತ್ತದೆ' : '⚡ Auto-swipes Left-to-Right immediately on "Accept in Xs" slider')
+                        : (app.id == 'nammayatri'
+                            ? (isTamil ? '⚡ Namma Yatri ರೈಡ್ ಬಂದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ Accept ಆಗುತ್ತದೆ' : '⚡ Auto-clicks green "Accept" button when ride matches')
+                            : '🤖 Auto-clicks: ${app.acceptButtonName}')),
 
                 style: TextStyle(
                   fontSize: 11,
                   color: isDarkMode
                       ? effectivePrimaryColor.withOpacity(0.8)
-                      : (app.id == 'rapido' ? const Color(0xFFB45309) : effectivePrimaryColor),
+                      : (app.id == 'rapido'
+                          ? const Color(0xFFB45309)
+                          : (app.id == 'nammayatri' ? const Color(0xFF15803D) : effectivePrimaryColor)),
                   fontWeight: FontWeight.w600,
                 ),
 
@@ -6661,10 +6714,10 @@ Future<void> showDevBypassRestrictionDialog(
             child: Text(
               isXiaomi
                   ? (isTamil
-                      ? 'Redmi / Xiaomi பாதுகாப்புத் தடை'
+                      ? 'Redmi / Xiaomi ಭದ್ರತಾ ನಿರ್ಬಂಧ'
                       : 'Xiaomi / Redmi Security Setting Required')
                   : (isTamil
-                      ? 'Developer Options மறைக்க முடியவில்லை'
+                      ? 'Developer Options ಮರೆಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ'
                       : 'Cannot Hide Developer Options Automatically'),
               style: TextStyle(
                 color: AppThemeColors.textPrimary,
@@ -6683,10 +6736,10 @@ Future<void> showDevBypassRestrictionDialog(
             Text(
               isXiaomi
                   ? (isTamil
-                      ? 'உங்கள் $brandLabel (MIUI / HyperOS) போனில் பாதுகாப்புக் காரணத்திற்காக Developer Options தானாக மறையவில்லை.\n\nசரிசெய்யும் படிகள்:\n1. கீழே உள்ள "Developer Options திற" பொத்தானை அழுத்தவும்.\n2. உள்ளே "USB debugging (Security settings)" (அல்லது "Allow granting permissions and simulating input via USB debugging") என்பதை ON செய்யவும்.\n3. பின்னர் SUMMA-க்குத் திரும்பி மீண்டும் Dev Options Bypass ஆன் செய்யவும்.\n\nகுறிப்பு: உங்கள் ROM தொடர்ந்து தடுத்தால், OLA பயன்படுத்தும்போது Developer Options-ஐக் கையால் OFF செய்யலாம்.'
-                      : 'Your $brandLabel (MIUI / HyperOS) device blocked automatic hiding of Developer Options.\n\nHow to fix:\n1. Tap "Open Developer Options" below.\n2. Find and turn ON "USB debugging (Security settings)" (allow granting permissions & modifying settings).\n3. Return to SUMMA and toggle Dev Options Bypass ON again.\n\nNote: If your ROM still restricts this, you can toggle Developer Options OFF manually before opening OLA.')
+                      ? 'ನಿಮ್ಮ $brandLabel (MIUI / HyperOS) ಫೋನಿನಲ್ಲಿ ಭದ್ರತಾ ಕಾರಣದಿಂದಾಗಿ Developer Options ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರೆಯಾಗಿಲ್ಲ.\n\nಸರಿಪಡಿಸುವ ಹಂತಗಳು:\n1. ಕೆಳಗಿನ "Developer Options ತೆರೆಯಿರಿ" ಬಟನ್ ಒತ್ತಿರಿ.\n2. ಒಳಗೆ "USB debugging (Security settings)" (ಅಥವಾ "Allow granting permissions and simulating input via USB debugging") ಅನ್ನು ON ಮಾಡಿ.\n3. ನಂತರ Sikkithu ಗೆ ಹಿಂತಿರುಗಿ ಮತ್ತೆ Dev Options Bypass ಆನ್ ಮಾಡಿ.\n\nಗಮನಿಸಿ: ನಿಮ್ಮ ROM ನಿರಂತರವಾಗಿ ತಡೆದರೆ, OLA ಬಳಸುವಾಗ Developer Options ಅನ್ನು ಕೈಯಾರೆ OFF ಮಾಡಬಹುದು.'
+                      : 'Your $brandLabel (MIUI / HyperOS) device blocked automatic hiding of Developer Options.\n\nHow to fix:\n1. Tap "Open Developer Options" below.\n2. Find and turn ON "USB debugging (Security settings)" (allow granting permissions & modifying settings).\n3. Return to Sikkithu and toggle Dev Options Bypass ON again.\n\nNote: If your ROM still restricts this, you can toggle Developer Options OFF manually before opening OLA.')
                   : (isTamil
-                      ? 'உங்கள் $brandLabel போனின் OS பாதுகாப்புக் கொள்கை ADB வழியாக Developer Options-ஐத் தானாக மறைப்பதைத் தடுக்கிறது.\n\nகீழே உள்ள "Developer Options திற" பொத்தானை அழுத்தி, OLA பயன்படுத்தும்போது தேவைப்பட்டால் கையால் OFF செய்யவும்.'
+                      ? 'ನಿಮ್ಮ $brandLabel ಫೋನಿನ OS ಭದ್ರತಾ ನೀತಿಯು ADB ಮೂಲಕ Developer Options ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರೆಮಾಡುವುದನ್ನು ತಡೆಯುತ್ತದೆ.\n\nಕೆಳಗಿನ "Developer Options ತೆರೆಯಿರಿ" ಬಟನ್ ಒತ್ತಿ, OLA ಬಳಸುವಾಗ ಅಗತ್ಯವಿದ್ದರೆ ಕೈಯಾರೆ OFF ಮಾಡಿ.'
                       : 'Your $brandLabel device OS security policy prevented hiding Developer Options automatically.\n\nTap "Open Developer Options" below to toggle it manually when using OLA.'),
               style: TextStyle(
                 color: AppThemeColors.textSecondary,
@@ -6718,7 +6771,7 @@ Future<void> showDevBypassRestrictionDialog(
         TextButton(
           onPressed: () => Navigator.pop(ctx),
           child: Text(
-            isTamil ? 'மூடு' : 'Close',
+            isTamil ? 'ಮುಚ್ಚಿ' : 'Close',
             style: TextStyle(color: AppThemeColors.textSecondary),
           ),
         ),
@@ -6730,7 +6783,7 @@ Future<void> showDevBypassRestrictionDialog(
           ),
           icon: const Icon(Icons.developer_mode_rounded, size: 17),
           label: Text(
-            isTamil ? 'Developer Options திற' : 'Open Developer Options',
+            isTamil ? 'Developer Options ತೆರೆಯಿರಿ' : 'Open Developer Options',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
           ),
           onPressed: () {
@@ -6813,8 +6866,8 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
         SnackBar(
           content: Text(
             _showDebugFilter
-                ? (isTamil ? '🛠️ Debug Filter இயக்கப்பட்டது' : '🛠️ Debug Filter Enabled')
-                : (isTamil ? 'Debug Filter மறைக்கப்பட்டது' : 'Debug Filter Hidden'),
+                ? (isTamil ? '🛠️ Debug Filter ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ' : '🛠️ Debug Filter Enabled')
+                : (isTamil ? 'Debug Filter ಮರೆಮಾಡಲಾಗಿದೆ' : 'Debug Filter Hidden'),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           duration: const Duration(seconds: 2),
@@ -6894,7 +6947,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
             Text(
 
-              isTamil ? 'வரலாற்றை அழிக்கவா?' : 'Clear History?',
+              isTamil ? 'ಇತಿಹಾಸವನ್ನು ಅಳಿಸಬೇಕೇ?' : 'Clear History?',
 
               style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold),
 
@@ -6908,7 +6961,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
           isTamil
 
-              ? 'அனைத்து சவாரி வரலாறு மற்றும் வருமான விவரங்கள் அழிக்கப்படும். தொடரவா?'
+              ? 'ಎಲ್ಲಾ ರೈಡ್ ಇತಿಹಾಸ ಮತ್ತು ಗಳಿಕೆಯ ವಿವರಗಳನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಮುಂದುವರಿಸಬೇಕೇ?'
 
               : 'All saved ride history and earnings will be cleared. Continue?',
 
@@ -6922,7 +6975,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
             onPressed: () => Navigator.pop(ctx, false),
 
-            child: Text(isTamil ? 'ரத்து' : 'Cancel', style: TextStyle(color: AppThemeColors.textSecondary)),
+            child: Text(isTamil ? 'ರದ್ದು' : 'Cancel', style: TextStyle(color: AppThemeColors.textSecondary)),
 
           ),
 
@@ -6938,7 +6991,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
             onPressed: () => Navigator.pop(ctx, true),
 
-            child: Text(isTamil ? 'அழி' : 'Clear', style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(isTamil ? 'ಅಳಿಸಿ' : 'Clear', style: const TextStyle(fontWeight: FontWeight.bold)),
 
           ),
 
@@ -6968,7 +7021,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
             SnackBar(
 
-              content: Text(isTamil ? 'சவாரி வரலாறு அழிக்கப்பட்டது!' : 'Ride history cleared successfully!'),
+              content: Text(isTamil ? 'ರೈಡ್ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಿದೆ!' : 'Ride history cleared successfully!'),
 
               backgroundColor: Colors.green,
 
@@ -7004,19 +7057,19 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
     if (period == 'daily') {
 
-      label = isTamil ? 'இன்று' : 'Today';
+      label = isTamil ? 'ಇಂದು' : 'Today';
 
     } else if (period == 'weekly') {
 
-      label = isTamil ? 'இந்த வாரம்' : 'This Week';
+      label = isTamil ? 'ಈ ವಾರ' : 'This Week';
 
     } else if (period == 'monthly') {
 
-      label = isTamil ? 'இந்த மாதம்' : 'This Month';
+      label = isTamil ? 'ಈ ತಿಂಗಳು' : 'This Month';
 
     } else {
 
-      label = isTamil ? 'மொத்தம்' : 'All Time';
+      label = isTamil ? 'ಒಟ್ಟು' : 'All Time';
 
     }
 
@@ -7225,7 +7278,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
                   child: Text(
 
-                    isTamil ? 'சவாரிகள் எதுவும் இல்லை' : 'No rides found',
+                    isTamil ? 'ಯಾವುದೇ ರೈಡ್‌ಗಳಿಲ್ಲ' : 'No rides found',
 
                     style: const TextStyle(color: Colors.white54),
 
@@ -7910,7 +7963,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
             IconButton(
               icon: const Icon(Icons.refresh, color: Color(0xFFFFCC00)),
-              tooltip: isTamil ? 'புதுப்பி' : 'Refresh',
+              tooltip: isTamil ? 'ನವೀಕರಿಸಿ' : 'Refresh',
               onPressed: _loadHistory,
             ),
 
@@ -7918,7 +7971,7 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
               icon: const Icon(Icons.delete_sweep_outlined, color: Colors.redAccent),
 
-              tooltip: isTamil ? 'வரலாற்றை அழி' : 'Clear History',
+              tooltip: isTamil ? 'ಇತಿಹಾಸ ಅಳಿಸಿ' : 'Clear History',
 
               onPressed: _confirmClearHistory,
 
@@ -7936,13 +7989,13 @@ class _RideHistoryPageState extends State<RideHistoryPage> {
 
             tabs: [
 
-              Tab(text: isTamil ? 'இன்று' : 'Daily'),
+              Tab(text: isTamil ? 'ಇಂದು' : 'Daily'),
 
-              Tab(text: isTamil ? 'வாரம்' : 'Weekly'),
+              Tab(text: isTamil ? 'ವಾರ' : 'Weekly'),
 
-              Tab(text: isTamil ? 'மாதம்' : 'Monthly'),
+              Tab(text: isTamil ? 'ತಿಂಗಳು' : 'Monthly'),
 
-              Tab(text: isTamil ? 'அனைத்தும்' : 'All Rides'),
+              Tab(text: isTamil ? 'ಎಲ್ಲಾ' : 'All Rides'),
 
             ],
 

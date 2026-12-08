@@ -1,4 +1,4 @@
-package com.summa.app
+package com.sikkithu.app
 
 import android.accessibilityservice.GestureDescription
 import android.content.Context
@@ -133,7 +133,7 @@ class AdbAutoSetupController(private val service: CoreHelperService) {
 
         transitionTo(
             AdbAutoSetupStep.WAITING_FOR_WIRELESS_DEBUGGING_PAGE,
-            "📱 Wireless debugging திரைக்குச் செல்லவும்..."
+            "📱 Wireless debugging ಪರದೆಗೆ ಹೋಗಿ..."
         )
 
         // Open Developer Options directly if enabled (saves taps), else open Settings
@@ -149,7 +149,7 @@ class AdbAutoSetupController(private val service: CoreHelperService) {
         Log.d(TAG, "Auto-Setup stopped by user at step $currentStep")
         cleanup()
         emitUpdate(isRunning = false, success = false, message = "AI Auto-Setup stopped by user.")
-        bringSummaToFront()
+        bringSikkithuToFront()
     }
 
     fun destroy() {
@@ -339,7 +339,7 @@ class AdbAutoSetupController(private val service: CoreHelperService) {
                         Log.d(TAG, "AI Auto-Setup ADB connected successfully! $msg | $diag")
                         cleanup()
                         emitUpdate(isRunning = false, success = true, message = "$msg\n$diag")
-                        bringSummaToFront()
+                        bringSikkithuToFront()
                     } else if (success) {
                         // Pairing succeeded (e.g. Redmi didn't expose Main Port in advance)
                         Log.d(TAG, "AI Auto-Setup Paired only (needs Main Port): $msg | $diag")
@@ -350,7 +350,7 @@ class AdbAutoSetupController(private val service: CoreHelperService) {
                             isPairedOnly = true,
                             message = "$msg\n$diag"
                         )
-                        bringSummaToFront()
+                        bringSikkithuToFront()
                     } else {
                         finishWithFailure("$msg\nDebug: $diag")
                     }
@@ -424,14 +424,14 @@ class AdbAutoSetupController(private val service: CoreHelperService) {
         }
     }
 
-    private fun bringSummaToFront() {
+    private fun bringSikkithuToFront() {
         try {
             val intent = Intent(service, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             }
             service.startActivity(intent)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed returning to SUMMA: ${e.message}")
+            Log.e(TAG, "Failed returning to Sikkithu: ${e.message}")
         }
     }
 
@@ -520,7 +520,7 @@ class AdbAutoSetupController(private val service: CoreHelperService) {
         Log.w(TAG, "AI Auto-Setup failed: $reason")
         cleanup()
         emitUpdate(isRunning = false, success = false, message = reason)
-        bringSummaToFront()
+        bringSikkithuToFront()
     }
 
     private fun cleanup() {
@@ -566,7 +566,7 @@ class AdbAutoSetupController(private val service: CoreHelperService) {
                 }
 
                 val tv = TextView(service).apply {
-                    text = "📱 Wireless debugging திரைக்குச் செல்லவும்..."
+                    text = "📱 Wireless debugging ಪರದೆಗೆ ಹೋಗಿ..."
                     setTextColor(Color.WHITE)
                     textSize = 12.5f
                     typeface = Typeface.DEFAULT_BOLD

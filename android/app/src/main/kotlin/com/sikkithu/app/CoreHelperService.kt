@@ -1,4 +1,4 @@
-package com.summa.app
+package com.sikkithu.app
 
 
 
@@ -93,13 +93,16 @@ class CoreHelperService : AccessibilityService() {
 
     companion object {
 
-        private const val TAG = "SummaApp"
+        private const val TAG = "SikkithuApp"
         private const val UBER_DEBUG_TAG = "UBER_DEBUG"
         private const val RAPIDO_DEBUG_TAG = "RAPIDO_DEBUG"
+        private const val NAMMA_YATRI_DEBUG_TAG = "NAMMA_YATRI_DEBUG"
+        private const val NAMMA_YATRI_PKG = "in.juspay.nammayatripartner"
         private const val UBER_LOG_THROTTLE_MS = 1500L
         private const val UBER_OCR_THROTTLE_MS = 900L
+        private const val NAMMA_YATRI_LOG_THROTTLE_MS = 1500L
 
-        const val PREFS_NAME = "SummaPrefs"
+        const val PREFS_NAME = "SikkithuPrefs"
 
         const val KEY_TOTAL_ACCEPTED = "totalAccepted"
 
@@ -107,7 +110,7 @@ class CoreHelperService : AccessibilityService() {
 
         private const val NOTIFICATION_ID = 1001
 
-        private const val CHANNEL_ID = "summa_service_channel"
+        private const val CHANNEL_ID = "sikkithu_service_channel"
 
 
 
@@ -123,7 +126,7 @@ class CoreHelperService : AccessibilityService() {
 
                 // Yellow "Accept" button
 
-                acceptButtonKeywords = listOf("accept", "ஏற்றுக்கொள்"),
+                acceptButtonKeywords = listOf("accept", "ಸ್ವೀಕರಿಸಿ", "ಸ್ವೀಕರಿಸು", "ಒಪ್ಪಿಕೊಳ್ಳಿ"),
 
                 prefKeyEnabled = "enabled_rapido",
 
@@ -171,7 +174,7 @@ class CoreHelperService : AccessibilityService() {
 
                 // Dark grey "Accept in 5" countdown button - number changes so use "accept in"
 
-                acceptButtonKeywords = listOf("accept in", "accept", "ஏற்றுக்கொள்"),
+                acceptButtonKeywords = listOf("accept in", "accept", "ಸ್ವೀಕರಿಸಿ", "ಸ್ವೀಕರಿಸು", "ಒಪ್ಪಿಕೊಳ್ಳಿ"),
 
                 prefKeyEnabled = "enabled_ola",
 
@@ -209,6 +212,22 @@ class CoreHelperService : AccessibilityService() {
 
                 prefKeyLocation = "location_porter"
 
+            ),
+
+            AppConfig(
+
+                packageName = NAMMA_YATRI_PKG,
+
+                displayName = "Namma Yatri",
+
+                // Bottom green "Accept" button (EN + KN)
+
+                acceptButtonKeywords = listOf("accept", "ಸ್ವೀಕರಿಸಿ", "ಸ್ವೀಕರಿಸು", "ಒಪ್ಪಿಕೊಳ್ಳಿ"),
+
+                prefKeyEnabled = "enabled_nammayatri",
+
+                prefKeyLocation = "location_nammayatri"
+
             )
 
         )
@@ -227,44 +246,54 @@ class CoreHelperService : AccessibilityService() {
 
         private val WHITESPACE_REGEX = Regex("\\s+")
 
-        // Strict exact-match sets (EN + TA) for vehicle/service category badges
+        // Strict exact-match sets (EN + KN) for vehicle/service category badges
         private val RAPIDO_SKIPPED_VEHICLE_KEYWORDS = setOf(
             // Auto (EN)
             "auto", "auto priority", "auto share", "auto parcel", "auto pet", "auto boost","go to",
             "auto extra duty", "auto extra-duty", "extra duty","auto xtra-duty","xtra duty","auto xtra duty",
             "rapido auto", "rapido priority", "rapido parcel", "priority", "parcel",
-            // Auto (TA)
-            "ஆட்டோ", "ஆட்டோ பிரியாரிட்டி", "ஆட்டோ பார்சல்", "ஆட்டோ ஷேர்","கோ டு","நிராகரி",
-            "ஆட்டோ எக்ஸ்ட்ரா டியூட்டி", "எக்ஸ்ட்ரா டியூட்டி",
-            "பிரியாரிட்டி", "பார்சல்", "ராபிடோ ஆட்டோ",
+            // Auto (KN)
+            "ಆಟೋ", "ಆಟೋ ಪ್ರಿಯಾರಿಟಿ", "ಆಟೋ ಪಾರ್ಸೆಲ್", "ಆಟೋ ಶೇರ್",
+            "ಆಟೋ ಎಕ್ಸ್‌ಟ್ರಾ ಡ್ಯೂಟಿ", "ಆಟೋ ಎಕ್ಸ್ಟ್ರಾ ಡ್ಯೂಟಿ", "ಎಕ್ಸ್‌ಟ್ರಾ ಡ್ಯೂಟಿ", "ಎಕ್ಸ್ಟ್ರಾ ಡ್ಯೂಟಿ",
+            "ಪ್ರಿಯಾರಿಟಿ", "ಪಾರ್ಸೆಲ್", "ರಾಪಿಡೋ ಆಟೋ",
             // Cab (EN)
             "cab", "cab economy", "cab priority", "cab premium", "cab xl",
             "cab non ac", "cab non-ac", "cab ac", "cab sedan", "cab suv",
             "cab intercity", "cab outstation", "cab rental", "cab airport",
             "cab economy airport", "cab pet", "non ac", "non-ac", "ac",
-            // Cab (TA)
-            "கேப்", "கேப் எகானமி", "கேப் பிரியாரிட்டி", "கேப் பிரீமியம்", "கேப் எக்ஸ்எல்",
-            "கேப் இன்டர்சிட்டி", "கேப் அவுட்ஸ்டேஷன்", "கேப் ரென்டல்", "கேப் ஏர்போர்ட்",
-            // Bike (EN/TA)
+            // Cab (KN)
+            "ಕ್ಯಾಬ್", "ಕ್ಯಾಬ್ ಎಕಾನಮಿ", "ಕ್ಯಾಬ್ ಪ್ರಿಯಾರಿಟಿ", "ಕ್ಯಾಬ್ ಪ್ರೀಮಿಯಂ", "ಕ್ಯಾಬ್ ಎಕ್ಸ್‌ಎಲ್",
+            "ಕ್ಯಾಬ್ ಇಂಟರ್‌ಸಿಟಿ", "ಕ್ಯಾಬ್ ಔಟ್‌ಸ್ಟೇಷನ್", "ಕ್ಯಾಬ್ ರೆಂಟಲ್", "ಕ್ಯಾಬ್ ಏರ್‌ಪೋರ್ಟ್",
+            // Bike / UI noise (EN/KN)
             "bike", "bike taxi", "bike boost", "bike pink", "rapido bike","scooty","rapido scooty","",
-            "பைக்", "பைக் டாக்ஸி", "ராபிடோ பைக்"
+            "ಬೈಕ್", "ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ", "ರಾಪಿಡೋ ಬೈಕ್", "ಗೋ ಟು"
         )
 
         private val OLA_SKIPPED_VEHICLE_KEYWORDS = setOf(
             // Auto (EN)
             "auto", "ola auto", "auto priority", "auto parcel", "share auto","auto economy",
-            // Auto (TA)
-            "ஆட்டோ", "ஓலா ஆட்டோ", "ஆட்டோ பிரியாரிட்டி", "ஆட்டோ பார்சல்",
+            // Auto (KN)
+            "ಆಟೋ", "ಓಲಾ ಆಟೋ", "ಆಟೋ ಪ್ರಿಯಾರಿಟಿ", "ಆಟೋ ಪಾರ್ಸೆಲ್",
             // Cab (EN)
             "mini", "prime", "prime sedan", "prime suv", "prime plus", "prime play",
             "book any", "lux", "sedan", "suv", "cab", "rental", "rentals",
             "outstation", "intercity", "ola mini", "ola prime", "ola cab",
-            // Cab (TA)
-            "மினி", "பிரைம்", "பிரைம் செடான்", "பிரைம் எஸ்யூவி", "செடான்", "எஸ்யூவி",
-            "கேப்", "ரென்டல்", "அவுட்ஸ்டேஷன்", "இன்டர்சிட்டி", "ஓலா கேப்",
-            // Bike / Parcel (EN/TA)
+            // Cab (KN)
+            "ಮಿನಿ", "ಪ್ರೈಮ್", "ಪ್ರೈಮ್ ಸೆಡಾನ್", "ಪ್ರೈಮ್ ಎಸ್‌ಯುವಿ", "ಸೆಡಾನ್", "ಎಸ್‌ಯುವಿ",
+            "ಕ್ಯಾಬ್", "ರೆಂಟಲ್", "ಔಟ್‌ಸ್ಟೇಷನ್", "ಇಂಟರ್‌ಸಿಟಿ", "ಓಲಾ ಕ್ಯಾಬ್",
+            // Bike / Parcel (EN/KN)
             "bike", "ola bike", "parcel", "ola parcel",
-            "பைக்", "ஓலா பைக்", "பார்சல்"
+            "ಬೈಕ್", "ಓಲಾ ಬೈಕ್", "ಪಾರ್ಸೆಲ್"
+        )
+
+        private val NAMMA_YATRI_SKIPPED_VEHICLE_KEYWORDS = setOf(
+            // Auto / Cab / Bike / Parcel badges (EN)
+            "auto", "auto rickshaw", "cab", "mini", "sedan", "suv", "hatchback",
+            "xl", "ac cab", "non ac", "non-ac", "bike", "parcel", "priority",
+            "namma yatri", "heritage auto", "eco cab", "comfy cab",
+            // Auto / Cab / Bike / Parcel badges (KN)
+            "ಆಟೋ", "ಕ್ಯಾಬ್", "ಮಿನಿ", "ಸೆಡಾನ್", "ಎಸ್‌ಯುವಿ", "ಬೈಕ್",
+            "ಪಾರ್ಸೆಲ್", "ಪ್ರಿಯಾರಿಟಿ", "ನಮ್ಮ ಯಾತ್ರಿ"
         )
 
         private fun normalizeVehicleCategoryText(text: String): String =
@@ -312,8 +341,12 @@ class CoreHelperService : AccessibilityService() {
     @Volatile private var lastUberDumpLogMs = 0L
     @Volatile private var lastUberOverlayLogMs = 0L
     @Volatile private var lastUberOcrScanMs = 0L
+    @Volatile private var lastNammaYatriEventLogMs = 0L
+    @Volatile private var lastNammaYatriSkipLogMs = 0L
+    @Volatile private var lastNammaYatriDumpLogMs = 0L
 
     private fun shouldLogUber(now: Long, lastMs: Long): Boolean = (now - lastMs) >= UBER_LOG_THROTTLE_MS
+    private fun shouldLogNammaYatri(now: Long, lastMs: Long): Boolean = (now - lastMs) >= NAMMA_YATRI_LOG_THROTTLE_MS
     private val adbAutoSetupController by lazy { AdbAutoSetupController(this) }
 
     fun startAdbAutoSetup(): Boolean = adbAutoSetupController.start()
@@ -446,7 +479,7 @@ class CoreHelperService : AccessibilityService() {
         // 1. Live Status Text View (Left side)
         val screenW = resources.displayMetrics.widthPixels
         hudStatusText = TextView(this).apply {
-            text = "🧭 SUMMA"
+            text = "🧭 Sikkithu"
             setTextColor(Color.WHITE)
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
@@ -623,7 +656,7 @@ class CoreHelperService : AccessibilityService() {
 
                             this@CoreHelperService,
 
-                            "🧭 Assist Pro இயங்குகிறது.",
+                            "🧭 Sikkithu ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತಿದೆ.",
 
                             Toast.LENGTH_SHORT
 
@@ -808,10 +841,12 @@ class CoreHelperService : AccessibilityService() {
 
         if (appConfig == null) {
 
-            // Outside-App Uber Ride Overlay Popup check (ignores SUMMA self-events & small floating bubbles)
+            // Outside-App Overlay checks (ignores Sikkithu self-events)
             if (pkg != packageName) {
+                val nowOutside = System.currentTimeMillis()
                 val p = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                checkAndTriggerUberOverlayOcr(pkg, System.currentTimeMillis(), p)
+                checkAndTriggerUberOverlayOcr(pkg, nowOutside, p)
+                checkAndTriggerNammaYatriOverlay(pkg, nowOutside, p)
             }
 
             // Keep HUD steady on screen — do NOT hide on non-target system events
@@ -822,6 +857,7 @@ class CoreHelperService : AccessibilityService() {
         }
 
         val isUberEvent = appConfig.packageName == "com.ubercab.driver"
+        val isNammaYatriEvent = appConfig.packageName == NAMMA_YATRI_PKG
         val nowEventLog = System.currentTimeMillis()
         if (isUberEvent && shouldLogUber(nowEventLog, lastUberEventLogMs)) {
             lastUberEventLogMs = nowEventLog
@@ -834,8 +870,6 @@ class CoreHelperService : AccessibilityService() {
             )
         }
 
-
-
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         // Subscription / Admin Free Access Lock Check
@@ -845,10 +879,30 @@ class CoreHelperService : AccessibilityService() {
         val hasActiveSubscription = isFreeByAdmin ||
             (if (subscriptionExpiryMs > 0L) subscriptionExpiryMs > System.currentTimeMillis() else isAppPurchased)
 
+        if (isNammaYatriEvent && shouldLogNammaYatri(nowEventLog, lastNammaYatriEventLogMs)) {
+            lastNammaYatriEventLogMs = nowEventLog
+            val winCount = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                try { windows?.size ?: -1 } catch (_: Exception) { -1 }
+            } else -1
+            val hasRoot = try {
+                val activeRoot = rootInActiveWindow
+                (activeRoot != null).also { activeRoot?.recycle() }
+            } catch (_: Exception) { false }
+            val nyEnabled = prefs.getBoolean(appConfig.prefKeyEnabled, false)
+            Log.d(
+                NAMMA_YATRI_DEBUG_TAG,
+                "EVENT pkg=$pkg type=${AccessibilityEvent.eventTypeToString(event.eventType)} isEnabled=$nyEnabled hasActiveSub=$hasActiveSubscription hasRoot=$hasRoot windows=$winCount"
+            )
+        }
+
         if (!hasActiveSubscription) {
             if (isUberEvent && shouldLogUber(nowEventLog, lastUberSkipLogMs)) {
                 lastUberSkipLogMs = nowEventLog
                 Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: no active subscription")
+            }
+            if (isNammaYatriEvent && shouldLogNammaYatri(nowEventLog, lastNammaYatriSkipLogMs)) {
+                lastNammaYatriSkipLogMs = nowEventLog
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "SKIP_EARLY: no active subscription")
             }
             updateHUD("🔒 Subscribe to Continue", "#88E53935", true)
             return
@@ -861,6 +915,10 @@ class CoreHelperService : AccessibilityService() {
             if (isUberEvent && shouldLogUber(nowEventLog, lastUberSkipLogMs)) {
                 lastUberSkipLogMs = nowEventLog
                 Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: enabled_uber=false")
+            }
+            if (isNammaYatriEvent && shouldLogNammaYatri(nowEventLog, lastNammaYatriSkipLogMs)) {
+                lastNammaYatriSkipLogMs = nowEventLog
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "SKIP_EARLY: enabled_nammayatri=false")
             }
 
             updateHUD("⏸ Disabled", "#88000000", true)
@@ -887,6 +945,10 @@ class CoreHelperService : AccessibilityService() {
                 lastUberSkipLogMs = nowEventLog
                 Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: no targetLocations and smartFare=false")
             }
+            if (isNammaYatriEvent && shouldLogNammaYatri(nowEventLog, lastNammaYatriSkipLogMs)) {
+                lastNammaYatriSkipLogMs = nowEventLog
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "SKIP_EARLY: no targetLocations and smartFare=false")
+            }
             updateHUD("⚠️ No Location Set", "#88FF9800", true)
             return
         }
@@ -900,9 +962,12 @@ class CoreHelperService : AccessibilityService() {
 
         val now = System.currentTimeMillis()
 
-        // Non-blocking Outside-App Uber Overlay check when Rapido/Ola/Porter is in foreground
+        // Non-blocking Outside-App Overlay checks when another app is in foreground
         if (pkg != "com.ubercab.driver") {
             checkAndTriggerUberOverlayOcr(pkg, now, prefs)
+        }
+        if (pkg != NAMMA_YATRI_PKG) {
+            checkAndTriggerNammaYatriOverlay(pkg, now, prefs)
         }
 
         val lastClick = cooldowns[pkg] ?: 0L
@@ -911,6 +976,10 @@ class CoreHelperService : AccessibilityService() {
             if (isUberEvent && shouldLogUber(now, lastUberSkipLogMs)) {
                 lastUberSkipLogMs = now
                 Log.d(UBER_DEBUG_TAG, "SKIP_EARLY: cooldown active (${now - lastClick}ms < ${COOLDOWN_MS}ms)")
+            }
+            if (isNammaYatriEvent && shouldLogNammaYatri(now, lastNammaYatriSkipLogMs)) {
+                lastNammaYatriSkipLogMs = now
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "SKIP_EARLY: cooldown active (${now - lastClick}ms < ${COOLDOWN_MS}ms)")
             }
             return
         }
@@ -958,6 +1027,42 @@ class CoreHelperService : AccessibilityService() {
                 }
             }
             uberRoots
+        } else if (isNammaYatriEvent) {
+            val nyRoots = mutableListOf<AccessibilityNodeInfo>()
+            val active = try { rootInActiveWindow } catch (_: Exception) { null }
+            if (active != null) {
+                if (active.packageName?.toString() == NAMMA_YATRI_PKG) {
+                    nyRoots.add(active)
+                } else {
+                    try { active.recycle() } catch (_: Exception) {}
+                }
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                windows?.forEach { w ->
+                    val r = try { w.root } catch (_: Exception) { null } ?: return@forEach
+                    if (r.packageName?.toString() == NAMMA_YATRI_PKG) {
+                        val isDup = nyRoots.any { it == r }
+                        if (!isDup) {
+                            nyRoots.add(r)
+                        } else {
+                            try { r.recycle() } catch (_: Exception) {}
+                        }
+                    } else {
+                        try { r.recycle() } catch (_: Exception) {}
+                    }
+                }
+            }
+            if (nyRoots.isEmpty()) {
+                val src = try { event.source } catch (_: Exception) { null }
+                if (src != null) {
+                    if (src.packageName?.toString() == NAMMA_YATRI_PKG) {
+                        nyRoots.add(src)
+                    } else {
+                        try { src.recycle() } catch (_: Exception) {}
+                    }
+                }
+            }
+            nyRoots
         } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
 
             windows
@@ -1243,8 +1348,12 @@ class CoreHelperService : AccessibilityService() {
         // Step 1: Find the Accept button / slider FIRST to determine the safe reading boundary
 
         val isUberApp = appConfig.packageName == "com.ubercab.driver"
+        val isNammaYatriApp = appConfig.packageName == NAMMA_YATRI_PKG
         val rootPkg = root.packageName?.toString()
         if (isUberApp && rootPkg != "com.ubercab.driver") {
+            return false
+        }
+        if (isNammaYatriApp && rootPkg != NAMMA_YATRI_PKG) {
             return false
         }
 
@@ -1269,8 +1378,21 @@ class CoreHelperService : AccessibilityService() {
                 Log.d(TAG, "[UBER] Found visible Uber offer button (forceGesture=$forceGesture)")
             }
             found?.first
+        } else if (isNammaYatriApp) {
+            findNammaYatriAcceptButton(root, appConfig.acceptButtonKeywords)
         } else {
             findAcceptButton(root, appConfig.acceptButtonKeywords, cropRect)
+        }
+
+        if (isNammaYatriApp && shouldLogNammaYatri(now, lastNammaYatriDumpLogMs)) {
+            lastNammaYatriDumpLogMs = now
+            val btnRect = android.graphics.Rect()
+            acceptButton?.getBoundsInScreen(btnRect)
+            Log.d(
+                NAMMA_YATRI_DEBUG_TAG,
+                "ACCEPT_SCAN: result=${if (acceptButton != null) "FOUND" else "NULL"} rootPkg=$rootPkg visible=${acceptButton?.isVisibleToUser} clickable=${acceptButton?.isClickable} text='${acceptButton?.text}' desc='${acceptButton?.contentDescription}' bounds=$btnRect"
+            )
+            dumpNammaYatriNodesLimited(root, maxNodes = 40)
         }
 
         // If there's no Accept button on screen or it is not visible/dismissing → check Uber OCR-First fallback
@@ -1346,6 +1468,15 @@ class CoreHelperService : AccessibilityService() {
             pickupKm = porterData.pickupKm
             dropKm = porterData.dropKm
             baseFare = porterData.fare
+            tipAmt = -1f
+        } else if (appConfig.packageName == NAMMA_YATRI_PKG) {
+            Log.d(NAMMA_YATRI_DEBUG_TAG, "ENTER: acceptTop=${acceptBounds.top}, cropTop=${dynamicCropRect?.top}")
+            val nyData = extractNammaYatriRideData(root, dynamicCropRect)
+            pickupText = nyData.pickupText
+            dropText = nyData.dropText
+            pickupKm = nyData.pickupKm
+            dropKm = nyData.dropKm
+            baseFare = nyData.fare
             tipAmt = -1f
         } else {
             val locs = extractLocations(root, appConfig, dynamicCropRect)
@@ -1481,6 +1612,12 @@ class CoreHelperService : AccessibilityService() {
         }
 
         Log.d(TAG, "[${appConfig.displayName}] Global Filters -> Ride(P: ${pickupKm}km, D: ${dropKm}km, Fare: ₹$baseFare) vs Limits(P: $pickupMin..$pickupMax, D: $dropMin..$dropMax, Price: ₹$priceMin..₹$priceMax) => pickupInRange=$isPickupInRange, dropInRange=$isDropInRange, priceInRange=$isPriceInRange, isMatch=$isMatch")
+        if (appConfig.packageName == NAMMA_YATRI_PKG) {
+            Log.d(
+                NAMMA_YATRI_DEBUG_TAG,
+                "DECISION: isMatch=$isMatch smartFare=$isSmartFareMode blockedDrop=$blockedDrop pickupInRange=$isPickupInRange dropInRange=$isDropInRange priceInRange=$isPriceInRange"
+            )
+        }
 
         val pStr = if (pickupKm >= 0) pickupKm else "?"
         val dStr = if (dropKm >= 0) dropKm else "?"
@@ -1703,6 +1840,25 @@ class CoreHelperService : AccessibilityService() {
                     AdbManager.swipe(startX, centerY, endX, centerY)
                 }
                 performGestureSwipe(bounds)
+                true
+            } else if (appConfig.packageName == NAMMA_YATRI_PKG) {
+                var actionClicked = false
+                if (acceptButton.isClickable) {
+                    actionClicked = acceptButton.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                } else {
+                    var parent = acceptButton.parent
+                    while (parent != null && !actionClicked) {
+                        if (parent.isClickable) {
+                            actionClicked = parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                            break
+                        }
+                        parent = parent.parent
+                    }
+                }
+                if (!actionClicked) {
+                    Log.d(NAMMA_YATRI_DEBUG_TAG, "ACTION_CLICK returned false, falling back to gesture click at $bounds")
+                    performGestureClick(bounds)
+                }
                 true
             } else {
                 acceptButton.performAction(AccessibilityNodeInfo.ACTION_CLICK)
@@ -2765,7 +2921,7 @@ class CoreHelperService : AccessibilityService() {
 
             "rate card", "view rate", "know all", "searching", "refresh",
 
-            "services", "go to", "on trip", "contact customer", "cancel my",
+            "services", "go to", "ಗೋ ಟು", "on trip", "contact customer", "cancel my",
 
             "skip", "0 order", "scanning", "no order",
 
@@ -3117,6 +3273,65 @@ class CoreHelperService : AccessibilityService() {
         }
     }
 
+    private fun checkAndTriggerNammaYatriOverlay(
+        eventPkg: String,
+        now: Long,
+        prefs: android.content.SharedPreferences
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return
+        if (!prefs.getBoolean("enabled_nammayatri", false)) return
+
+        val lastClick = cooldowns[NAMMA_YATRI_PKG] ?: 0L
+        if (now - lastClick < COOLDOWN_MS) return
+
+        val isFreeByAdmin = prefs.getBoolean("isFreeByAdmin", false)
+        val subscriptionExpiryMs = prefs.getLong("subscriptionExpiryMs", 0L)
+        val isAppPurchased = prefs.getBoolean("isAppPurchased", false)
+        val hasActiveSub = isFreeByAdmin ||
+            (if (subscriptionExpiryMs > 0L) subscriptionExpiryMs > now else isAppPurchased)
+        if (!hasActiveSub) return
+
+        val globalLocationsStr = prefs.getString("global_active_locations", "") ?: ""
+        val targetLocations = globalLocationsStr.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        val isSmartFareMode = prefs.getBoolean("nammayatri_smartFareMode", false)
+        if (!isSmartFareMode && targetLocations.isEmpty()) return
+
+        val nyConfig = APP_CONFIGS.find { it.packageName == NAMMA_YATRI_PKG } ?: return
+        val allWindows = try { windows } catch (_: Exception) { null } ?: return
+        val nyRoots = mutableListOf<AccessibilityNodeInfo>()
+
+        for (w in allWindows) {
+            val r = try { w.root } catch (_: Exception) { null } ?: continue
+            if (r.packageName?.toString() == NAMMA_YATRI_PKG) {
+                nyRoots.add(r)
+            } else {
+                try { r.recycle() } catch (_: Exception) {}
+            }
+        }
+        if (nyRoots.isEmpty()) return
+
+        if (shouldLogNammaYatri(now, lastNammaYatriEventLogMs)) {
+            lastNammaYatriEventLogMs = now
+            Log.d(
+                NAMMA_YATRI_DEBUG_TAG,
+                "OVERLAY_SCAN eventPkg=$eventPkg nyWindows=${nyRoots.size} smartFare=$isSmartFareMode targets=${targetLocations.size}"
+            )
+        }
+
+        for (r in nyRoots) {
+            try {
+                processRideRequest(r, nyConfig, targetLocations, now, prefs, null)
+                if ((cooldowns[NAMMA_YATRI_PKG] ?: 0L) == now) break
+            } catch (e: Exception) {
+                Log.e(NAMMA_YATRI_DEBUG_TAG, "Overlay process error: ${e.message}")
+            } finally {
+                try { r.recycle() } catch (_: Exception) {}
+            }
+        }
+    }
+
 
 
     private fun findTextNodeWithKeyword(root: AccessibilityNodeInfo, keywords: List<String>, cropRect: android.graphics.Rect?): AccessibilityNodeInfo? {
@@ -3357,7 +3572,8 @@ class CoreHelperService : AccessibilityService() {
         val isSupported = packageName == "com.rapido.rider" ||
             packageName == "com.olacabs.oladriver" ||
             packageName == "com.ubercab.driver" ||
-            packageName == "com.theporter.android.driverapp"
+            packageName == "com.theporter.android.driverapp" ||
+            packageName == NAMMA_YATRI_PKG
         if (!isSupported) return false
 
         val now = System.currentTimeMillis()
@@ -3432,6 +3648,7 @@ class CoreHelperService : AccessibilityService() {
         val genericCloseKeywords = listOf("close", "decline", "cancel", "dismiss", "reject", "skip")
 
         var fallbackRapidoIcon: Pair<AccessibilityNodeInfo, android.graphics.Rect>? = null
+        var fallbackNammaYatriClose: Pair<AccessibilityNodeInfo, android.graphics.Rect>? = null
 
         while (queue.isNotEmpty()) {
             val node = queue.removeFirst()
@@ -3501,9 +3718,37 @@ class CoreHelperService : AccessibilityService() {
                         return Pair(node, nodeBounds)
                     }
                 }
+                NAMMA_YATRI_PKG -> {
+                    val isAboveCardBottom = nodeBounds.bottom < acceptBounds.top
+                    if (!isAboveCardBottom) continue
+
+                    val matchesClose = text == "x" || text == "×" || text == "✕" ||
+                        desc == "x" || desc == "×" || desc == "✕" ||
+                        listOf("close", "dismiss", "cancel", "reject", "decline", "skip").any { kw ->
+                            desc.contains(kw) || text.contains(kw) || resId.contains(kw)
+                        }
+                    if (matchesClose) {
+                        var clickableTarget: AccessibilityNodeInfo? = node
+                        while (clickableTarget != null && !clickableTarget.isClickable) {
+                            clickableTarget = clickableTarget.parent
+                        }
+                        return Pair(clickableTarget ?: node, nodeBounds)
+                    }
+                    val isTopRight = nodeBounds.centerX() >= acceptBounds.centerX()
+                    if (isTopRight && fallbackNammaYatriClose == null && node.isClickable &&
+                        nodeBounds.width() in 36..220 && nodeBounds.height() in 36..220 &&
+                        (text.isEmpty() || text == "×" || text == "✕" || text == "x")
+                    ) {
+                        fallbackNammaYatriClose = Pair(node, nodeBounds)
+                    }
+                }
             }
         }
-        return if (packageName == "com.rapido.rider") fallbackRapidoIcon else null
+        return when (packageName) {
+            "com.rapido.rider" -> fallbackRapidoIcon
+            NAMMA_YATRI_PKG -> fallbackNammaYatriClose
+            else -> null
+        }
     }
 
     /**
@@ -3711,6 +3956,417 @@ class CoreHelperService : AccessibilityService() {
         val dispatched = dispatchGesture(gestureBuilder.build(), callback, null)
         Log.d(TAG, "[PORTER] dispatchGesture Left-to-Right swipe ($startX -> $endX, y=$centerY) => $dispatched")
         return dispatched
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Namma Yatri (in.juspay.nammayatripartner) Isolated Helpers
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private data class NammaYatriRideData(
+        val pickupText: String,
+        val dropText: String,
+        val pickupKm: Float,
+        val dropKm: Float,
+        val fare: Float
+    )
+
+    private data class NammaYatriNodeText(
+        val text: String,
+        val bounds: android.graphics.Rect
+    )
+
+    private data class NammaYatriDistAnchor(
+        val km: Float,
+        val centerY: Int,
+        val rawText: String
+    )
+
+    private fun dumpNammaYatriNodesLimited(root: AccessibilityNodeInfo, maxNodes: Int = 40) {
+        val rect = android.graphics.Rect()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        val toRecycle = mutableListOf<AccessibilityNodeInfo>()
+        queue.add(root)
+        var dumped = 0
+
+        try {
+            while (queue.isNotEmpty() && dumped < maxNodes) {
+                val node = queue.removeFirst()
+                if (node != root) toRecycle.add(node)
+
+                for (i in 0 until node.childCount) {
+                    node.getChild(i)?.let { queue.add(it) }
+                }
+
+                if (!node.isVisibleToUser) continue
+                val t = node.text?.toString()?.trim()?.replace("\n", " ")?.take(100).orEmpty()
+                val d = node.contentDescription?.toString()?.trim()?.replace("\n", " ")?.take(100).orEmpty()
+                if (t.isEmpty() && d.isEmpty() && !node.isClickable) continue
+
+                node.getBoundsInScreen(rect)
+                val cls = node.className?.toString()?.substringAfterLast('.') ?: ""
+                Log.d(
+                    NAMMA_YATRI_DEBUG_TAG,
+                    "NODE[$dumped]: text='$t' desc='$d' cls=$cls click=${node.isClickable} vis=${node.isVisibleToUser} bounds=$rect"
+                )
+                dumped++
+            }
+        } finally {
+            while (queue.isNotEmpty()) {
+                val rem = queue.removeFirst()
+                if (rem != root) {
+                    try { rem.recycle() } catch (_: Exception) {}
+                }
+            }
+            for (n in toRecycle) {
+                try { n.recycle() } catch (_: Exception) {}
+            }
+        }
+    }
+
+    private fun isNammaYatriAcceptText(candidate: String, keywords: List<String>): Boolean {
+        val normalized = candidate.trim().replace(WHITESPACE_REGEX, " ").lowercase(Locale.ROOT)
+        if (normalized.isEmpty()) return false
+        val excluded = listOf("acceptance", "accept terms", "auto-accept", "auto accept", "accepted")
+        if (excluded.any { normalized.contains(it) }) return false
+
+        return keywords.any { kw ->
+            val lowerKw = kw.lowercase(Locale.ROOT)
+            if (normalized == lowerKw) {
+                true
+            } else if (lowerKw.all { it.code < 128 }) {
+                Regex("\\b${Regex.escape(lowerKw)}\\b", RegexOption.IGNORE_CASE).containsMatchIn(normalized)
+            } else {
+                normalized.contains(lowerKw, ignoreCase = true)
+            }
+        }
+    }
+
+    private fun resolveVisibleClickableNammaYatriNode(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        var current: AccessibilityNodeInfo? = node
+        while (current != null) {
+            if (current.isClickable && current.isEnabled && current.isVisibleToUser) {
+                return current
+            }
+            current = current.parent
+        }
+        return if (node.isVisibleToUser && node.isEnabled) node else null
+    }
+
+    private fun findNammaYatriAcceptButton(
+        root: AccessibilityNodeInfo,
+        keywords: List<String>
+    ): AccessibilityNodeInfo? {
+        val screenH = resources.displayMetrics.heightPixels
+        val minTopY = (screenH * 0.25f).toInt()
+        val rect = android.graphics.Rect()
+
+        // 1. Iterative BFS scanning BOTH node.text and node.contentDescription independently
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        while (queue.isNotEmpty()) {
+            val node = queue.removeFirst()
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { queue.add(it) }
+            }
+            if (!node.isVisibleToUser) continue
+
+            val rawText = node.text?.toString().orEmpty()
+            val rawDesc = node.contentDescription?.toString().orEmpty()
+            val matched = isNammaYatriAcceptText(rawText, keywords) || isNammaYatriAcceptText(rawDesc, keywords)
+            if (!matched) continue
+
+            node.getBoundsInScreen(rect)
+            if (rect.isEmpty || rect.top < minTopY) continue
+
+            val resolved = resolveVisibleClickableNammaYatriNode(node)
+            if (resolved != null) return resolved
+        }
+
+        // 2. Native findAccessibilityNodeInfosByText fallback
+        for (kw in keywords) {
+            val nodes = try { root.findAccessibilityNodeInfosByText(kw) } catch (_: Exception) { emptyList() }
+            for (node in nodes) {
+                if (!node.isVisibleToUser) {
+                    node.recycle()
+                    continue
+                }
+                val rawText = node.text?.toString().orEmpty()
+                val rawDesc = node.contentDescription?.toString().orEmpty()
+                if (isNammaYatriAcceptText(rawText, keywords) || isNammaYatriAcceptText(rawDesc, keywords)) {
+                    node.getBoundsInScreen(rect)
+                    if (!rect.isEmpty && rect.top >= minTopY) {
+                        val resolved = resolveVisibleClickableNammaYatriNode(node)
+                        if (resolved != null) return resolved
+                    }
+                }
+                node.recycle()
+            }
+        }
+        return null
+    }
+
+    private fun extractNammaYatriRideData(
+        root: AccessibilityNodeInfo,
+        cropRect: android.graphics.Rect?
+    ): NammaYatriRideData {
+        val rawNodes = mutableListOf<NammaYatriNodeText>()
+        val seenKeys = HashSet<String>()
+
+        fun collect(node: AccessibilityNodeInfo) {
+            if (!node.isVisibleToUser) return
+            val b = android.graphics.Rect()
+            node.getBoundsInScreen(b)
+            if (!b.isEmpty && b.width() > 0 && b.height() > 0) {
+                if (cropRect == null || b.centerY() < cropRect.bottom) {
+                    val t = node.text?.toString()?.trim().orEmpty().ifEmpty {
+                        if (node.childCount == 0) node.contentDescription?.toString()?.trim().orEmpty() else ""
+                    }
+                    if (t.isNotEmpty()) {
+                        val dedupKey = "${b.top / 6}|$t"
+                        if (seenKeys.add(dedupKey)) {
+                            rawNodes.add(NammaYatriNodeText(t, b))
+                        }
+                    }
+                }
+            }
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                try { collect(child) } finally { child.recycle() }
+            }
+        }
+
+        collect(root)
+        val sortedNodes = rawNodes.sortedWith(compareBy({ it.bounds.top }, { it.bounds.left }))
+
+        val rateRegex = Regex(
+            """(?:₹|rs\.?|inr)?\s*[0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?\s*/\s*(?:km|ಕಿ\.?\s*ಮೀ\.?|ಕಿಮೀ)""",
+            RegexOption.IGNORE_CASE
+        )
+        val standaloneRateRegex = Regex(
+            """^\s*(?:₹|rs\.?|inr)?\s*[0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?\s*/\s*(?:km|ಕಿ\.?\s*ಮೀ\.?|ಕಿಮೀ)\s*$""",
+            RegexOption.IGNORE_CASE
+        )
+        val currencyPrefixOnlyRegex = Regex(
+            """^\s*(?:₹|rs\.?|inr)\s*$""",
+            RegexOption.IGNORE_CASE
+        )
+        val pureNumberRegex = Regex(
+            """^\s*([0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?)\s*$"""
+        )
+        val currencyRegex = Regex(
+            """(?:₹|rs\.?|inr)\s*([0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?)|([0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?)\s*(?:₹|rs\.?|inr)""",
+            RegexOption.IGNORE_CASE
+        )
+        val distRegex = Regex(
+            """(\d+(?:\.\d+)?)\s*(km|ಕಿ\.?\s*ಮೀ\.?|ಕಿಮೀ|m|ಮೀ)(?![a-zA-Z\u0C80-\u0CFF])""",
+            RegexOption.IGNORE_CASE
+        )
+        val durationOnlyRegex = Regex(
+            """^\s*(?:\d+\s*(?:hr|hrs|h|min|mins|sec|s|ನಿಮಿಷ|ಗಂಟೆ)\s*[•·|\-\s]*)+$""",
+            RegexOption.IGNORE_CASE
+        )
+        val uiNoiseExact = setOf(
+            "x", "×", "✕", "•", "-", "accept", "decline", "reject", "skip",
+            "pickup", "pick up", "drop", "destination",
+            "cash", "upi", "online", "inr", "swipe", "close", "dismiss", "cancel",
+            "ಸ್ವೀಕರಿಸಿ", "ಸ್ವೀಕರಿಸು", "ಒಪ್ಪಿಕೊಳ್ಳಿ"
+        )
+
+        var fare = -1f
+        val ignoredRates = mutableListOf<String>()
+        val distAnchors = mutableListOf<NammaYatriDistAnchor>()
+        val addressCandidates = mutableListOf<NammaYatriNodeText>()
+        val consumed = BooleanArray(sortedNodes.size)
+
+        for (i in sortedNodes.indices) {
+            if (consumed[i]) continue
+            val item = sortedNodes[i]
+            val raw = item.text
+
+            // 0. Pair standalone currency node ('₹'/'Rs'/'INR') with closest right-hand same-row node
+            if (currencyPrefixOnlyRegex.matches(raw)) {
+                var bestIdx = -1
+                var bestDx = Int.MAX_VALUE
+                for (j in sortedNodes.indices) {
+                    if (j == i || consumed[j]) continue
+                    val other = sortedNodes[j]
+                    val sameRow = kotlin.math.abs(other.bounds.centerY() - item.bounds.centerY()) <= 35 ||
+                        kotlin.math.abs(other.bounds.top - item.bounds.top) <= 35
+                    if (sameRow && other.bounds.left >= item.bounds.left - 10) {
+                        val dx = other.bounds.left - item.bounds.left
+                        if (dx < bestDx) {
+                            bestDx = dx
+                            bestIdx = j
+                        }
+                    }
+                }
+                if (bestIdx != -1) {
+                    val paired = sortedNodes[bestIdx]
+                    val pairedText = paired.text
+                    if (standaloneRateRegex.matches(pairedText) || rateRegex.containsMatchIn(pairedText)) {
+                        ignoredRates.add("${raw.trim()}${pairedText.trim()}")
+                        consumed[i] = true
+                        consumed[bestIdx] = true
+                        Log.d(
+                            NAMMA_YATRI_DEBUG_TAG,
+                            "RAW_NODE (y=${item.bounds.top}): '$raw' + '${pairedText}' -> SKIPPED_RATE"
+                        )
+                        continue
+                    }
+                    val numMatch = pureNumberRegex.find(pairedText)
+                    if (numMatch != null) {
+                        val parsed = numMatch.groupValues[1].replace(",", "").toFloatOrNull()
+                        if (parsed != null && parsed > fare) {
+                            fare = parsed
+                        }
+                        consumed[i] = true
+                        consumed[bestIdx] = true
+                        Log.d(
+                            NAMMA_YATRI_DEBUG_TAG,
+                            "RAW_NODE (y=${item.bounds.top}): '$raw' + '$pairedText' -> COMBINED_FARE($fare)"
+                        )
+                        continue
+                    }
+                }
+                consumed[i] = true
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "RAW_NODE (y=${item.bounds.top}): '$raw' -> SKIPPED_FARE")
+                continue
+            }
+
+            // 0b. Skip standalone per-km rate nodes like '27/km' or '₹27/km'
+            if (standaloneRateRegex.matches(raw)) {
+                ignoredRates.add(raw.trim())
+                consumed[i] = true
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "RAW_NODE (y=${item.bounds.top}): '$raw' -> SKIPPED_RATE")
+                continue
+            }
+
+            val rateMatches = rateRegex.findAll(raw).map { it.value.trim() }.toList()
+            if (rateMatches.isNotEmpty()) {
+                ignoredRates.addAll(rateMatches)
+            }
+            val cleanedForFare = raw.replace(rateRegex, " ").trim()
+
+            // 1. Parse single-node fare ONLY after stripping /km tokens
+            val fareMatch = currencyRegex.find(cleanedForFare)
+            if (fareMatch != null) {
+                val valStr = fareMatch.groupValues[1].ifEmpty { fareMatch.groupValues[2] }.replace(",", "")
+                val parsed = valStr.toFloatOrNull()
+                if (parsed != null && parsed > fare) {
+                    fare = parsed
+                }
+            }
+
+            // Skip currency/rate/duration/close noise from distance & address checks
+            val hasRateOnly = rateMatches.isNotEmpty() && cleanedForFare.isEmpty()
+            val hasCurrency = fareMatch != null || cleanedForFare.contains("₹")
+            val isDurationOnly = durationOnlyRegex.matches(raw)
+
+            // 2. Detect distance anchors (EN + KN, m -> / 1000f)
+            val distMatch = if (!hasCurrency && !hasRateOnly) distRegex.find(raw) else null
+            val looksLikeDistLine = distMatch != null && (
+                (raw.length <= 36 && !raw.contains(",")) ||
+                    raw.contains("•") || raw.contains("·") ||
+                    raw.contains("min", ignoreCase = true) ||
+                    raw.contains("ನಿಮಿಷ") ||
+                    raw.contains("hr", ignoreCase = true) ||
+                    raw.contains("ಗಂಟೆ")
+            )
+            if (looksLikeDistLine) {
+                val v = distMatch.groupValues[1].toFloatOrNull()
+                if (v != null) {
+                    val unit = distMatch.groupValues[2].lowercase(Locale.ROOT)
+                    val km = if (unit == "m" || unit == "ಮೀ") v / 1000f else v
+                    distAnchors.add(NammaYatriDistAnchor(km, item.bounds.centerY(), raw))
+                    consumed[i] = true
+                    Log.d(NAMMA_YATRI_DEBUG_TAG, "RAW_NODE (y=${item.bounds.top}): '$raw' -> DIST_ANCHOR(${km}km)")
+                    continue
+                }
+            }
+
+            // 3. Filter remaining noise & keep address nodes
+            val normalized = normalizeVehicleCategoryText(raw)
+            val strippedNonRate = cleanedForFare.replace(currencyRegex, "").trim()
+            val isNoise = raw.length < 3 ||
+                hasRateOnly ||
+                (hasCurrency && strippedNonRate.length < 3) ||
+                isDurationOnly ||
+                raw.matches(Regex("^[0-9.,\\s]+$")) ||
+                normalized in uiNoiseExact ||
+                normalized in NAMMA_YATRI_SKIPPED_VEHICLE_KEYWORDS
+
+            consumed[i] = true
+            if (isNoise) {
+                val reason = when {
+                    hasRateOnly -> "SKIPPED_RATE"
+                    hasCurrency -> "SKIPPED_FARE"
+                    normalized in NAMMA_YATRI_SKIPPED_VEHICLE_KEYWORDS -> "SKIPPED_VEHICLE"
+                    else -> "SKIPPED_NOISE"
+                }
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "RAW_NODE (y=${item.bounds.top}): '$raw' -> $reason")
+            } else {
+                addressCandidates.add(item)
+                Log.d(NAMMA_YATRI_DEBUG_TAG, "RAW_NODE (y=${item.bounds.top}): '$raw' -> KEPT_ADDR_CANDIDATE")
+            }
+        }
+
+        val pickupKm = distAnchors.getOrNull(0)?.km ?: -1f
+        val dropKm = distAnchors.getOrNull(1)?.km ?: -1f
+
+        fun joinAddressParts(parts: List<NammaYatriNodeText>): String {
+            if (parts.isEmpty()) return ""
+            val sb = StringBuilder()
+            for (p in parts) {
+                val seg = p.text.trim()
+                if (seg.isEmpty()) continue
+                if (sb.isEmpty()) {
+                    sb.append(seg)
+                } else if (sb.endsWith(",") || sb.endsWith(", ")) {
+                    if (!sb.endsWith(" ")) sb.append(" ")
+                    sb.append(seg)
+                } else {
+                    sb.append(", ").append(seg)
+                }
+            }
+            return sb.toString().replace(Regex(",\\s*,"), ",").trim().trimEnd(',')
+        }
+
+        var pickupText = ""
+        var dropText = ""
+
+        if (distAnchors.size >= 2) {
+            val pickupDistY = distAnchors[0].centerY
+            val dropDistY = distAnchors[1].centerY
+            val pickupBand = addressCandidates.filter { it.bounds.centerY() >= pickupDistY - 10 && it.bounds.centerY() < dropDistY - 4 }
+            val dropBand = addressCandidates.filter { it.bounds.centerY() >= dropDistY - 10 }
+            pickupText = joinAddressParts(pickupBand)
+            dropText = joinAddressParts(dropBand)
+        }
+
+        // Top-to-bottom fallback if both distance anchors were not present or left empty
+        if (pickupText.isEmpty() && dropText.isEmpty() && addressCandidates.isNotEmpty()) {
+            pickupText = addressCandidates[0].text
+            if (addressCandidates.size > 1) {
+                dropText = addressCandidates[1].text
+            }
+        } else if (pickupText.isEmpty() && addressCandidates.isNotEmpty()) {
+            pickupText = addressCandidates.firstOrNull { it.text != dropText }?.text ?: ""
+        } else if (dropText.isEmpty() && addressCandidates.size > 1) {
+            dropText = addressCandidates.lastOrNull { it.text != pickupText }?.text ?: ""
+        }
+
+        Log.d(
+            NAMMA_YATRI_DEBUG_TAG,
+            "PARSED: fare=$fare ignoredRates=$ignoredRates pickupKm=$pickupKm dropKm=$dropKm pickup='$pickupText' drop='$dropText'"
+        )
+
+        return NammaYatriRideData(
+            pickupText = pickupText,
+            dropText = dropText,
+            pickupKm = pickupKm,
+            dropKm = dropKm,
+            fare = fare
+        )
     }
 
     private fun performGestureSwipe(bounds: android.graphics.Rect) {
@@ -4123,7 +4779,7 @@ class CoreHelperService : AccessibilityService() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val ch = NotificationChannel(
-                    CHANNEL_ID, "SUMMA", NotificationManager.IMPORTANCE_LOW
+                    CHANNEL_ID, "Sikkithu", NotificationManager.IMPORTANCE_LOW
                 ).apply { setShowBadge(false) }
                 (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)
                     ?.createNotificationChannel(ch)
@@ -4167,7 +4823,7 @@ class CoreHelperService : AccessibilityService() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
 
-            .setContentTitle("🚖 SUMMA Active")
+            .setContentTitle("🚖 Sikkithu Active")
 
             .setContentText(text)
 
@@ -4203,7 +4859,7 @@ class CoreHelperService : AccessibilityService() {
 
                     context,
 
-                    "🏦 Banking Mode ஆன் செய்யப்பட்டது. Accessibility தற்காலிகமாக நிறுத்தப்பட்டது.",
+                    "🏦 Banking Mode ಆನ್ ಮಾಡಲಾಗಿದೆ. Accessibility ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
 
                     Toast.LENGTH_LONG
 

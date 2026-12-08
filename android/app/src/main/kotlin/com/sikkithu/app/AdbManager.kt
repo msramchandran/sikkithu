@@ -1,4 +1,4 @@
-package com.summa.app
+package com.sikkithu.app
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
 
 object AdbManager {
     private const val TAG = "AdbManager"
-    private const val PREFS_NAME = "SummaPrefs"
+    private const val PREFS_NAME = "SikkithuPrefs"
 
     private var isRawAdbConnected: Boolean = false
 
@@ -86,7 +86,7 @@ object AdbManager {
 
         override fun getPrivateKey(): PrivateKey = mPrivateKey
         override fun getCertificate(): Certificate = mCertificate
-        override fun getDeviceName(): String = "SUMMA"
+        override fun getDeviceName(): String = "Sikkithu"
     }
 
     fun init(context: Context) {
@@ -175,7 +175,7 @@ object AdbManager {
         val notBefore = Date(System.currentTimeMillis() - 24 * 60 * 60 * 1000L)
         val notAfter = Date(System.currentTimeMillis() + 30L * 365 * 24 * 60 * 60 * 1000L)
         val serial = BigInteger.valueOf(System.currentTimeMillis())
-        val name = X500Name("CN=SUMMA")
+        val name = X500Name("CN=Sikkithu")
 
         val certBuilder = JcaX509v3CertificateBuilder(
             name,

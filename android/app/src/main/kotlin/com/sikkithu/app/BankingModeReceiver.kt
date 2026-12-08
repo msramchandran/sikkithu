@@ -1,4 +1,4 @@
-package com.summa.app
+package com.sikkithu.app
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -7,7 +7,7 @@ import android.util.Log
 
 class BankingModeReceiver : BroadcastReceiver() {
     companion object {
-        const val ACTION_DISABLE_BANKING = "com.summa.app.ACTION_DISABLE_BANKING"
+        const val ACTION_DISABLE_BANKING = "com.sikkithu.app.ACTION_DISABLE_BANKING"
     }
 
     override fun onReceive(context: Context, intent: Intent?) {

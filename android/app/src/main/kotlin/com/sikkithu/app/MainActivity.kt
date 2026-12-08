@@ -1,4 +1,4 @@
-package com.summa.app
+package com.sikkithu.app
 
 import android.content.Context
 import android.content.Intent
@@ -23,8 +23,8 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
 
     companion object {
-        private const val CHANNEL = "com.summa.app/core"
-        private const val PREFS_NAME = "SummaPrefs"
+        private const val CHANNEL = "com.sikkithu.app/core"
+        private const val PREFS_NAME = "SikkithuPrefs"
     }
 
     private var upiResult: io.flutter.plugin.common.MethodChannel.Result? = null
@@ -381,7 +381,7 @@ class MainActivity : FlutterActivity() {
                     "setRapidoClickDelay" -> {
                         val delayMs = (call.argument<Int>("delayMs") ?: 50).toLong().coerceAtLeast(0L)
                         prefs.edit().putLong("rapido_click_delay", delayMs).apply()
-                        android.util.Log.d("SummaApp", "[RapidoSpeed] Saved click delay -> ${delayMs}ms")
+                        android.util.Log.d("SikkithuApp", "[RapidoSpeed] Saved click delay -> ${delayMs}ms")
                         result.success(true)
                     }
 
@@ -404,7 +404,7 @@ class MainActivity : FlutterActivity() {
                         editor.putFloat("global_price_max", priceMax)
 
                         // Update individual app keys for backward compatibility
-                        listOf("rapido", "ola", "uber", "azhai", "porter").forEach { id ->
+                        listOf("rapido", "ola", "uber", "azhai", "porter", "nammayatri").forEach { id ->
                             editor.putFloat("pickup_min_$id", pickupMin)
                             editor.putFloat("pickup_max_$id", pickupMax)
                             editor.putFloat("drop_min_$id", dropMin)
@@ -413,7 +413,7 @@ class MainActivity : FlutterActivity() {
                             editor.putFloat("price_max_$id", priceMax)
                         }
                         editor.apply()
-                        android.util.Log.d("SummaApp", "[GlobalFilters] Saved -> Pickup: ${pickupMin}..${pickupMax}km, Drop: ${dropMin}..${dropMax}km, Price: ₹${priceMin}..₹${priceMax} (Synced to Rapido, Ola, Uber)")
+                        android.util.Log.d("SikkithuApp", "[GlobalFilters] Saved -> Pickup: ${pickupMin}..${pickupMax}km, Drop: ${dropMin}..${dropMax}km, Price: ₹${priceMin}..₹${priceMax} (Synced to Rapido, Ola, Uber)")
                         result.success(true)
                     }
 
@@ -638,7 +638,7 @@ class MainActivity : FlutterActivity() {
                     }
 
                     "showNotification" -> {
-                        val title = call.argument<String>("title") ?: "SUMMA"
+                        val title = call.argument<String>("title") ?: "Sikkithu"
                         val message = call.argument<String>("message") ?: ""
                         val notifId = call.argument<Int>("id") ?: 1002
                         showAppNotification(title, message, notifId)
@@ -647,7 +647,7 @@ class MainActivity : FlutterActivity() {
 
                     "scheduleBlockEndNotification" -> {
                         val triggerAt = (call.argument<Number>("triggerAtMillis")?.toLong()) ?: 0L
-                        val title = call.argument<String>("title") ?: "SUMMA - 12hr Block Ended"
+                        val title = call.argument<String>("title") ?: "Sikkithu - 12hr Block Ended"
                         val message = call.argument<String>("message") ?: "Your block is removed and you can use the app now!"
                         scheduleBlockEndNotification(triggerAt, title, message)
                         result.success(true)

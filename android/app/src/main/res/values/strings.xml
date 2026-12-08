@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SUMMA</string>
+    <string name="app_name">Sikkithu</string>
     <string name="accessibility_service_description">Helps automate repetitive screen interactions based on user-configured preferences.</string>
 </resources>

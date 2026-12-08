@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
   final String? initialDriverId;
@@ -25,6 +24,11 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   String _name = 'Driver';
   String _phone = '-';
+  bool _isFreeByAdmin = false;
+  String _subscriptionPlan = 'none';
+  int _expiryTimestampMs = 0;
+  int _serverTimeOffsetMs = 0;
+  bool _isKannada = false;
   bool _isLoading = true;
 
   @override
@@ -37,63 +41,86 @@ class _ProfilePageState extends State<ProfilePage> {
     final prefs = await SharedPreferences.getInstance();
     final savedName = prefs.getString('driverName') ?? '';
     final savedPhone = prefs.getString('driverPhone') ?? prefs.getString('driverId') ?? widget.initialDriverId ?? '';
+    final isFree = prefs.getBool('isFreeByAdmin') ?? false;
+    final plan = prefs.getString('subscriptionPlan') ?? 'none';
+    final expiryMs = prefs.getInt('expiryTimestampMs') ?? 0;
+    final offsetMs = prefs.getInt('serverTimeOffsetMs') ?? 0;
+    final isKn = prefs.getBool('isTamil') ?? false;
 
     if (mounted) {
       setState(() {
         _name = savedName.isNotEmpty ? savedName : 'Driver';
         _phone = savedPhone.isNotEmpty ? savedPhone : '-';
+        _isFreeByAdmin = isFree;
+        _subscriptionPlan = plan;
+        _expiryTimestampMs = expiryMs;
+        _serverTimeOffsetMs = offsetMs;
+        _isKannada = isKn;
         _isLoading = false;
       });
     }
   }
 
-  Future<void> _logout() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF131E2F),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Confirm Logout',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: const Text(
-          'Are you sure you want to logout from SUMMA?',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+  Widget _buildPlanBadge() {
+    final nowMs = DateTime.now().millisecondsSinceEpoch + _serverTimeOffsetMs;
+    final isActive = _isFreeByAdmin || _expiryTimestampMs > nowMs;
+    final bool isTrial = !_isFreeByAdmin && _subscriptionPlan == 'trial' && _expiryTimestampMs > nowMs;
+
+    String label;
+    Color accent;
+    IconData icon;
+
+    if (_isFreeByAdmin) {
+      label = _isKannada ? 'ಅಡ್ಮಿನ್ ಉಚಿತ ಪ್ರವೇಶ (FREE)' : 'Free Access (Admin)';
+      accent = const Color(0xFF00E676);
+      icon = Icons.verified_rounded;
+    } else if (isTrial) {
+      final remHours = ((_expiryTimestampMs - nowMs) / (1000 * 60 * 60)).ceil();
+      final days = remHours ~/ 24;
+      final hrs = remHours % 24;
+      final timeText = days > 0 ? '${days}d ${hrs}h' : '${remHours}h';
+      label = _isKannada
+          ? '5 ದಿನಗಳ ಉಚಿತ ಟ್ರಯಲ್ ($timeText ಬಾಕಿ)'
+          : '5-Day Free Trial ($timeText left)';
+      accent = const Color(0xFF7C4DFF);
+      icon = Icons.card_giftcard_rounded;
+    } else if (isActive) {
+      label = _subscriptionPlan == 'weekly'
+          ? (_isKannada ? 'Weekly Plan (₹49) • ಸಕ್ರಿಯ' : 'Weekly Plan (₹49) • Active')
+          : (_isKannada ? 'Daily Plan (₹9) • ಸಕ್ರಿಯ' : 'Daily Plan (₹9) • Active');
+      accent = const Color(0xFF00E5FF);
+      icon = Icons.workspace_premium_rounded;
+    } else {
+      label = _isKannada ? 'Subscription ಅವಧಿ ಮುಗಿದಿದೆ' : 'Trial / Plan Expired';
+      accent = const Color(0xFFFF6D00);
+      icon = Icons.info_outline_rounded;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: accent.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent.withOpacity(0.55)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17, color: accent),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: accent,
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Logout', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
     );
-
-    if (confirm != true) return;
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isLoggedIn', false);
-    await prefs.remove('driverId');
-    await prefs.remove('driverPhone');
-    await prefs.remove('driverName');
-
-    if (mounted) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginPage()),
-        (route) => false,
-      );
-    }
   }
 
   @override
@@ -209,38 +236,13 @@ class _ProfilePageState extends State<ProfilePage> {
                               ],
                             ),
                           ),
+                          const SizedBox(height: 14),
+                          _buildPlanBadge(),
                         ],
                       ),
                     ),
 
                     const Spacer(),
-
-                    // Logout Button
-                    SizedBox(
-                      height: 52,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent.withOpacity(0.15),
-                          foregroundColor: Colors.redAccent,
-                          elevation: 0,
-                          side: const BorderSide(color: Colors.redAccent, width: 1.2),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onPressed: _logout,
-                        icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
-                        label: const Text(
-                          'LOGOUT',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                   ],
                 ),
               ),

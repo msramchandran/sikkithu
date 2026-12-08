@@ -11,7 +11,7 @@ class AdbSetupPage extends StatefulWidget {
 }
 
 class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  static const MethodChannel _channel = MethodChannel('com.summa.app/core');
+  static const MethodChannel _channel = MethodChannel('com.sikkithu.app/core');
 
   static const bool _showDisconnectAdbButton = false;
 
@@ -86,13 +86,13 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
       _refreshStatus();
       if (!success && msg.isNotEmpty && !msg.contains('stopped by user')) {
         _showAutoSetupDiagnosticDialog(
-          title: isTamil ? 'AI Auto-Setup தோல்வி (Debug விவரம்)' : 'AI Auto-Setup Diagnostic',
+          title: isTamil ? 'AI Auto-Setup ವಿಫಲವಾಗಿದೆ (Debug ವಿವರ)' : 'AI Auto-Setup Diagnostic',
           message: msg,
           isError: true,
         );
       } else if (isPairedOnly && msg.isNotEmpty) {
         _showAutoSetupDiagnosticDialog(
-          title: isTamil ? 'Pairing வெற்றி! Main Port உள்ளிடவும்' : 'Device Paired! Enter Main Port',
+          title: isTamil ? 'Pairing ಯಶಸ್ವಿ! Main Port ನಮೂದಿಸಿ' : 'Device Paired! Enter Main Port',
           message: msg,
           isError: false,
         );
@@ -137,7 +137,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
         actions: [
           TextButton.icon(
             icon: const Icon(Icons.copy_rounded, size: 16),
-            label: Text(isTamil ? 'நகலெடு' : 'Copy'),
+            label: Text(isTamil ? 'ನಕಲಿಸಿ' : 'Copy'),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: message));
               Navigator.pop(ctx);
@@ -227,7 +227,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
       final ok = await _channel.invokeMethod<bool>('openDeveloperOptions') ?? false;
       if (!ok) {
         _setFeedback(
-          isTamil ? 'Settings ➔ Developer Options-ஐ நேரடியாகத் திறக்கவும்.' : 'Please open Settings ➔ Developer Options manually.',
+          isTamil ? 'Settings ➔ Developer Options ಅನ್ನು ನೇರವಾಗಿ ತೆರೆಯಿರಿ.' : 'Please open Settings ➔ Developer Options manually.',
           false,
         );
       }
@@ -243,7 +243,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
 
     if (pairingPort <= 0 || pairingCode.isEmpty) {
       _setFeedback(
-        isTamil ? 'தயவுசெய்து 5-இலக்க Pairing Port மற்றும் 6-இலக்க Code உள்ளிடவும்.' : 'Please enter valid Pairing Port & 6-digit Code.',
+        isTamil ? 'ದಯವಿಟ್ಟು 5-ಅಂಕಿಯ Pairing Port ಮತ್ತು 6-ಅಂಕಿಯ Code ನಮೂದಿಸಿ.' : 'Please enter valid Pairing Port & 6-digit Code.',
         false,
       );
       return;
@@ -282,7 +282,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
     final connectPort = int.tryParse(_connectPortCtrl.text.trim()) ?? 0;
     if (connectPort <= 0) {
       _setFeedback(
-        isTamil ? 'தயவுசெய்து சரியான 5-இலக்க Main Connect Port உள்ளிடவும்.' : 'Please enter valid 5-digit Main Connect Port.',
+        isTamil ? 'ದಯವಿಟ್ಟು ಸರಿಯಾದ 5-ಅಂಕಿಯ Main Connect Port ನಮೂದಿಸಿ.' : 'Please enter valid 5-digit Main Connect Port.',
         false,
       );
       return;
@@ -321,7 +321,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
       await _channel.invokeMethod('disconnectAdb');
       await _refreshStatus();
       _setFeedback(
-        isTamil ? 'WiFi ADB இணைப்பு துண்டிக்கப்பட்டது.' : 'WiFi ADB Disconnected.',
+        isTamil ? 'WiFi ADB ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ.' : 'WiFi ADB Disconnected.',
         true,
       );
     } catch (e) {
@@ -346,8 +346,8 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
 
       _setFeedback(
         ok
-            ? (isTamil ? '✅ ஹார்டுவேர் டச் சோதனை வெற்றி! (Hardware Tap Success)' : '✅ Hardware Tap Tested Successfully!')
-            : (isTamil ? 'ஹார்டுவேர் டச் தோல்வி. இணைப்பு உள்ளதா என சரிபார்க்கவும்.' : 'Hardware tap failed. Check connection.'),
+            ? (isTamil ? '✅ ಹಾರ್ಡ್‌ವೇರ್ ಟಚ್ ಪರೀಕ್ಷೆ ಯಶಸ್ವಿ! (Hardware Tap Success)' : '✅ Hardware Tap Tested Successfully!')
+            : (isTamil ? 'ಹಾರ್ಡ್‌ವೇರ್ ಟಚ್ ವಿಫಲವಾಗಿದೆ. ಸಂಪರ್ಕ ಇದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.' : 'Hardware tap failed. Check connection.'),
         ok,
       );
     } catch (e) {
@@ -400,7 +400,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    isTamil ? 'Accessibility சேவை தேவை' : 'Accessibility Required',
+                    isTamil ? 'Accessibility ಸೇವೆ ಅಗತ್ಯವಿದೆ' : 'Accessibility Required',
                     style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
@@ -408,14 +408,14 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
             ),
             content: Text(
               isTamil
-                  ? 'AI Auto-Setup இயங்க முதலில் SUMMA Accessibility சேவையை ON செய்ய வேண்டும்.'
-                  : 'Please enable the SUMMA Accessibility Service first so AI Auto-Setup can configure settings for you.',
+                  ? 'AI Auto-Setup ನಡೆಯಲು ಮೊದಲು Sikkithu Accessibility ಸೇವೆಯನ್ನು ON ಮಾಡಬೇಕು.'
+                  : 'Please enable the Sikkithu Accessibility Service first so AI Auto-Setup can configure settings for you.',
               style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 13),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(isTamil ? 'ரத்து' : 'Cancel'),
+                child: Text(isTamil ? 'ರದ್ದು' : 'Cancel'),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFCC00), foregroundColor: Colors.black),
@@ -423,7 +423,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   Navigator.pop(ctx);
                   _channel.invokeMethod('openAccessibilitySettings');
                 },
-                child: Text(isTamil ? 'Accessibility திறக்க' : 'Open Accessibility', style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(isTamil ? 'Accessibility ತೆರೆಯಿರಿ' : 'Open Accessibility', style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -445,7 +445,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    isTamil ? 'Wi-Fi / Hotspot தேவை' : 'Wi-Fi Connection Required',
+                    isTamil ? 'Wi-Fi / Hotspot ಅಗತ್ಯವಿದೆ' : 'Wi-Fi Connection Required',
                     style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
@@ -453,14 +453,14 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
             ),
             content: Text(
               isTamil
-                  ? 'Wireless Debugging ஆன் செய்ய முதலில் உங்கள் போனை 2-வது போனின் Hotspot அல்லது Wi-Fi-ல் இணைக்கவும்.'
+                  ? 'Wireless Debugging ಆನ್ ಮಾಡಲು ಮೊದಲು ನಿಮ್ಮ ಫೋನ್ ಅನ್ನು 2ನೇ ಫೋನಿನ Hotspot ಅಥವಾ Wi-Fi ಗೆ ಸಂಪರ್ಕಿಸಿ.'
                   : 'Wireless Debugging requires Wi-Fi. Please connect to your secondary phone hotspot or Wi-Fi first.',
               style: TextStyle(color: AppThemeColors.textSecondary, fontSize: 13),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(isTamil ? 'ரத்து' : 'Cancel'),
+                child: Text(isTamil ? 'ರದ್ದು' : 'Cancel'),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00E5FF), foregroundColor: Colors.black),
@@ -468,7 +468,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   Navigator.pop(ctx);
                   _channel.invokeMethod('openWifiSettings');
                 },
-                child: Text(isTamil ? 'Wi-Fi Settings திறக்க' : 'Open Wi-Fi Settings', style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(isTamil ? 'Wi-Fi Settings ತೆರೆಯಿರಿ' : 'Open Wi-Fi Settings', style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -487,7 +487,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isTamil ? 'AI Auto-Setup தொடங்க தயாரா?' : 'Ready for AI Auto-Setup?',
+                  isTamil ? 'AI Auto-Setup ಪ್ರಾರಂಭಿಸಲು ಸಿದ್ಧವೇ?' : 'Ready for AI Auto-Setup?',
                   style: TextStyle(color: AppThemeColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
@@ -495,9 +495,9 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
           ),
           content: Text(
             isTamil
-                ? '1. முதலில் உங்கள் போனில் Wireless debugging திரைக்குச் செல்லவும் (Developer Options-ல் இருக்கும்).\n\n'
-                  '2. நீங்கள் அந்தத் திரைக்குச் சென்ற உடனே AI தானாக "Pair device with pairing code" கிளிக் செய்து, Code & Port படித்து Wi-Fi ADB இணைத்துவிடும்.\n\n'
-                  '3. மேலே சிவப்பு STOP பட்டன் எப்போதும் இருக்கும்; தேவைப்பட்டால் உடனே நிறுத்தலாம்.'
+                ? '1. ಮೊದಲು ನಿಮ್ಮ ಫೋನಿನಲ್ಲಿ Wireless debugging ಪರದೆಗೆ ಹೋಗಿ (Developer Options ನಲ್ಲಿರುತ್ತದೆ).\n\n'
+                  '2. ನೀವು ಆ ಪರದೆಗೆ ಹೋದ ತಕ್ಷಣ AI ಸ್ವಯಂಚಾಲಿತವಾಗಿ "Pair device with pairing code" ಕ್ಲಿಕ್ ಮಾಡಿ, Code & Port ಓದಿ Wi-Fi ADB ಸಂಪರ್ಕಿಸುತ್ತದೆ.\n\n'
+                  '3. ಮೇಲೆ ಕೆಂಪು STOP ಬಟನ್ ಯಾವಾಗಲೂ ಇರುತ್ತದೆ; ಅಗತ್ಯವಿದ್ದರೆ ತಕ್ಷಣ ನಿಲ್ಲಿಸಬಹುದು.'
                 : '1. Manually navigate to the Wireless debugging screen (inside Developer Options).\n\n'
                   '2. As soon as you open it, AI will automatically tap "Pair device with pairing code", read the Code & Port, and connect Wi-Fi ADB.\n\n'
                   '3. A red STOP button stays on top so you can cancel anytime.',
@@ -506,7 +506,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(isTamil ? 'ரத்து' : 'Cancel'),
+              child: Text(isTamil ? 'ರದ್ದು' : 'Cancel'),
             ),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
@@ -516,7 +516,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               ),
               icon: const Icon(Icons.play_arrow_rounded, size: 18),
               label: Text(
-                isTamil ? 'தொடங்கு (Start)' : 'Start Now',
+                isTamil ? 'ಪ್ರಾರಂಭಿಸಿ (Start)' : 'Start Now',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               onPressed: () => Navigator.pop(ctx, true),
@@ -538,8 +538,8 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
         final reason = res['reason']?.toString() ?? '';
         _setFeedback(
           reason == 'WIFI_OFF'
-              ? (isTamil ? 'முதலில் Wi-Fi / Hotspot இணைக்கவும்.' : 'Connect Wi-Fi/Hotspot first.')
-              : (isTamil ? 'Auto-Setup தொடங்க முடியவில்லை. Accessibility ON உள்ளதா எனப் பார்க்கவும்.' : 'Could not start Auto-Setup. Verify Accessibility is ON.'),
+              ? (isTamil ? 'ಮೊದಲು Wi-Fi / Hotspot ಸಂಪರ್ಕಿಸಿ.' : 'Connect Wi-Fi/Hotspot first.')
+              : (isTamil ? 'Auto-Setup ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. Accessibility ON ಆಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ.' : 'Could not start Auto-Setup. Verify Accessibility is ON.'),
           false,
         );
       }
@@ -565,7 +565,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          isTamil ? 'Wi-Fi ADB செட்டப்' : 'Wi-Fi ADB Setup',
+          isTamil ? 'Wi-Fi ADB ಸೆಟಪ್' : 'Wi-Fi ADB Setup',
           style: TextStyle(
             color: AppThemeColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -574,7 +574,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
         ),
         actions: [
           IconButton(
-            tooltip: isTamil ? 'புதுப்பி' : 'Refresh',
+            tooltip: isTamil ? 'ನವೀಕರಿಸಿ' : 'Refresh',
             icon: _isLoading
                 ? const SizedBox(
                     width: 18,
@@ -640,8 +640,8 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   children: [
                     Text(
                       _isAdbConnected
-                          ? (isTamil ? '📡 WIFI ADB இணைக்கப்பட்டுள்ளது' : '📡 WIFI ADB CONNECTED')
-                          : (isTamil ? '⭕ ஹார்டுவேர் டச் ஆஃப்-ல் உள்ளது' : '⭕ HARDWARE TOUCH OFF'),
+                          ? (isTamil ? '📡 WIFI ADB ಸಂಪರ್ಕಗೊಂಡಿದೆ' : '📡 WIFI ADB CONNECTED')
+                          : (isTamil ? '⭕ ಹಾರ್ಡ್‌ವೇರ್ ಟಚ್ ಆಫ್ ಆಗಿದೆ' : '⭕ HARDWARE TOUCH OFF'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -656,7 +656,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                           ? (_isTcpip5555
                               ? 'Connected (Offline Ready • Port 5555)'
                               : 'Connected (Wi-Fi Only • Keep Wi-Fi ON)')
-                          : (isTamil ? 'Ola & Uber-ல் பிளாக் ஆகாமல் கிளிக் செய்ய கீழே Wi-Fi ADB-ஐ இணைக்கவும்' : 'Connect Wi-Fi ADB below to bypass bot-detection'),
+                          : (isTamil ? 'Ola & Uber ನಲ್ಲಿ ಬ್ಲಾಕ್ ಆಗದೆ ಕ್ಲಿಕ್ ಮಾಡಲು ಕೆಳಗೆ Wi-Fi ADB ಅನ್ನು ಸಂಪರ್ಕಿಸಿ' : 'Connect Wi-Fi ADB below to bypass bot-detection'),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDarkMode ? const Color(0xFF94A3B8) : const Color(0xFF475569),
@@ -747,8 +747,8 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               const SizedBox(height: 6),
               Text(
                 isTamil
-                    ? 'ஒருமுறை Wi-Fi ADB மூலம் இணைத்தவுடன், SUMMA தானாகவே Port 5555 (127.0.0.1)-க்கு மாறிவிடும். அதன்பின் Wi-Fi-ஐ ஆஃப் செய்து Mobile Data-விலும் ஓட்டலாம்!'
-                    : 'Once connected via Wi-Fi ADB, SUMMA automatically switches to Port 5555 (127.0.0.1) so you can turn OFF Wi-Fi and drive on Mobile Data.',
+                    ? 'ಒಮ್ಮೆ Wi-Fi ADB ಮೂಲಕ ಸಂಪರ್ಕಿಸಿದ ನಂತರ, Sikkithu ಸ್ವಯಂಚಾಲಿತವಾಗಿ Port 5555 (127.0.0.1) ಗೆ ಬದಲಾಗುತ್ತದೆ. ಆ ನಂತರ Wi-Fi ಆಫ್ ಮಾಡಿ Mobile Data ದಲ್ಲೂ ಓಡಿಸಬಹುದು!'
+                    : 'Once connected via Wi-Fi ADB, Sikkithu automatically switches to Port 5555 (127.0.0.1) so you can turn OFF Wi-Fi and drive on Mobile Data.',
                 style: TextStyle(fontSize: 11.5, color: isDarkMode ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
               ),
             ],
@@ -810,7 +810,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                           ),
                         ),
                         Text(
-                          isTamil ? 'ஒரே கிளிக்கில் Ola & Uber தானியங்கி செட்டப்' : 'One-click automatic setup for Ola & Uber',
+                          isTamil ? 'ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ Ola & Uber ಸ್ವಯಂಚಾಲಿತ ಸೆಟಪ್' : 'One-click automatic setup for Ola & Uber',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -825,7 +825,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               const SizedBox(height: 10),
               Text(
                 isTamil
-                    ? 'Wireless debugging திரைக்குச் சென்றதும், Code & Port டைப் செய்யத் தேவையில்லாமல் நமது AI தானாகவே "Pair device with pairing code" கிளிக் செய்து Wi-Fi ADB இணைத்துத் தரும்.'
+                    ? 'Wireless debugging ಪರದೆಗೆ ಹೋದ ತಕ್ಷಣ, Code & Port ಟೈಪ್ ಮಾಡುವ ಅಗತ್ಯವಿಲ್ಲದೆ ನಮ್ಮ AI ಸ್ವಯಂಚಾಲಿತವಾಗಿ "Pair device with pairing code" ಕ್ಲಿಕ್ ಮಾಡಿ Wi-Fi ADB ಸಂಪರ್ಕಿಸುತ್ತದೆ.'
                     : 'Simply open the Wireless debugging screen—our AI will automatically tap "Pair device with pairing code", read the Code & Port, and connect Wi-Fi ADB for you.',
                 style: TextStyle(
                   fontSize: 11.5,
@@ -847,8 +847,8 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   icon: Icon(_isAutoSetupRunning ? Icons.stop_rounded : Icons.auto_awesome_rounded, size: 18),
                   label: Text(
                     _isAutoSetupRunning
-                        ? (isTamil ? 'நிறுத்து (Stop AI Setup)' : 'Stop AI Auto-Setup')
-                        : (isTamil ? 'AI Automation Auto-Setup தொடங்கு' : 'AI Automation Auto-Setup'),
+                        ? (isTamil ? 'ನಿಲ್ಲಿಸಿ (Stop AI Setup)' : 'Stop AI Auto-Setup')
+                        : (isTamil ? 'AI Automation Auto-Setup ಪ್ರಾರಂಭಿಸಿ' : 'AI Automation Auto-Setup'),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   onPressed: _isAutoSetupRunning
@@ -880,7 +880,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                 children: [
                   Expanded(
                     child: Text(
-                      isTamil ? '📖 எளிய வழிமுறைகள் (Steps):' : '📖 Simple Steps:',
+                      isTamil ? '📖 ಸರಳ ಹಂತಗಳು (Steps):' : '📖 Simple Steps:',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppThemeColors.textPrimary),
                     ),
                   ),
@@ -891,7 +891,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                     ),
                     icon: const Icon(Icons.settings, size: 15),
                     label: Text(
-                      isTamil ? 'Settings திறக்க' : 'Open Settings',
+                      isTamil ? 'Settings ತೆರೆಯಿರಿ' : 'Open Settings',
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                     onPressed: _openDeveloperOptions,
@@ -901,11 +901,11 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               const SizedBox(height: 4),
               Text(
                 isTamil
-                    ? '1️⃣ Phone Settings ➔ Developer Options ➔ Wireless Debugging ஆன் செய்யவும்.\n'
-                      '2️⃣ "Pair device with pairing code" தொடவும் (Split-screen பயன்படுத்தலாம்).\n'
-                      '3️⃣ பாப்-அப்பில் காட்டும் 5-இலக்க Pairing Port & 6-இலக்க Code-ஐ கீழே டைப் செய்யவும்.\n'
-                      '4️⃣ பாப்-அப்-க்கு வெளியே உள்ள 5-இலக்க Main Port-ஐ டைப் செய்து "Pair & Connect" அழுத்தவும்.\n'
-                      '💡 ஏற்கனவே Settings-ல் SUMMA "Paired devices"-ல் இருந்தால், Main Port மட்டும் கொடுத்து "Connect Only" அழுத்தினால் போதும்!'
+                    ? '1️⃣ Phone Settings ➔ Developer Options ➔ Wireless Debugging ಆನ್ ಮಾಡಿ.\n'
+                      '2️⃣ "Pair device with pairing code" ಟ್ಯಾಪ್ ಮಾಡಿ (Split-screen ಬಳಸಬಹುದು).\n'
+                      '3️⃣ ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ತೋರಿಸುವ 5-ಅಂಕಿಯ Pairing Port & 6-ಅಂಕಿಯ Code ಅನ್ನು ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ.\n'
+                      '4️⃣ ಪಾಪ್-ಅಪ್ ಹೊರಗಿರುವ 5-ಅಂಕಿಯ Main Port ಅನ್ನು ಟೈಪ್ ಮಾಡಿ "Pair & Connect" ಒತ್ತಿರಿ.\n'
+                      '💡 ಈಗಾಗಲೇ Settings ನಲ್ಲಿ Sikkithu "Paired devices" ನಲ್ಲಿದ್ದರೆ, Main Port ಮಾತ್ರ ನೀಡಿ "Connect Only" ಒತ್ತಿದರೆ ಸಾಕು!'
                     : '1️⃣ Open Settings ➔ Developer Options ➔ Wireless Debugging.\n'
                       '2️⃣ Tap "Pair device with pairing code" (use Split-screen).\n'
                       '3️⃣ Enter 5-digit Pairing Port & 6-digit Code below.\n'
@@ -925,7 +925,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
 
         // Form Fields
         Text(
-          isTamil ? 'இணைப்பு விவரங்களை உள்ளிடவும்:' : 'Enter Connection Details:',
+          isTamil ? 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ:' : 'Enter Connection Details:',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppThemeColors.textPrimary),
         ),
         const SizedBox(height: 10),
@@ -936,7 +936,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
           keyboardType: TextInputType.number,
           style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 14),
           decoration: InputDecoration(
-            labelText: isTamil ? 'Pairing Port (எ.கா: 38491)' : 'Pairing Port (e.g. 38491)',
+            labelText: isTamil ? 'Pairing Port (ಉದಾ: 38491)' : 'Pairing Port (e.g. 38491)',
             labelStyle: TextStyle(color: AppThemeColors.textSecondary, fontSize: 12),
             hintText: '38491',
             prefixIcon: const Icon(Icons.numbers, size: 20),
@@ -952,7 +952,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
           keyboardType: TextInputType.number,
           style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 14),
           decoration: InputDecoration(
-            labelText: isTamil ? '6-இலக்க Pairing Code (எ.கா: 123456)' : '6-digit Pairing Code (e.g. 123456)',
+            labelText: isTamil ? '6-ಅಂಕಿಯ Pairing Code (ಉದಾ: 123456)' : '6-digit Pairing Code (e.g. 123456)',
             labelStyle: TextStyle(color: AppThemeColors.textSecondary, fontSize: 12),
             hintText: '123456',
             prefixIcon: const Icon(Icons.pin, size: 20),
@@ -968,7 +968,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
           keyboardType: TextInputType.number,
           style: TextStyle(color: AppThemeColors.textPrimary, fontSize: 14),
           decoration: InputDecoration(
-            labelText: isTamil ? 'Main Connect Port (பாப்-அப் வெளியே உள்ள போர்ட்)' : 'Main Connect Port (Outside popup on screen)',
+            labelText: isTamil ? 'Main Connect Port (ಪಾಪ್-ಅಪ್ ಹೊರಗಿನ ಪೋರ್ಟ್)' : 'Main Connect Port (Outside popup on screen)',
             labelStyle: TextStyle(color: AppThemeColors.textSecondary, fontSize: 12),
             hintText: '41235',
             prefixIcon: const Icon(Icons.lan, size: 20),
@@ -1037,7 +1037,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               ),
               icon: const Icon(Icons.link_off, size: 16),
               label: Text(
-                isTamil ? 'ADB இணைப்பைத் துண்டி (Disconnect)' : 'Disconnect ADB',
+                isTamil ? 'ADB ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ (Disconnect)' : 'Disconnect ADB',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
               ),
               onPressed: _isActionLoading ? null : _disconnectAdb,
@@ -1095,7 +1095,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isTamil ? '🎉 WiFi ADB இணைக்கப்பட்டுள்ளது!' : '🎉 WiFi ADB Connected!',
+                      isTamil ? '🎉 WiFi ADB ಸಂಪರ್ಕಗೊಂಡಿದೆ!' : '🎉 WiFi ADB Connected!',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -1105,7 +1105,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                     const SizedBox(height: 2),
                     Text(
                       isTamil
-                          ? 'Port: $_adbConnectPort • ஹார்டுவேர் டச் & Ola Bypass தயார்'
+                          ? 'Port: $_adbConnectPort • ಹಾರ್ಡ್‌ವೇರ್ ಟಚ್ & Ola Bypass ಸಿದ್ಧವಾಗಿದೆ'
                           : 'Port: $_adbConnectPort • Hardware touch & Ola Bypass ready',
                       style: TextStyle(
                         fontSize: 12,
@@ -1131,7 +1131,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   ),
                   icon: const Icon(Icons.touch_app, size: 16),
                   label: Text(
-                    isTamil ? 'டச் டெஸ்ட் செய்' : 'Test Touch',
+                    isTamil ? 'ಟಚ್ ಟೆಸ್ಟ್ ಮಾಡಿ' : 'Test Touch',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                   onPressed: _testHardwareTap,
@@ -1148,7 +1148,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   ),
                   icon: const Icon(Icons.home, size: 16),
                   label: Text(
-                    isTamil ? 'ஹோம் ஸ்கிரீன் செல்' : 'Go to Home',
+                    isTamil ? 'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಹೋಗಿ' : 'Go to Home',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                   onPressed: () => Navigator.pop(context),
@@ -1174,7 +1174,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isTamil ? '🛠️ கருவிகள் & பரிசோதனை (Tools):' : '🛠️ Diagnostic Tools:',
+            isTamil ? '🛠️ ಉಪಕರಣಗಳು ಮತ್ತು ಪರೀಕ್ಷೆ (Tools):' : '🛠️ Diagnostic Tools:',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppThemeColors.textPrimary),
           ),
           const SizedBox(height: 10),
@@ -1187,11 +1187,11 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isTamil ? 'ஹார்டுவேர் டச் சோதனை (Test Tap)' : 'Test Hardware Tap',
+                      isTamil ? 'ಹಾರ್ಡ್‌ವೇರ್ ಟಚ್ ಪರೀಕ್ಷೆ (Test Tap)' : 'Test Hardware Tap',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppThemeColors.textPrimary),
                     ),
                     Text(
-                      isTamil ? 'டச் சரியாக வேலை செய்கிறதா என்று சோதிக்கவும்' : 'Simulate a hardware tap to verify connection',
+                      isTamil ? 'ಟಚ್ ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿದೆಯೇ ಎಂದು ಪರೀಕ್ಷಿಸಿ' : 'Simulate a hardware tap to verify connection',
                       style: TextStyle(fontSize: 10.5, color: AppThemeColors.textSecondary),
                     ),
                   ],
@@ -1207,7 +1207,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                 ),
                 icon: const Icon(Icons.touch_app, size: 15),
                 label: Text(
-                  isTamil ? 'சோதனை செய்' : 'Test Tap',
+                  isTamil ? 'ಪರೀಕ್ಷಿಸಿ' : 'Test Tap',
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 onPressed: _isActionLoading ? null : _testHardwareTap,
@@ -1229,7 +1229,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppThemeColors.textPrimary),
                     ),
                     Text(
-                      isTamil ? 'Ola இயங்கும்போது Developer Options-ஐ தானாக மறைக்கும்' : 'Hides Developer Options while Ola is open',
+                      isTamil ? 'Ola ಚಾಲನೆಯಲ್ಲಿರುವಾಗ Developer Options ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರೆಮಾಡುತ್ತದೆ' : 'Hides Developer Options while Ola is open',
                       style: TextStyle(fontSize: 10.5, color: AppThemeColors.textSecondary),
                     ),
                   ],
@@ -1264,28 +1264,28 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               const Icon(Icons.help_outline, color: Color(0xFFFFCC00), size: 18),
               const SizedBox(width: 8),
               Text(
-                isTamil ? 'அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ):' : 'Frequently Asked Questions (FAQ):',
+                isTamil ? 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು (FAQ):' : 'Frequently Asked Questions (FAQ):',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppThemeColors.textPrimary),
               ),
             ],
           ),
           const SizedBox(height: 10),
           _buildFaqItem(
-            isTamil ? 'Wi-Fi-ஐ எப்போது ஆஃப் செய்யலாம்?' : 'Can I turn off Wi-Fi after setup?',
+            isTamil ? 'Wi-Fi ಅನ್ನು ಯಾವಾಗ ಆಫ್ ಮಾಡಬಹುದು?' : 'Can I turn off Wi-Fi after setup?',
             isTamil
-                ? 'இணைப்பு நிலை "Connected (Offline Ready • Port 5555)" எனக் காட்டினால், நீங்கள் உடனே Wi-Fi-ஐ ஆஃப் செய்து Mobile Data-வில் வண்டி ஓட்டலாம்! "Wi-Fi Only" எனக் காட்டினால் மட்டும் Wi-Fi ஆன்-ல் இருக்க வேண்டும்.'
+                ? 'ಸಂಪರ್ಕ ಸ್ಥಿತಿ "Connected (Offline Ready • Port 5555)" ಎಂದು ತೋರಿಸಿದರೆ, ನೀವು ತಕ್ಷಣ Wi-Fi ಆಫ್ ಮಾಡಿ Mobile Data ದಲ್ಲಿ ಗಾಡಿ ಓಡಿಸಬಹುದು! "Wi-Fi Only" ಎಂದು ತೋರಿಸಿದರೆ ಮಾತ್ರ Wi-Fi ಆನ್ ಆಗಿರಬೇಕು.'
                 : 'When status shows "Connected (Offline Ready • Port 5555)", you can turn OFF Wi-Fi and drive on Mobile Data! Only keep Wi-Fi ON if status shows "Wi-Fi Only".',
           ),
           _buildFaqItem(
-            isTamil ? 'மொபைலை Switch Off / Restart செய்தால் என்ன நடக்கும்?' : 'What happens if phone restarts?',
+            isTamil ? 'ಮೊಬೈಲ್ ಅನ್ನು Switch Off / Restart ಮಾಡಿದರೆ ಏನಾಗುತ್ತದೆ?' : 'What happens if phone restarts?',
             isTamil
-                ? 'போனை அணைத்து ஆன் செய்தால் Port 5555 நின்றுவிடும். அப்போது மட்டும் ஒருமுறை Wi-Fi ADB-இல் மீண்டும் இணைக்கவும்; Accessibility அனுமதி நிரந்தரமாக இருக்கும்.'
+                ? 'ಫೋನ್ ಆಫ್ ಮಾಡಿ ಆನ್ ಮಾಡಿದರೆ Port 5555 ನಿಂತುಹೋಗುತ್ತದೆ. ಆಗ ಮಾತ್ರ ಒಮ್ಮೆ Wi-Fi ADB ಯಲ್ಲಿ ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ; Accessibility ಅನುಮತಿ ಶಾಶ್ವತವಾಗಿರುತ್ತದೆ.'
                 : 'Android resets ADB on reboot. Simply reconnect Wi-Fi ADB once after a restart; your Accessibility permission remains granted permanently.',
           ),
           _buildFaqItem(
-            isTamil ? 'Ola & Uber-ல் இது ஏன் தேவைப்படுகிறது?' : 'Why is ADB needed in Ola & Uber?',
+            isTamil ? 'Ola & Uber ನಲ್ಲಿ ಇದು ಏಕೆ ಅಗತ್ಯವಿದೆ?' : 'Why is ADB needed in Ola & Uber?',
             isTamil
-                ? 'சாதாரண ஆட்டோ கிளிக்கர் சாப்ட்வேர் டச்சுகளை Ola & Uber எளிதாகக் கண்டுபிடித்து பிளாக் செய்யும். Wi-Fi ADB மூலம் கொடுக்கப்படும் டச், மனித விரல் தொடுதலைப் போன்ற ரியல் ஹார்டுவேர் டச் என்பதால் பிளாக் ஆகாது.'
+                ? 'ಸಾಮಾನ್ಯ ಆಟೋ ಕ್ಲಿಕ್ಕರ್ ಸಾಫ್ಟ್‌ವೇರ್ ಟಚ್‌ಗಳನ್ನು Ola & Uber ಸುಲಭವಾಗಿ ಪತ್ತೆಹಚ್ಚಿ ಬ್ಲಾಕ್ ಮಾಡುತ್ತವೆ. Wi-Fi ADB ಮೂಲಕ ನೀಡುವ ಟಚ್, ಮನುಷ್ಯನ ಬೆರಳಿನ ಸ್ಪರ್ಶದಂತೆಯೇ ರಿಯಲ್ ಹಾರ್ಡ್‌ವೇರ್ ಟಚ್ ಆಗಿರುವುದರಿಂದ ಬ್ಲಾಕ್ ಆಗುವುದಿಲ್ಲ.'
                 : 'Ola & Uber block simulated accessibility clicks. Wi-Fi ADB provides true hardware touch events that bypass anti-bot checks.',
           ),
         ],
@@ -1324,7 +1324,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isTamil ? 'படிப்படியான ADB செட்டப் பட்டியல்' : 'Step-by-Step Setup Checklist',
+                  isTamil ? 'ಹಂತ-ಹಂತದ ADB ಸೆಟಪ್ ಪಟ್ಟಿ' : 'Step-by-Step Setup Checklist',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -1354,52 +1354,52 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
           const SizedBox(height: 10),
           _buildChecklistStepCard(
             stepNumber: 1,
-            title: isTamil ? 'Wi-Fi (அல்லது Hotspot) இணைக்கவும்' : 'Connect to Wi-Fi (or Hotspot)',
+            title: isTamil ? 'Wi-Fi (ಅಥವಾ Hotspot) ಸಂಪರ್ಕಿಸಿ' : 'Connect to Wi-Fi (or Hotspot)',
             subtitle: _isWifiConnected
-                ? (isTamil ? 'Wi-Fi இணைக்கப்பட்டுள்ளது' : 'Wi-Fi is connected')
-                : (isTamil ? 'செட்டப் செய்ய Wi-Fi-ஐ ஆன் செய்யவும்' : 'Turn ON Wi-Fi to start setup'),
+                ? (isTamil ? 'Wi-Fi ಸಂಪರ್ಕಗೊಂಡಿದೆ' : 'Wi-Fi is connected')
+                : (isTamil ? 'ಸೆಟಪ್ ಮಾಡಲು Wi-Fi ಅನ್ನು ಆನ್ ಮಾಡಿ' : 'Turn ON Wi-Fi to start setup'),
             isDone: _isWifiConnected,
             actionLabel: isTamil ? 'Wi-Fi' : 'Open Wi-Fi',
             onAction: _openWifiSettings,
           ),
           _buildChecklistStepCard(
             stepNumber: 2,
-            title: isTamil ? 'Developer Options இயக்கு' : 'Enable Developer Options',
+            title: isTamil ? 'Developer Options ಸಕ್ರಿಯಗೊಳಿಸಿ' : 'Enable Developer Options',
             subtitle: devOptionsReady
                 ? (_olaDevBypassEnabled && !_isDevOptionsEnabled
-                    ? (isTamil ? 'தயார் (Ola Bypass இயக்கப்பட்டது)' : 'Ready (Ola Bypass Active)')
-                    : (isTamil ? 'Developer Options இயக்கப்பட்டுள்ளது' : 'Developer Options enabled'))
-                : (isTamil ? 'Build Number-ஐ 7 முறை தட்டவும்' : 'Tap Build Number 7 times'),
+                    ? (isTamil ? 'ಸಿದ್ಧವಾಗಿದೆ (Ola Bypass ಸಕ್ರಿಯ)' : 'Ready (Ola Bypass Active)')
+                    : (isTamil ? 'Developer Options ಸಕ್ರಿಯವಾಗಿದೆ' : 'Developer Options enabled'))
+                : (isTamil ? 'Build Number ಅನ್ನು 7 ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ' : 'Tap Build Number 7 times'),
             isDone: devOptionsReady,
             actionLabel: isTamil ? 'About Phone' : 'About Phone',
             onAction: _openDeviceInfoSettings,
           ),
           _buildChecklistStepCard(
             stepNumber: 3,
-            title: isTamil ? 'USB Debugging இயக்கு' : 'Enable USB Debugging',
+            title: isTamil ? 'USB Debugging ಸಕ್ರಿಯಗೊಳಿಸಿ' : 'Enable USB Debugging',
             subtitle: _isUsbDebuggingEnabled
-                ? (isTamil ? 'USB Debugging ஆன்-ல் உள்ளது' : 'USB Debugging is ON')
-                : (isTamil ? 'Developer Options-இல் USB Debugging ஆன் செய்யவும்' : 'Turn ON USB Debugging in Developer Options'),
+                ? (isTamil ? 'USB Debugging ಆನ್ ಆಗಿದೆ' : 'USB Debugging is ON')
+                : (isTamil ? 'Developer Options ನಲ್ಲಿ USB Debugging ಆನ್ ಮಾಡಿ' : 'Turn ON USB Debugging in Developer Options'),
             isDone: _isUsbDebuggingEnabled,
             actionLabel: isTamil ? 'Dev Options' : 'Open Dev',
             onAction: _openDeveloperOptions,
           ),
           _buildChecklistStepCard(
             stepNumber: 4,
-            title: isTamil ? 'Wireless Debugging இயக்கு' : 'Enable Wireless Debugging',
+            title: isTamil ? 'Wireless Debugging ಸಕ್ರಿಯಗೊಳಿಸಿ' : 'Enable Wireless Debugging',
             subtitle: _isWirelessDebuggingEnabled
-                ? (isTamil ? 'Wireless Debugging ஆன்-ல் உள்ளது' : 'Wireless Debugging is ON')
-                : (isTamil ? 'Developer Options-இல் Wireless Debugging ஆன் செய்யவும்' : 'Turn ON Wireless Debugging in Developer Options'),
+                ? (isTamil ? 'Wireless Debugging ಆನ್ ಆಗಿದೆ' : 'Wireless Debugging is ON')
+                : (isTamil ? 'Developer Options ನಲ್ಲಿ Wireless Debugging ಆನ್ ಮಾಡಿ' : 'Turn ON Wireless Debugging in Developer Options'),
             isDone: _isWirelessDebuggingEnabled,
             actionLabel: isTamil ? 'Dev Options' : 'Open Dev',
             onAction: _openDeveloperOptions,
           ),
           _buildChecklistStepCard(
             stepNumber: 5,
-            title: isTamil ? 'ADB Authorization Timeout முடக்கு' : 'Disable ADB Authorization Timeout',
+            title: isTamil ? 'ADB Authorization Timeout ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ' : 'Disable ADB Authorization Timeout',
             subtitle: _isAuthTimeoutDisabled
-                ? (isTamil ? 'Authorization Timeout முடக்கப்பட்டுள்ளது' : 'Authorization timeout disabled')
-                : (isTamil ? '"Disable adb authorization timeout" ஆன் செய்யவும்' : 'Enable "Disable adb authorization timeout"'),
+                ? (isTamil ? 'Authorization Timeout ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ' : 'Authorization timeout disabled')
+                : (isTamil ? '"Disable adb authorization timeout" ಆನ್ ಮಾಡಿ' : 'Enable "Disable adb authorization timeout"'),
             isDone: _isAuthTimeoutDisabled,
             actionLabel: isTamil ? 'Dev Options' : 'Open Dev',
             onAction: _openDeveloperOptions,
@@ -1411,7 +1411,7 @@ class _AdbSetupPageState extends State<AdbSetupPage> with SingleTickerProviderSt
                 ? (_isTcpip5555
                     ? 'Connected (Offline Ready )'
                     : 'Connected (Wi-Fi Only • Keep Wi-Fi ON)')
-                : (isTamil ? 'கீழே உள்ள AI Auto-Setup அல்லது Manual Pair பயன்படுத்தவும்' : 'Use AI Auto-Setup or Manual Pair below'),
+                : (isTamil ? 'ಕೆಳಗಿರುವ AI Auto-Setup ಅಥವಾ Manual Pair ಬಳಸಿ' : 'Use AI Auto-Setup or Manual Pair below'),
             isDone: _isAdbConnected,
             actionLabel: null,
             onAction: null,

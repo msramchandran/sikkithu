@@ -244,7 +244,7 @@ class LocationNearbyService {
         'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent("$cleanQuery, Tamil Nadu, India")}&format=json&limit=1',
       );
       final response = await http.get(uri, headers: {
-        'User-Agent': 'SummaApp/1.0',
+        'User-Agent': 'SikkithuApp/1.0',
       }).timeout(const Duration(seconds: 4));
 
       if (response.statusCode == 200) {

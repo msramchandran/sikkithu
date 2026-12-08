@@ -1,4 +1,4 @@
-package com.summa.app
+package com.sikkithu.app
 
 import android.content.Context
 import android.graphics.*

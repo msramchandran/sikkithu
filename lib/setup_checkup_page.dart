@@ -22,7 +22,7 @@ class SetupCheckupPage extends StatefulWidget {
 }
 
 class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBindingObserver {
-  static const MethodChannel _channel = MethodChannel('com.summa.app/core');
+  static const MethodChannel _channel = MethodChannel('com.sikkithu.app/core');
 
   bool _isLoading = true;
   bool _isAccessibilityEnabled = false;
@@ -135,10 +135,10 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
             content: Text(
               disable
                   ? (isTamil
-                      ? '⚡ வேகமான சவாரி ஏற்க System Animation-கள் (0x) முடக்கப்பட்டன!'
+                      ? '⚡ ವೇಗವಾಗಿ ರೈಡ್ ಸ್ವೀಕರಿಸಲು System Animation ಗಳನ್ನು (0x) ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ!'
                       : '⚡ System animations disabled (0x) for faster ride accept!')
                   : (isTamil
-                      ? '🔄 System Animation-கள் இயல்புநிலைக்கு (1x) மீட்டமைக்கப்பட்டன!'
+                      ? '🔄 System Animation ಗಳನ್ನು ಡೀಫಾಲ್ಟ್‌ಗೆ (1x) ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ!'
                       : '🔄 System animations restored to default (1x)!'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
@@ -160,7 +160,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
           SnackBar(
             content: Text(
               isTamil
-                  ? 'Developer Options-இல் Animation scale-களை ${disable ? "0x (Off)" : "1x"}-ஆக மாற்றவும் (அல்லது Accessibility-இல் "Remove animations")'
+                  ? 'Developer Options ನಲ್ಲಿ Animation scale ಗಳನ್ನು ${disable ? "0x (Off)" : "1x"} ಗೆ ಬದಲಾಯಿಸಿ (ಅಥವಾ Accessibility ನಲ್ಲಿ "Remove animations")'
                   : 'Set Animation scales to ${disable ? "0x (Off)" : "1x"} in Developer Options (or "Remove animations" in Accessibility)',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
@@ -218,55 +218,55 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
         title: isTamil ? 'Accessibility Service' : 'Accessibility Service',
         subtitle: _isAccessibilityEnabled
             ? (isTamil
-                ? 'SUMMA அணுகல் சேவை இயக்கத்தில் உள்ளது'
-                : 'SUMMA Accessibility Service is active')
+                ? 'Sikkithu Accessibility ಸೇವೆ ಸಕ್ರಿಯವಾಗಿದೆ'
+                : 'Sikkithu Accessibility Service is active')
             : (isTamil
-                ? 'சவாரி கார்டுகளைப் படித்து கிளிக் செய்ய இது கட்டாயம் ON-ல் இருக்க வேண்டும்'
+                ? 'ರೈಡ್ ಕಾರ್ಡ್‌ಗಳನ್ನು ಓದಿ ಕ್ಲಿಕ್ ಮಾಡಲು ಇದು ಖಂಡಿತವಾಗಿಯೂ ON ಆಗಿರಬೇಕು'
                 : 'Required to read ride cards and trigger auto-clicks'),
         isReady: _isAccessibilityEnabled,
         isWarningOnly: false,
         icon: Icons.accessibility_new_rounded,
-        actionLabel: isTamil ? 'இயக்கு' : 'Enable',
+        actionLabel: isTamil ? 'ಸಕ್ರಿಯಗೊಳಿಸಿ' : 'Enable',
         onAction: _openAccessibility,
       ),
       _CheckupItem(
-        title: isTamil ? 'Battery Optimization விலக்கு' : 'Battery Optimization Disabled',
+        title: isTamil ? 'Battery Optimization ವಿನಾಯಿತಿ' : 'Battery Optimization Disabled',
         subtitle: _isBatteryOptimizationDisabled
             ? (isTamil
-                ? 'பின்னணி செயல்பாடு தடையின்றி (Unrestricted) உள்ளது'
+                ? 'ಹಿನ್ನೆಲೆ ಕಾರ್ಯನಿರ್ವಹಣೆ ತಡೆಯಿಲ್ಲದೆ (Unrestricted) ಇದೆ'
                 : 'Unrestricted background execution enabled')
             : (isTamil
-                ? 'சிறிது நேரத்தில் போன் Service-ஐ நிறுத்தாமல் இருக்க Unrestricted வைக்கவும்'
+                ? 'ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಫೋನ್ Service ಅನ್ನು ನಿಲ್ಲಿಸದಂತೆ Unrestricted ಇರಿಸಿ'
                 : 'Set to Unrestricted so Android does not kill auto-clicker in background'),
         isReady: _isBatteryOptimizationDisabled,
         isWarningOnly: false,
         icon: Icons.battery_charging_full_rounded,
-        actionLabel: isTamil ? 'சரி செய்' : 'Fix Now',
+        actionLabel: isTamil ? 'ಸರಿಪಡಿಸಿ' : 'Fix Now',
         onAction: _requestBatteryOptimization,
       ),
       _CheckupItem(
         title: isTamil ? 'Display Over Other Apps (Overlay)' : 'Display Over Other Apps',
         subtitle: _canDrawOverlays
             ? (isTamil
-                ? 'பிற செயலிகளின் மேல் காட்டும் அனுமதி வழங்கப்பட்டுள்ளது'
+                ? 'ಇತರ ಆ್ಯಪ್‌ಗಳ ಮೇಲೆ ತೋರಿಸುವ ಅನುಮತಿ ನೀಡಲಾಗಿದೆ'
                 : 'Overlay permission granted')
             : (isTamil
-                ? 'மிதக்கும் நிலை மற்றும் திரையில் status காட்ட அனுமதி தேவை'
+                ? 'ತೇಲುವ ಐಕಾನ್ ಮತ್ತು ಪರದೆಯ ಮೇಲೆ status ತೋರಿಸಲು ಅನುಮತಿ ಅಗತ್ಯವಿದೆ'
                 : 'Needed to display floating status & click highlights reliably'),
         isReady: _canDrawOverlays,
         isWarningOnly: false,
         icon: Icons.layers_rounded,
-        actionLabel: isTamil ? 'அனுமதி தா' : 'Allow',
+        actionLabel: isTamil ? 'ಅನುಮತಿ ನೀಡಿ' : 'Allow',
         onAction: _openOverlaySettings,
       ),
       _CheckupItem(
-        title: isTamil ? 'Subscription நிலை' : 'Active Subscription',
+        title: isTamil ? 'Subscription ಸ್ಥಿತಿ' : 'Active Subscription',
         subtitle: _hasActiveSubscription
             ? (isTamil
-                ? 'உங்கள் திட்டம் செயலில் உள்ளது'
+                ? 'ನಿಮ್ಮ ಯೋಜನೆ ಸಕ್ರಿಯವಾಗಿದೆ'
                 : 'Your plan or access is active')
             : (isTamil
-                ? 'Auto-Clicker இயங்க Subscription செயலில் இருக்க வேண்டும்'
+                ? 'Auto-Clicker ಕಾರ್ಯನಿರ್ವಹಿಸಲು Subscription ಸಕ್ರಿಯವಾಗಿರಬೇಕು'
                 : 'An active subscription is required to accept rides'),
         isReady: _hasActiveSubscription,
         isWarningOnly: false,
@@ -275,18 +275,18 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
         onAction: _openPayment,
       ),
       _CheckupItem(
-        title: isTamil ? 'குறைந்தது ஒரு Ride App ON' : 'Target Ride App Enabled',
+        title: isTamil ? 'ಕನಿಷ್ಠ ಒಂದು Ride App ON' : 'Target Ride App Enabled',
         subtitle: isAnyAppEnabled
             ? (isTamil
-                ? 'இயக்கத்தில்: ${_enabledAppIds.map((e) => e.toUpperCase()).join(", ")}'
+                ? 'ಚಾಲನೆಯಲ್ಲಿದೆ: ${_enabledAppIds.map((e) => e.toUpperCase()).join(", ")}'
                 : 'Enabled: ${_enabledAppIds.map((e) => e.toUpperCase()).join(", ")}')
             : (isTamil
-                ? 'Rapido, OLA, Uber அல்லது Porter-ல் குறைந்தது ஒன்றை ON செய்யவும்'
-                : 'Turn ON at least one app (Rapido, OLA, Uber, or Porter) on Home Screen'),
+                ? 'Rapido, OLA, Uber, Porter ಅಥವಾ Namma Yatri ನಲ್ಲಿ ಕನಿಷ್ಠ ಒಂದನ್ನು ON ಮಾಡಿ'
+                : 'Turn ON at least one app (Rapido, OLA, Uber, Porter, or Namma Yatri) on Home Screen'),
         isReady: isAnyAppEnabled,
         isWarningOnly: false,
         icon: Icons.apps_rounded,
-        actionLabel: isTamil ? 'தேர்வு செய்' : 'Select App',
+        actionLabel: isTamil ? 'ಆಯ್ಕೆಮಾಡಿ' : 'Select App',
         onAction: () async => Navigator.pop(context, 'scroll_apps'),
       ),
       _CheckupItem(
@@ -294,24 +294,24 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
         subtitle: isFilterSavedAndReady
             ? (_isSmartFareActive
                 ? (isTamil
-                    ? 'Matching Filter (Smart Fare) சேமிக்கப்பட்டு ON-ல் உள்ளது'
+                    ? 'Matching Filter (Smart Fare) ಉಳಿಸಿ ON ಮಾಡಲಾಗಿದೆ'
                     : 'Matching Filter (Smart Fare) is saved and ON')
                 : (isTamil
-                    ? '$_activeLocationsCount இடங்கள் (Location Profiles) செயலில் உள்ளன'
+                    ? '$_activeLocationsCount ಸ್ಥಳಗಳು (Location Profiles) ಸಕ್ರಿಯವಾಗಿವೆ'
                     : '$_activeLocationsCount active Location Profile(s) configured'))
             : (_hasUnsavedGlobalFilters
                 ? (isTamil
-                    ? 'நீங்கள் மாற்றிய Filter-ஐ இன்னும் Save செய்யவில்லை!'
+                    ? 'ನೀವು ಬದಲಾಯಿಸಿದ Filter ಅನ್ನು ಇನ್ನೂ Save ಮಾಡಿಲ್ಲ!'
                     : 'You have unsaved Filter changes on Home Screen!')
                 : (isTamil
-                    ? 'குறைந்தது ஒரு Location Profile அல்லது Matching Filter-ஐ ON செய்யவும்'
+                    ? 'ಕನಿಷ್ಠ ಒಂದು Location Profile ಅಥವಾ Matching Filter ಅನ್ನು ON ಮಾಡಿ'
                     : 'Enable at least one Location Profile or turn ON Matching Filter')),
         isReady: isFilterSavedAndReady,
         isWarningOnly: false,
         icon: Icons.gps_fixed_rounded,
         actionLabel: _hasUnsavedGlobalFilters
-            ? (isTamil ? 'Save செய்' : 'Save Filter')
-            : (isTamil ? 'அமைக்க' : 'Setup'),
+            ? (isTamil ? 'Save ಮಾಡಿ' : 'Save Filter')
+            : (isTamil ? 'ಸೆಟ್ ಮಾಡಿ' : 'Setup'),
         onAction: _hasUnsavedGlobalFilters
             ? () async => Navigator.pop(context, 'scroll_filters')
             : _openLocationProfiles,
@@ -320,30 +320,30 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
 
     final List<_CheckupItem> additionalItems = [
       _CheckupItem(
-        title: isTamil ? 'Notifications அனுமதி' : 'Notifications Permission',
+        title: isTamil ? 'Notifications ಅನುಮತಿ' : 'Notifications Permission',
         subtitle: _isNotificationGranted
             ? (isTamil
-                ? 'Service மற்றும் Trip alerts அனுமதிக்கப்பட்டுள்ளது'
+                ? 'Service ಮತ್ತು Trip alerts ಅನುಮತಿಸಲಾಗಿದೆ'
                 : 'Service & trip notifications are enabled')
             : (isTamil
-                ? 'நேரலை trip alerts & service நிலை தெரிய அனுமதி வழங்கவும்'
+                ? 'ಲೈವ್ trip alerts & service ಸ್ಥಿತಿ ತಿಳಿಯಲು ಅನುಮತಿ ನೀಡಿ'
                 : 'Allow notifications to see live monitoring & trip alerts'),
         isReady: _isNotificationGranted,
         isWarningOnly: true,
         icon: Icons.notifications_active_rounded,
-        actionLabel: isTamil ? 'இயக்கு' : 'Enable',
+        actionLabel: isTamil ? 'ಸಕ್ರಿಯಗೊಳಿಸಿ' : 'Enable',
         onAction: _openNotificationSettings,
       ),
       _CheckupItem(
         title: isTamil
-            ? 'System Animation-களை முடக்கு (வேகமான ஏற்பு)'
+            ? 'System Animation ಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ (ವೇಗದ ಸ್ವೀಕಾರ)'
             : 'Disable System Animations (Faster Ride Accept)',
         subtitle: _areAnimationsDisabled
             ? (isTamil
-                ? 'ON (0x) — Animation-கள் முடக்கப்பட்டுள்ளன, சவாரிகள் மிக வேகமாகத் தோன்றும்'
+                ? 'ON (0x) — Animation ಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ, ರೈಡ್‌ಗಳು ಅತಿ ವೇಗವಾಗಿ ಕಾಣಿಸುತ್ತವೆ'
                 : 'ON (0x) — Animations disabled for faster ride accept')
             : (isTamil
-                ? 'OFF (1x இயல்புநிலை) — சவாரி கார்டுகள் வேகமாகத் தோன்ற ON செய்யவும்'
+                ? 'OFF (1x ಡೀಫಾಲ್ಟ್) — ರೈಡ್ ಕಾರ್ಡ್‌ಗಳು ವೇಗವಾಗಿ ಕಾಣಿಸಲು ON ಮಾಡಿ'
                 : 'OFF (1x default) — Turn ON to disable animations for faster auto-accept'),
         isReady: _areAnimationsDisabled,
         isWarningOnly: false,
@@ -366,11 +366,11 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
                     : 'Connected (Wi-Fi Only • Keep Wi-Fi ON)'))
             : (isAdbRequiredAppEnabled
                 ? (isTamil
-                    ? '$enabledAdbAppsLabel ON-ல் உள்ளது! சரியாக இயங்க Wi-Fi ADB கட்டாயம் தேவை'
+                    ? '$enabledAdbAppsLabel ON ಆಗಿದೆ! ಸರಿಯಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸಲು Wi-Fi ADB ಖಂಡಿತವಾಗಿ ಅಗತ್ಯವಿದೆ'
                     : '$enabledAdbAppsLabel is ON! Wi-Fi ADB is strictly required to work properly')
                 : (isTamil
-                    ? 'Rapido & Porter-க்கு தேவையில்லை; OLA அல்லது Uber பயன்படுத்தினால் கட்டாயம் இணைக்கவும்'
-                    : 'Optional for Rapido & Porter; required when using OLA or Uber')),
+                    ? 'Rapido, Porter & Namma Yatri ಗೆ ಅಗತ್ಯವಿಲ್ಲ; OLA ಅಥವಾ Uber ಬಳಸಿದರೆ ಖಂಡಿತವಾಗಿ ಸಂಪರ್ಕಿಸಿ'
+                    : 'Optional for Rapido, Porter & Namma Yatri; required when using OLA or Uber')),
         isReady: isHardwareReady || !isAdbRequiredAppEnabled,
         isWarningOnly: !isAdbRequiredAppEnabled,
         isOptionalOk: !isHardwareReady && !isAdbRequiredAppEnabled,
@@ -404,7 +404,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          isTamil ? 'Setup Checkup (தயார் நிலை)' : 'Setup Checkup',
+          isTamil ? 'Setup Checkup (ಸಿದ್ಧತೆ ಸ್ಥಿತಿ)' : 'Setup Checkup',
           style: TextStyle(
             color: AppThemeColors.appBarTitle,
             fontWeight: FontWeight.bold,
@@ -413,7 +413,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
         ),
         actions: [
           IconButton(
-            tooltip: isTamil ? 'புதுப்பி' : 'Refresh',
+            tooltip: isTamil ? 'ನವೀಕರಿಸಿ' : 'Refresh',
             icon: const Icon(Icons.refresh_rounded, color: Color(0xFF00E5FF)),
             onPressed: _refreshStatus,
           ),
@@ -430,7 +430,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
                   _buildSummaryCard(allReady, missingCount, passedChecks, totalChecks),
                   const SizedBox(height: 18),
                   Text(
-                    isTamil ? 'கட்டாய அமைப்புகள் (Required)' : 'Required Setup',
+                    isTamil ? 'ಕಡ್ಡಾಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳು (Required)' : 'Required Setup',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
@@ -442,7 +442,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
                   ...mandatoryItems.map(_buildChecklistCard),
                   const SizedBox(height: 14),
                   Text(
-                    isTamil ? 'கூடுதல் & OLA / Uber அமைப்புகள்' : 'Notifications & Hardware Touch (OLA / Uber)',
+                    isTamil ? 'ಹೆಚ್ಚುವರಿ & OLA / Uber ಸೆಟ್ಟಿಂಗ್‌ಗಳು' : 'Notifications & Hardware Touch (OLA / Uber)',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
@@ -510,9 +510,9 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
                   children: [
                     Text(
                       allReady
-                          ? (isTamil ? 'அனைத்தும் தயார்! (Ready to Use)' : 'All Set! Ready to Use')
+                          ? (isTamil ? 'ಎಲ್ಲವೂ ಸಿದ್ಧವಾಗಿದೆ! (Ready to Use)' : 'All Set! Ready to Use')
                           : (isTamil
-                              ? '$missingCount அமைப்புகள் சரிசெய்ய வேண்டும்'
+                              ? '$missingCount ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಸರಿಪಡಿಸಬೇಕು'
                               : '$missingCount item${missingCount == 1 ? '' : 's'} need attention'),
                       style: TextStyle(
                         color: AppThemeColors.textPrimary,
@@ -524,10 +524,10 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
                     Text(
                       allReady
                           ? (isTamil
-                              ? 'Auto Clicker தடையின்றி இயங்க எல்லா அமைப்புகளும் சரியாக உள்ளன.'
+                              ? 'Auto Clicker ತಡೆಯಿಲ್ಲದೆ ಕಾರ್ಯನಿರ್ವಹಿಸಲು ಎಲ್ಲಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಸರಿಯಾಗಿವೆ.'
                               : 'Everything is properly configured for automatic ride acceptance.')
                           : (isTamil
-                              ? 'கீழே சிவப்பு நிறத்தில் உள்ளவற்றை Fix செய்தால் உடனே வேலை செய்யும்.'
+                              ? 'ಕೆಳಗೆ ಕೆಂಪು ಬಣ್ಣದಲ್ಲಿರುವುದನ್ನು Fix ಮಾಡಿದರೆ ತಕ್ಷಣ ಕೆಲಸ ಮಾಡುತ್ತದೆ.'
                               : 'Tap the action button on any missing item below to fix it.'),
                       style: TextStyle(
                         color: AppThemeColors.textSecondary,
@@ -544,7 +544,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                isTamil ? 'முன்னேற்றம்' : 'Readiness Progress',
+                isTamil ? 'ಪ್ರಗತಿ' : 'Readiness Progress',
                 style: TextStyle(
                   color: AppThemeColors.textSecondary,
                   fontSize: 11,
@@ -552,7 +552,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
                 ),
               ),
               Text(
-                '$passed / $total ${isTamil ? 'தயார்' : 'Ready'}',
+                '$passed / $total ${isTamil ? 'ಸಿದ್ಧ' : 'Ready'}',
                 style: TextStyle(
                   color: accentColor,
                   fontSize: 11.5,
@@ -670,7 +670,7 @@ class _SetupCheckupPageState extends State<SetupCheckupPage> with WidgetsBinding
                 border: Border.all(color: const Color(0xFF00E676).withValues(alpha: 0.5)),
               ),
               child: Text(
-                isTamil ? 'சரி' : 'Ready',
+                isTamil ? 'ಸರಿ' : 'Ready',
                 style: const TextStyle(
                   color: Color(0xFF00E676),
                   fontWeight: FontWeight.bold,

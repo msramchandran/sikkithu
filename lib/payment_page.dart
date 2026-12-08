@@ -31,7 +31,7 @@ class PaymentPage extends StatefulWidget {
 
 class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
   static const String _baseUrl = 'http://43.205.135.3:3000';
-  static const MethodChannel _coreChannel = MethodChannel('com.summa.app/core');
+  static const MethodChannel _coreChannel = MethodChannel('com.sikkithu.app/core');
   static const String _prefPendingOrderId = 'pending_rzp_order_id';
   static const String _prefPendingPlanId = 'pending_rzp_plan_id';
 
@@ -140,7 +140,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  widget.isTamil ? 'Banking Mode தேவை' : 'Turn Off Accessibility',
+                  widget.isTamil ? 'Banking Mode ಅಗತ್ಯವಿದೆ' : 'Turn Off Accessibility',
                   style: TextStyle(
                     color: widget.isDarkMode ? Colors.white : const Color(0xFF111827),
                     fontWeight: FontWeight.bold,
@@ -152,7 +152,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
           ),
           content: Text(
             widget.isTamil
-                ? 'UPI / வங்கி ஆப்புகள் பாதுகாப்பு எச்சரிக்கை காட்டாமல் இருக்க, முதலில் Accessibility Setting-ஐ OFF செய்யவும்.'
+                ? 'UPI / ಬ್ಯಾಂಕ್ ಆ್ಯಪ್‌ಗಳು ಭದ್ರತಾ ಎಚ್ಚರಿಕೆ ತೋರಿಸದಂತೆ ಇರಲು, ಮೊದಲು Accessibility Setting ಅನ್ನು OFF ಮಾಡಿ.'
                 : 'Please turn OFF Accessibility Service so UPI / banking apps open without security warnings.',
             style: TextStyle(
               color: widget.isDarkMode ? Colors.white70 : const Color(0xFF475569),
@@ -163,7 +163,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(
-                widget.isTamil ? 'தொடர்க' : 'Continue Anyway',
+                widget.isTamil ? 'ಮುಂದುವರಿಸಿ' : 'Continue Anyway',
                 style: const TextStyle(color: Colors.white54),
               ),
             ),
@@ -178,7 +178,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                 _coreChannel.invokeMethod('openAccessibilitySettings');
               },
               child: Text(
-                widget.isTamil ? 'Settings திற' : 'Open Settings',
+                widget.isTamil ? 'Settings ತೆರೆಯಿರಿ' : 'Open Settings',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -213,7 +213,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
 
       final response = await http
           .post(
-            Uri.parse('$_baseUrl/api/clicker-subscription/create-order'),
+            Uri.parse('$_baseUrl/api/sikkithu/subscription/create-order'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'driver_id': widget.driverId,
@@ -241,7 +241,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
       final options = {
         'key': keyId,
         'amount': amountPaise,
-        'name': 'SUMMA',
+        'name': 'Sikkithu',
         'order_id': orderId,
         'description': planId == 'weekly'
             ? 'Weekly Plan - 7 Days Unlimited Access'
@@ -287,7 +287,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
     try {
       final verifyRes = await http
           .post(
-            Uri.parse('$_baseUrl/api/clicker-subscription/verify-payment'),
+            Uri.parse('$_baseUrl/api/sikkithu/subscription/verify-payment'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'driver_id': widget.driverId,
@@ -327,7 +327,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
     try {
       final res = await http
           .post(
-            Uri.parse('$_baseUrl/api/clicker-subscription/check-order-status'),
+            Uri.parse('$_baseUrl/api/sikkithu/subscription/check-order-status'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'driver_id': widget.driverId,
@@ -352,7 +352,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
       if (!isAuto) {
         _showErrorSnack(
           widget.isTamil
-              ? 'கட்டணம் இன்னும் உறுதிப்படுத்தப்படவில்லை. சற்று நேரத்தில் மீண்டும் Verify அழுத்தவும்.'
+              ? 'ಪಾವತಿ ಇನ್ನೂ ದೃಢೀಕರಿಸಲ್ಪಟ್ಟಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ Verify ಒತ್ತಿರಿ.'
               : 'Payment not confirmed yet. If money was deducted, tap Verify Status again.',
         );
       }
@@ -366,7 +366,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
       if (!isAuto) {
         _showErrorSnack(
           widget.isTamil
-              ? 'சரிபார்ப்பதில் தாமதம். மீண்டும் Verify அழுத்தவும்.'
+              ? 'ಪರಿಶೀಲನೆಯಲ್ಲಿ ವಿಳಂಬ. ಮತ್ತೆ Verify ಒತ್ತಿರಿ.'
               : 'Network error while verifying payment. Please tap Verify Status.',
         );
       }
@@ -394,7 +394,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                widget.isTamil ? 'கட்டணம் வெற்றி!' : 'Payment Successful!',
+                widget.isTamil ? 'ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿದೆ!' : 'Payment Successful!',
                 style: TextStyle(
                   color: widget.isDarkMode ? Colors.white : const Color(0xFF111827),
                   fontWeight: FontWeight.bold,
@@ -406,11 +406,11 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
         content: Text(
           _disabledAccessibilityForPayment
               ? (widget.isTamil
-                  ? 'உங்கள் Subscription வெற்றிகரமாக செயல்படுத்தப்பட்டது!\n\n🏦 பாதுகாப்பான Payment-க்காக Banking Mode ஆன் செய்யப்பட்டு Accessibility நிறுத்தப்பட்டுள்ளது. Auto-Clicker தொடங்க Home Page-ல் மீண்டும் Accessibility-ஐ ON செய்யவும்.'
-                  : 'Your subscription is now active!\n\n🏦 Accessibility was turned off for safe UPI payment. Please re-enable SUMMA Accessibility on the Home Page to start auto-clicking.')
+                  ? 'ನಿಮ್ಮ Subscription ಯಶಸ್ವಿಯಾಗಿ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ!\n\n🏦 ಸುರಕ್ಷಿತ Payment ಗಾಗಿ Banking Mode ಆನ್ ಮಾಡಿ Accessibility ನಿಲ್ಲಿಸಲಾಗಿದೆ. Auto-Clicker ಪ್ರಾರಂಭಿಸಲು Home Page ನಲ್ಲಿ ಮತ್ತೆ Accessibility ಅನ್ನು ON ಮಾಡಿ.'
+                  : 'Your subscription is now active!\n\n🏦 Accessibility was turned off for safe UPI payment. Please re-enable Sikkithu Accessibility on the Home Page to start auto-clicking.')
               : (widget.isTamil
-                  ? 'உங்கள் Subscription வெற்றிகரமாக செயல்படுத்தப்பட்டது! இப்போது SUMMA Auto-Clicker-ஐப் பயன்படுத்தலாம்.'
-                  : 'Your subscription is now active! SUMMA Auto-Clicker is unlocked.'),
+                  ? 'ನಿಮ್ಮ Subscription ಯಶಸ್ವಿಯಾಗಿ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ! ಈಗ Sikkithu Auto-Clicker ಬಳಸಬಹುದು.'
+                  : 'Your subscription is now active! Sikkithu Auto-Clicker is unlocked.'),
           style: TextStyle(
             color: widget.isDarkMode ? Colors.white70 : const Color(0xFF475569),
             fontSize: 14,
@@ -426,7 +426,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
             ),
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              widget.isTamil ? 'தொடங்கு' : 'Start Using',
+              widget.isTamil ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Start Using',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -450,7 +450,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
     });
     final msg = response.message?.isNotEmpty == true
         ? response.message!
-        : (widget.isTamil ? 'கட்டணம் ரத்து செய்யப்பட்டது அல்லது தோல்வியடைந்தது.' : 'Payment cancelled or failed.');
+        : (widget.isTamil ? 'ಪಾವತಿ ರದ್ದುಗೊಂಡಿದೆ ಅಥವಾ ವಿಫಲವಾಗಿದೆ.' : 'Payment cancelled or failed.');
     _showErrorSnack(msg);
   }
 
@@ -533,7 +533,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                               Expanded(
                                 child: Text(
                                   widget.isTamil
-                                      ? 'பணம் அனுப்பிவிட்டீர்களா?'
+                                      ? 'ಹಣ ಪಾವತಿಸಿದ್ದೀರಾ?'
                                       : 'Completed payment in UPI app?',
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -553,7 +553,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                           const SizedBox(height: 6),
                           Text(
                             widget.isTamil
-                                ? 'UPI ஆப்பிலிருந்து திரும்பியதும் தானாக update ஆகவில்லை என்றால் கீழே உள்ள "Verify Status" பட்டனை அழுத்தவும்.'
+                                ? 'UPI ಆ್ಯಪ್‌ನಿಂದ ಹಿಂತಿರುಗಿದ ನಂತರ ಸ್ವಯಂಚಾಲಿತವಾಗಿ update ಆಗದಿದ್ದರೆ ಕೆಳಗಿನ "Verify Status" ಬಟನ್ ಒತ್ತಿರಿ.'
                                 : 'If your payment succeeded in GPay/PhonePe and did not reflect immediately, tap Verify Status below.',
                             style: const TextStyle(color: Colors.white70, fontSize: 12),
                           ),
@@ -579,7 +579,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                               TextButton(
                                 onPressed: _dismissRecoveryPrompt,
                                 child: Text(
-                                  widget.isTamil ? 'ரத்து செய்' : 'Dismiss',
+                                  widget.isTamil ? 'ರದ್ದುಮಾಡಿ' : 'Dismiss',
                                   style: const TextStyle(color: Colors.white60, fontSize: 12),
                                 ),
                               ),
@@ -617,8 +617,8 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                             Expanded(
                               child: Text(
                                 widget.isTamil
-                                    ? 'SUMMA Auto-Clicker Pro'
-                                    : 'Unlock SUMMA Auto-Clicker',
+                                    ? 'Sikkithu Auto-Clicker Pro'
+                                    : 'Unlock Sikkithu Auto-Clicker',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 18,
@@ -632,10 +632,10 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                         Text(
                           widget.hasActivePaidPlan
                               ? (widget.isTamil
-                                  ? 'உங்கள் தற்போதைய Plan இன்னும் செயலில் உள்ளது. இப்போது Pay செய்தால் மீதமுள்ள நேரத்துடன் புதிய நேரம் சேர்க்கப்படும்.'
+                                  ? 'ನಿಮ್ಮ ಪ್ರಸ್ತುತ Plan ಇನ್ನೂ ಸಕ್ರಿಯವಾಗಿದೆ. ಈಗ Pay ಮಾಡಿದರೆ ಉಳಿದ ಸಮಯದೊಂದಿಗೆ ಹೊಸ ಸಮಯ ಸೇರುತ್ತದೆ.'
                                   : 'Your current plan is still active. Renewing now adds the new duration on top of your remaining time.')
                               : (widget.isTamil
-                                  ? 'Rapido & OLA சவாரிகளை வேகமாக auto-accept செய்ய கீழே உள்ள Plan-களில் ஒன்றைத் தேர்ந்தெடுக்கவும்.'
+                                  ? 'Rapido & OLA ರೈಡ್‌ಗಳನ್ನು ವೇಗವಾಗಿ auto-accept ಮಾಡಲು ಕೆಳಗಿನ Plan ಗಳಲ್ಲಿ ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ.'
                                   : 'Select a plan below for instant, uninterrupted ride auto-accept across supported apps.'),
                           style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.45),
                         ),
@@ -647,15 +647,15 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                   // ── Plan 1: Daily Plan (₹9 / 24 Hours) ──
                   _buildPlanCard(
                     planId: 'daily',
-                    title: widget.isTamil ? 'தினசரி திட்டம் (Daily Plan)' : 'Daily Plan',
+                    title: widget.isTamil ? 'ದೈನಂದಿನ ಯೋಜನೆ (Daily Plan)' : 'Daily Plan',
                     price: '₹9',
-                    durationLabel: widget.isTamil ? 'சரியாக 24 மணி நேரம்' : 'Valid for 24 Hours',
+                    durationLabel: widget.isTamil ? 'ಸರಿಯಾಗಿ 24 ಗಂಟೆಗಳು' : 'Valid for 24 Hours',
                     subtitle: widget.isTamil
-                        ? 'கட்டணம் செலுத்திய நொடியிலிருந்து 24 மணி நேர Countdown'
+                        ? 'ಪಾವತಿ ಮಾಡಿದ ಕ್ಷಣದಿಂದ 24 ಗಂಟೆಗಳ Countdown'
                         : 'Exact 24-hour countdown from payment',
                     features: [
-                      widget.isTamil ? '24 மணி நேர முழு Auto-Clicker அனுமதி' : 'Full 24-hour Auto-Clicker access',
-                      widget.isTamil ? '1ms, 10ms, 50ms அதிவேக கிளிக்' : 'Ultra-fast 1ms, 10ms, 50ms click speed',
+                      widget.isTamil ? '24 ಗಂಟೆಗಳ ಪೂರ್ಣ Auto-Clicker ಪ್ರವೇಶ' : 'Full 24-hour Auto-Clicker access',
+                      widget.isTamil ? '1ms, 10ms, 50ms ಅತಿ ವೇಗದ ಕ್ಲಿಕ್' : 'Ultra-fast 1ms, 10ms, 50ms click speed',
                       widget.isTamil ? 'Smart Fare & Location Profiles' : 'Smart Fare & Location Profiles',
                     ],
                     accentColor: const Color(0xFF00E5FF),
@@ -670,16 +670,16 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                   // ── Plan 2: Weekly Plan (₹49 / 7 Days - 168 Hours) ──
                   _buildPlanCard(
                     planId: 'weekly',
-                    title: widget.isTamil ? 'வாராந்திர திட்டம் (Weekly Plan)' : 'Weekly Plan',
+                    title: widget.isTamil ? 'ಸಾಪ್ತಾಹಿಕ ಯೋಜನೆ (Weekly Plan)' : 'Weekly Plan',
                     price: '₹49',
-                    durationLabel: widget.isTamil ? '7 நாட்கள் (168 மணி நேரம்)' : 'Valid for 7 Days (168 Hours)',
+                    durationLabel: widget.isTamil ? '7 ದಿನಗಳು (168 ಗಂಟೆಗಳು)' : 'Valid for 7 Days (168 Hours)',
                     subtitle: widget.isTamil
-                        ? '₹14 சேமிப்பு • 7 நாட்களுக்கு தடையில்லா சேவை'
+                        ? '₹14 ಉಳಿತಾಯ • 7 ದಿನಗಳ ನಿರಂತರ ಸೇವೆ'
                         : 'Save ₹14 • 7 days uninterrupted access',
                     features: [
-                      widget.isTamil ? '7 நாட்கள் (168 மணி நேரம்) முழு அனுமதி' : 'Full 7-day (168 hours) access',
-                      widget.isTamil ? 'தினமும் புதுப்பிக்க வேண்டிய அவசியமில்லை' : 'No daily renewal hassle',
-                      widget.isTamil ? 'அனைத்து Pro அம்சங்களும் உடனடி Unlock' : 'Instant unlock for all Pro features',
+                      widget.isTamil ? '7 ದಿನಗಳು (168 ಗಂಟೆಗಳು) ಪೂರ್ಣ ಪ್ರವೇಶ' : 'Full 7-day (168 hours) access',
+                      widget.isTamil ? 'ಪ್ರತಿದಿನ ನವೀಕರಿಸುವ ಅಗತ್ಯವಿಲ್ಲ' : 'No daily renewal hassle',
+                      widget.isTamil ? 'ಎಲ್ಲಾ Pro ವೈಶಿಷ್ಟ್ಯಗಳು ತಕ್ಷಣ Unlock' : 'Instant unlock for all Pro features',
                     ],
                     accentColor: const Color(0xFF00C853),
                     cardBg: cardBg,
@@ -697,7 +697,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                       const SizedBox(width: 6),
                       Text(
                         widget.isTamil
-                            ? 'Razorpay மூலம் 100% பாதுகாப்பான UPI / Card கட்டணம்'
+                            ? 'Razorpay ಮೂಲಕ 100% ಸುರಕ್ಷಿತ UPI / Card ಪಾವತಿ'
                             : '100% Secure Payment powered by Razorpay',
                         style: TextStyle(color: textSecondary, fontSize: 12),
                       ),
@@ -719,10 +719,10 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                     const SizedBox(height: 14),
                     Text(
                       _isCreatingOrder
-                          ? (widget.isTamil ? 'Order தயாராகிறது...' : 'Preparing payment...')
+                          ? (widget.isTamil ? 'Order ಸಿದ್ಧವಾಗುತ್ತಿದೆ...' : 'Preparing payment...')
                           : _isCreatingQr
-                              ? (widget.isTamil ? 'QR Code தயாராகிறது...' : 'Generating QR code...')
-                              : (widget.isTamil ? 'கட்டணம் சரிபார்க்கப்படுகிறது...' : 'Verifying payment...'),
+                              ? (widget.isTamil ? 'QR Code ಸಿದ್ಧವಾಗುತ್ತಿದೆ...' : 'Generating QR code...')
+                              : (widget.isTamil ? 'ಪಾವತಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...' : 'Verifying payment...'),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -783,7 +783,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
                           border: Border.all(color: accentColor.withOpacity(0.6)),
                         ),
                         child: Text(
-                          widget.isTamil ? 'சிறந்த தேர்வு • BEST VALUE' : 'BEST VALUE',
+                          widget.isTamil ? 'ಉತ್ತಮ ಆಯ್ಕೆ • BEST VALUE' : 'BEST VALUE',
                           style: TextStyle(
                             color: accentColor,
                             fontSize: 10,
@@ -867,7 +867,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
               ),
               onPressed: _isBusy ? null : () => _startCheckout(planId),
               child: Text(
-                widget.isTamil ? '$price செலுத்தி தொடங்கு' : 'Pay $price & Activate',
+                widget.isTamil ? '$price ಪಾವತಿಸಿ ಪ್ರಾರಂಭಿಸಿ' : 'Pay $price & Activate',
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ),
@@ -886,7 +886,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
               icon: Icon(Icons.qr_code_2_rounded, color: accentColor, size: 20),
               label: Text(
                 widget.isTamil
-                    ? 'QR Code மூலம் செலுத்தவும் (மற்றொரு போன்)'
+                    ? 'QR Code ಮೂಲಕ ಪಾವತಿಸಿ (ಮತ್ತೊಂದು ಫೋನ್)'
                     : 'Pay via QR Code (Another Phone)',
                 style: TextStyle(
                   color: textPrimary,
@@ -913,7 +913,7 @@ class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
     try {
       final response = await http
           .post(
-            Uri.parse('$_baseUrl/api/clicker-subscription/create-qr'),
+            Uri.parse('$_baseUrl/api/sikkithu/subscription/create-qr'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'driver_id': widget.driverId,
@@ -1079,7 +1079,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
     try {
       final res = await http
           .post(
-            Uri.parse('${widget.baseUrl}/api/clicker-subscription/check-qr-status'),
+            Uri.parse('${widget.baseUrl}/api/sikkithu/subscription/check-qr-status'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'driver_id': widget.driverId,
@@ -1127,7 +1127,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
         _isManualChecking = false;
         if (isManual) {
           _statusHint = widget.isTamil
-              ? 'கட்டணம் இன்னும் வரவில்லை. Scan செய்து செலுத்தியதும் தானாகவே அப்டேட் ஆகும்.'
+              ? 'ಪಾವತಿ ಇನ್ನೂ ಬಂದಿಲ್ಲ. Scan ಮಾಡಿ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.'
               : 'Payment not received yet. It will unlock automatically once paid.';
         }
       });
@@ -1138,7 +1138,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
         _isManualChecking = false;
         if (isManual) {
           _statusHint = widget.isTamil
-              ? 'நெட்வொர்க் தாமதம். மீண்டும் முயற்சிக்கவும்.'
+              ? 'ನೆಟ್‌ವರ್ಕ್ ವಿಳಂಬ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
               : 'Network delay while checking. Please try again.';
         }
       });
@@ -1238,7 +1238,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
                   Expanded(
                     child: Text(
                       widget.isTamil
-                          ? 'QR Scan செய்து ₹${widget.amountRupees} செலுத்தவும்'
+                          ? 'QR Scan ಮಾಡಿ ₹${widget.amountRupees} ಪಾವತಿಸಿ'
                           : 'Scan & Pay ₹${widget.amountRupees}',
                       style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 17),
                     ),
@@ -1254,7 +1254,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
               const SizedBox(height: 10),
               Text(
                 widget.isTamil
-                    ? 'மற்றொரு போனில் உள்ள GPay / PhonePe / Paytm மூலம் கீழே உள்ள QR Code-ஐ Scan செய்யவும்.'
+                    ? 'ಮತ್ತೊಂದು ಫೋನಿನಲ್ಲಿರುವ GPay / PhonePe / Paytm ಮೂಲಕ ಕೆಳಗಿನ QR Code ಅನ್ನು Scan ಮಾಡಿ.'
                     : 'Scan with GPay / PhonePe / Paytm from another phone.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: textSecondary, fontSize: 12.5, height: 1.4),
@@ -1276,14 +1276,14 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
                       const Icon(Icons.timer_off_rounded, color: Colors.redAccent, size: 44),
                       const SizedBox(height: 10),
                       Text(
-                        widget.isTamil ? 'QR Code காலாவதியானது' : 'QR Code Expired',
+                        widget.isTamil ? 'QR Code ಅವಧಿ ಮುಗಿದಿದೆ' : 'QR Code Expired',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         widget.isTamil
-                            ? 'புதிய QR Code உருவாக்கி செலுத்தவும்.'
+                            ? 'ಹೊಸ QR Code ರಚಿಸಿ ಪಾವತಿಸಿ.'
                             : 'Tap below to generate a fresh QR code.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: textSecondary, fontSize: 12),
@@ -1315,7 +1315,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
                       const SizedBox(width: 8),
                       Text(
                         widget.isTamil
-                            ? 'கட்டணத்திற்காக காத்திருக்கிறது... (${_formatMinSec(_remainingSec)})'
+                            ? 'ಪಾವತಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ... (${_formatMinSec(_remainingSec)})'
                             : 'Waiting for payment... (${_formatMinSec(_remainingSec)})',
                         style: TextStyle(
                           color: textPrimary,
@@ -1343,7 +1343,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
                     onPressed: () => Navigator.of(context).pop('regenerate'),
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: Text(
-                      widget.isTamil ? 'புதிய QR உருவாக்கு' : 'Generate New QR',
+                      widget.isTamil ? 'ಹೊಸ QR ರಚಿಸಿ' : 'Generate New QR',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -1359,7 +1359,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(null),
                       child: Text(
-                        widget.isTamil ? 'ரத்து செய்' : 'Cancel',
+                        widget.isTamil ? 'ರದ್ದುಮಾಡಿ' : 'Cancel',
                         style: TextStyle(color: textSecondary, fontSize: 13),
                       ),
                     ),
@@ -1377,7 +1377,7 @@ class _QrPaymentDialogState extends State<_QrPaymentDialog> {
                                 )
                               : const Icon(Icons.verified_rounded, size: 17),
                           label: Text(
-                            widget.isTamil ? 'சரிபார்' : 'I Have Paid / Check',
+                            widget.isTamil ? 'ಪರಿಶೀಲಿಸಿ' : 'I Have Paid / Check',
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
                             overflow: TextOverflow.ellipsis,
                           ),
