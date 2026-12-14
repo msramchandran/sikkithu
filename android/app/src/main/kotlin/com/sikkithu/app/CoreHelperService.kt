@@ -142,7 +142,7 @@ class CoreHelperService : AccessibilityService() {
 
                 // Black "Match" / "Confirm" / "Accept" button
 
-                acceptButtonKeywords = listOf("match", "confirm", "accept", "tap to accept"),
+                acceptButtonKeywords = listOf("match", "confirm", "accept", "tap to accept","I'm intersted"),
 
                 prefKeyEnabled = "enabled_uber",
 
@@ -250,7 +250,7 @@ class CoreHelperService : AccessibilityService() {
         private val RAPIDO_SKIPPED_VEHICLE_KEYWORDS = setOf(
             // Auto (EN)
             "auto", "auto priority", "auto share", "auto parcel", "auto pet", "auto boost","go to",
-            "auto extra duty", "auto extra-duty", "extra duty","auto xtra-duty","xtra duty","auto xtra duty",
+            "auto extra duty", "auto extra-duty", "extra duty","auto xtra-duty","xtra duty","auto xtra duty","missed",
             "rapido auto", "rapido priority", "rapido parcel", "priority", "parcel",
             // Auto (KN)
             "ಆಟೋ", "ಆಟೋ ಪ್ರಿಯಾರಿಟಿ", "ಆಟೋ ಪಾರ್ಸೆಲ್", "ಆಟೋ ಶೇರ್",

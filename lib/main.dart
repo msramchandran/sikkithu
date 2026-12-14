@@ -5169,8 +5169,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           onSubmitted: (_) => _addAvoidDropLocation(),
                           decoration: InputDecoration(
                             hintText: isTamil
-                                ? 'Drop ಸ್ಥಳವನ್ನು ಟೈಪ್ ಮಾಡಿ (ಉದಾ. Tambaram)'
-                                : 'Enter drop area to avoid (e.g. Tambaram)',
+                                ? 'Drop ಸ್ಥಳವನ್ನು ಟೈಪ್ ಮಾಡಿ (ಉದಾ. Electronic City)'
+                                : 'Enter drop area to avoid (e.g. Electronic City)',
                             hintStyle: TextStyle(
                               color: isDarkMode ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
                               fontSize: 12,

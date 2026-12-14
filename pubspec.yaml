@@ -12,7 +12,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In Android, build-name is used as versionName while build-number used as versionCode.
 # Read more about Android versioning at https://developer.android.com/s18/05ch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.20
+version: 1.0.21
 
 environment:
   sdk: ^3.12.2

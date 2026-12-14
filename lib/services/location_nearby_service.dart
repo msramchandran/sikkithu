@@ -7,6 +7,7 @@ class NearbyLocation {
   final String district;
   final double lat;
   final double lng;
+  final List<String> aliases;
   final double? distanceKm;
 
   const NearbyLocation({
@@ -14,6 +15,7 @@ class NearbyLocation {
     required this.district,
     required this.lat,
     required this.lng,
+    this.aliases = const [],
     this.distanceKm,
   });
 
@@ -23,6 +25,7 @@ class NearbyLocation {
       district: district,
       lat: lat,
       lng: lng,
+      aliases: aliases,
       distanceKm: km,
     );
   }
@@ -31,168 +34,908 @@ class NearbyLocation {
 class LocationNearbyService {
   // ───────────────────────────────────────────────────────────────────────────
   // Comprehensive Offline Geo-Database for:
-  // Chennai, Chengalpattu, Kanchipuram, Tiruvallur, Coimbatore
-  // (100% Free, 0ms latency, zero internet needed)
+  // Bengaluru (Central, South, South-East, East/IT Corridor, North/Airport, West)
+  // & Surrounding Areas (100% Free, 0ms latency, zero internet needed)
   // ───────────────────────────────────────────────────────────────────────────
   static const List<NearbyLocation> _db = [
-    // ── CHENNAI ─────────────────────────────────────────────────────────────
-    NearbyLocation(name: 'Vadapalani', district: 'Chennai', lat: 13.0500, lng: 80.2120),
-    NearbyLocation(name: 'Kodambakkam', district: 'Chennai', lat: 13.0528, lng: 80.2263),
-    NearbyLocation(name: 'Saligramam', district: 'Chennai', lat: 13.0556, lng: 80.1989),
-    NearbyLocation(name: 'Ashok Nagar', district: 'Chennai', lat: 13.0360, lng: 80.2140),
-    NearbyLocation(name: 'KK Nagar', district: 'Chennai', lat: 13.0410, lng: 80.1990),
-    NearbyLocation(name: 'Choolaimedu', district: 'Chennai', lat: 13.0640, lng: 80.2240),
-    NearbyLocation(name: 'Koyambedu', district: 'Chennai', lat: 13.0694, lng: 80.1948),
-    NearbyLocation(name: 'Arumbakkam', district: 'Chennai', lat: 13.0720, lng: 80.2100),
-    NearbyLocation(name: 'Virugambakkam', district: 'Chennai', lat: 13.0520, lng: 80.1900),
-    NearbyLocation(name: 'West Mambalam', district: 'Chennai', lat: 13.0380, lng: 80.2230),
-    NearbyLocation(name: 'T Nagar', district: 'Chennai', lat: 13.0418, lng: 80.2341),
-    NearbyLocation(name: 'Nungambakkam', district: 'Chennai', lat: 13.0600, lng: 80.2400),
-    NearbyLocation(name: 'Chetpet', district: 'Chennai', lat: 13.0710, lng: 80.2410),
-    NearbyLocation(name: 'Kilpauk', district: 'Chennai', lat: 13.0800, lng: 80.2400),
-    NearbyLocation(name: 'Aminjikarai', district: 'Chennai', lat: 13.0730, lng: 80.2220),
-    NearbyLocation(name: 'Anna Nagar', district: 'Chennai', lat: 13.0850, lng: 80.2100),
-    NearbyLocation(name: 'Shenoy Nagar', district: 'Chennai', lat: 13.0780, lng: 80.2260),
-    NearbyLocation(name: 'Thirumangalam', district: 'Chennai', lat: 13.0850, lng: 80.1960),
-    NearbyLocation(name: 'Guindy', district: 'Chennai', lat: 13.0067, lng: 80.2025),
-    NearbyLocation(name: 'Saidapet', district: 'Chennai', lat: 13.0210, lng: 80.2230),
-    NearbyLocation(name: 'Ekkatuthangal', district: 'Chennai', lat: 13.0230, lng: 80.2030),
-    NearbyLocation(name: 'Velachery', district: 'Chennai', lat: 12.9815, lng: 80.2180),
-    NearbyLocation(name: 'Adyar', district: 'Chennai', lat: 13.0012, lng: 80.2565),
-    NearbyLocation(name: 'Besant Nagar', district: 'Chennai', lat: 12.9990, lng: 80.2680),
-    NearbyLocation(name: 'Thiruvanmiyur', district: 'Chennai', lat: 12.9830, lng: 80.2590),
-    NearbyLocation(name: 'Kotturpuram', district: 'Chennai', lat: 13.0180, lng: 80.2400),
-    NearbyLocation(name: 'Mylapore', district: 'Chennai', lat: 13.0368, lng: 80.2676),
-    NearbyLocation(name: 'Alwarpet', district: 'Chennai', lat: 13.0330, lng: 80.2500),
-    NearbyLocation(name: 'Teynampet', district: 'Chennai', lat: 13.0400, lng: 80.2500),
-    NearbyLocation(name: 'Royapettah', district: 'Chennai', lat: 13.0540, lng: 80.2610),
-    NearbyLocation(name: 'Triplicane', district: 'Chennai', lat: 13.0580, lng: 80.2760),
-    NearbyLocation(name: 'Egmore', district: 'Chennai', lat: 13.0780, lng: 80.2600),
-    NearbyLocation(name: 'Central', district: 'Chennai', lat: 13.0827, lng: 80.2707),
-    NearbyLocation(name: 'Broadway', district: 'Chennai', lat: 13.0900, lng: 80.2850),
-    NearbyLocation(name: 'George Town', district: 'Chennai', lat: 13.0950, lng: 80.2880),
-    NearbyLocation(name: 'Sowcarpet', district: 'Chennai', lat: 13.0910, lng: 80.2790),
-    NearbyLocation(name: 'Perambur', district: 'Chennai', lat: 13.1110, lng: 80.2400),
-    NearbyLocation(name: 'Villivakkam', district: 'Chennai', lat: 13.1070, lng: 80.2050),
-    NearbyLocation(name: 'Kolathur', district: 'Chennai', lat: 13.1240, lng: 80.2080),
-    NearbyLocation(name: 'Ayanavaram', district: 'Chennai', lat: 13.0990, lng: 80.2310),
-    NearbyLocation(name: 'Purasawalkam', district: 'Chennai', lat: 13.0880, lng: 80.2550),
-    NearbyLocation(name: 'Madhavaram', district: 'Chennai', lat: 13.1480, lng: 80.2310),
-    NearbyLocation(name: 'Porur', district: 'Chennai', lat: 13.0382, lng: 80.1565),
-    NearbyLocation(name: 'Ramapuram', district: 'Chennai', lat: 13.0310, lng: 80.1800),
-    NearbyLocation(name: 'Valasaravakkam', district: 'Chennai', lat: 13.0400, lng: 80.1740),
-    NearbyLocation(name: 'Alandur', district: 'Chennai', lat: 13.0030, lng: 80.2010),
-    NearbyLocation(name: 'Meenambakkam', district: 'Chennai', lat: 12.9860, lng: 80.1760),
-    NearbyLocation(name: 'Sholinganallur', district: 'Chennai', lat: 12.9010, lng: 80.2279),
-    NearbyLocation(name: 'Perungudi', district: 'Chennai', lat: 12.9654, lng: 80.2461),
-    NearbyLocation(name: 'Thoraipakkam', district: 'Chennai', lat: 12.9400, lng: 80.2360),
-    NearbyLocation(name: 'Madipakkam', district: 'Chennai', lat: 12.9647, lng: 80.1961),
-    NearbyLocation(name: 'Medavakkam', district: 'Chennai', lat: 12.9180, lng: 80.1920),
-    NearbyLocation(name: 'Pallikaranai', district: 'Chennai', lat: 12.9360, lng: 80.2140),
-    NearbyLocation(name: 'Mogappair', district: 'Chennai', lat: 13.0837, lng: 80.1750),
-    NearbyLocation(name: 'Ambattur', district: 'Chennai', lat: 13.1143, lng: 80.1548),
-    NearbyLocation(name: 'Padi', district: 'Chennai', lat: 13.0970, lng: 80.1820),
-    NearbyLocation(name: 'Maduravoyal', district: 'Chennai', lat: 13.0680, lng: 80.1600),
-    NearbyLocation(name: 'Nolambur', district: 'Chennai', lat: 13.0760, lng: 80.1680),
-    NearbyLocation(name: 'Kottivakkam', district: 'Chennai', lat: 12.9690, lng: 80.2580),
-    NearbyLocation(name: 'Palavakkam', district: 'Chennai', lat: 12.9550, lng: 80.2550),
-    NearbyLocation(name: 'Neelankarai', district: 'Chennai', lat: 12.9480, lng: 80.2560),
-    NearbyLocation(name: 'Injambakkam', district: 'Chennai', lat: 12.9230, lng: 80.2490),
-    NearbyLocation(name: 'Akkarai', district: 'Chennai', lat: 12.9030, lng: 80.2450),
+    // ── CENTRAL & CORE ──────────────────────────────────────────────────────
+    NearbyLocation(
+      name: 'Majestic',
+      district: 'Bengaluru Central',
+      lat: 12.9767,
+      lng: 77.5713,
+      aliases: ['KBS', 'Kempegowda Bus Station', 'Bangalore City', 'SBC', 'Majestic Bus Stand'],
+    ),
+    NearbyLocation(
+      name: 'MG Road',
+      district: 'Bengaluru Central',
+      lat: 12.9756,
+      lng: 77.6066,
+      aliases: ['M G Road', 'Mahatma Gandhi Road', 'Trinity'],
+    ),
+    NearbyLocation(
+      name: 'Brigade Road',
+      district: 'Bengaluru Central',
+      lat: 12.9718,
+      lng: 77.6074,
+      aliases: ['Brigade'],
+    ),
+    NearbyLocation(
+      name: 'Shivajinagar',
+      district: 'Bengaluru Central',
+      lat: 12.9857,
+      lng: 77.6057,
+      aliases: ['Shivaji Nagar'],
+    ),
+    NearbyLocation(
+      name: 'Commercial Street',
+      district: 'Bengaluru Central',
+      lat: 12.9822,
+      lng: 77.6083,
+    ),
+    NearbyLocation(
+      name: 'Cubbon Park',
+      district: 'Bengaluru Central',
+      lat: 12.9764,
+      lng: 77.5929,
+      aliases: ['Vidhana Soudha', 'KR Circle'],
+    ),
+    NearbyLocation(
+      name: 'Indiranagar',
+      district: 'Bengaluru Central',
+      lat: 12.9784,
+      lng: 77.6408,
+      aliases: ['Indira Nagar', '100 Feet Road', 'CMH Road'],
+    ),
+    NearbyLocation(
+      name: 'Ulsoor',
+      district: 'Bengaluru Central',
+      lat: 12.9817,
+      lng: 77.6285,
+      aliases: ['Halasuru'],
+    ),
+    NearbyLocation(
+      name: 'Domlur',
+      district: 'Bengaluru Central',
+      lat: 12.9610,
+      lng: 77.6387,
+      aliases: ['EGL', 'Embassy Golf Links'],
+    ),
+    NearbyLocation(
+      name: 'Frazer Town',
+      district: 'Bengaluru Central',
+      lat: 12.9971,
+      lng: 77.6143,
+      aliases: ['Pulikeshi Nagar'],
+    ),
+    NearbyLocation(
+      name: 'Cox Town',
+      district: 'Bengaluru Central',
+      lat: 12.9958,
+      lng: 77.6256,
+    ),
+    NearbyLocation(
+      name: 'Benson Town',
+      district: 'Bengaluru Central',
+      lat: 13.0005,
+      lng: 77.6020,
+    ),
+    NearbyLocation(
+      name: 'Vasanth Nagar',
+      district: 'Bengaluru Central',
+      lat: 12.9912,
+      lng: 77.5898,
+      aliases: ['Vasanthnagar', 'Cunningham Road'],
+    ),
+    NearbyLocation(
+      name: 'Richmond Town',
+      district: 'Bengaluru Central',
+      lat: 12.9660,
+      lng: 77.6015,
+      aliases: ['Richmond Circle', 'Langford Town'],
+    ),
+    NearbyLocation(
+      name: 'Shantinagar',
+      district: 'Bengaluru Central',
+      lat: 12.9598,
+      lng: 77.5966,
+      aliases: ['Shanthi Nagar', 'Shanti Nagar'],
+    ),
+    NearbyLocation(
+      name: 'Austin Town',
+      district: 'Bengaluru Central',
+      lat: 12.9612,
+      lng: 77.6152,
+    ),
+    NearbyLocation(
+      name: 'Koramangala',
+      district: 'Bengaluru Central',
+      lat: 12.9352,
+      lng: 77.6245,
+      aliases: [
+        'Kormangala',
+        'Koramangala 1st Block',
+        'Koramangala 2nd Block',
+        'Koramangala 3rd Block',
+        'Koramangala 4th Block',
+        'Koramangala 5th Block',
+        'Koramangala 6th Block',
+        'Koramangala 7th Block',
+        'Koramangala 8th Block',
+        'Sony World',
+        'Forum Mall',
+      ],
+    ),
+    NearbyLocation(
+      name: 'Adugodi',
+      district: 'Bengaluru Central',
+      lat: 12.9437,
+      lng: 77.6089,
+    ),
+    NearbyLocation(
+      name: 'Ejipura',
+      district: 'Bengaluru Central',
+      lat: 12.9433,
+      lng: 77.6317,
+    ),
+    NearbyLocation(
+      name: 'Wilson Garden',
+      district: 'Bengaluru Central',
+      lat: 12.9482,
+      lng: 77.5968,
+    ),
 
-    // ── CHENGALPATTU ────────────────────────────────────────────────────────
-    NearbyLocation(name: 'Tambaram', district: 'Chengalpattu', lat: 12.9249, lng: 80.1000),
-    NearbyLocation(name: 'Chromepet', district: 'Chengalpattu', lat: 12.9516, lng: 80.1462),
-    NearbyLocation(name: 'Pallavaram', district: 'Chengalpattu', lat: 12.9675, lng: 80.1491),
-    NearbyLocation(name: 'Tambaram Sanatorium', district: 'Chengalpattu', lat: 12.9390, lng: 80.1250),
-    NearbyLocation(name: 'Perungalathur', district: 'Chengalpattu', lat: 12.9050, lng: 80.0820),
-    NearbyLocation(name: 'Vandalur', district: 'Chengalpattu', lat: 12.8910, lng: 80.0810),
-    NearbyLocation(name: 'Urapakkam', district: 'Chengalpattu', lat: 12.8670, lng: 80.0710),
-    NearbyLocation(name: 'Guduvanchery', district: 'Chengalpattu', lat: 12.8439, lng: 80.0617),
-    NearbyLocation(name: 'Maraimalai Nagar', district: 'Chengalpattu', lat: 12.7950, lng: 80.0240),
-    NearbyLocation(name: 'Singaperumal Koil', district: 'Chengalpattu', lat: 12.7630, lng: 80.0030),
-    NearbyLocation(name: 'Chengalpattu', district: 'Chengalpattu', lat: 12.6841, lng: 79.9836),
-    NearbyLocation(name: 'Kelambakkam', district: 'Chengalpattu', lat: 12.7873, lng: 80.2185),
-    NearbyLocation(name: 'Thiruporur', district: 'Chengalpattu', lat: 12.7247, lng: 80.1906),
-    NearbyLocation(name: 'Mahabalipuram', district: 'Chengalpattu', lat: 12.6269, lng: 80.1927),
-    NearbyLocation(name: 'Navalur', district: 'Chengalpattu', lat: 12.8458, lng: 80.2265),
-    NearbyLocation(name: 'Siruseri', district: 'Chengalpattu', lat: 12.8250, lng: 80.2180),
-    NearbyLocation(name: 'Semmancheri', district: 'Chengalpattu', lat: 12.8710, lng: 80.2270),
-    NearbyLocation(name: 'Kovilambakkam', district: 'Chengalpattu', lat: 12.9440, lng: 80.1830),
-    NearbyLocation(name: 'Keelkattalai', district: 'Chengalpattu', lat: 12.9570, lng: 80.1800),
-    NearbyLocation(name: 'Nanganallur', district: 'Chengalpattu', lat: 12.9810, lng: 80.1890),
-    NearbyLocation(name: 'Nemmeli', district: 'Chengalpattu', lat: 12.7000, lng: 80.2240),
-    NearbyLocation(name: 'Mamallapuram', district: 'Chengalpattu', lat: 12.6269, lng: 80.1927),
+    // ── SOUTH & SOUTH-EAST ──────────────────────────────────────────────────
+    NearbyLocation(
+      name: 'Jayanagar',
+      district: 'Bengaluru South',
+      lat: 12.9299,
+      lng: 77.5824,
+      aliases: ['Jaya Nagar', 'Jayanagar 4th Block', 'Jayanagar 9th Block'],
+    ),
+    NearbyLocation(
+      name: 'JP Nagar',
+      district: 'Bengaluru South',
+      lat: 12.9063,
+      lng: 77.5857,
+      aliases: ['J P Nagar', 'Jayaprakash Narayan Nagar', 'JP Nagar 7th Phase'],
+    ),
+    NearbyLocation(
+      name: 'BTM Layout',
+      district: 'Bengaluru South',
+      lat: 12.9166,
+      lng: 77.6101,
+      aliases: ['BTM', 'BTM 1st Stage', 'BTM 2nd Stage', 'Udupi Garden'],
+    ),
+    NearbyLocation(
+      name: 'Bannerghatta Road',
+      district: 'Bengaluru South',
+      lat: 12.8895,
+      lng: 77.5970,
+      aliases: ['Bannerghatta', 'BG Road', 'IIM Bangalore', 'Meenakshi Mall'],
+    ),
+    NearbyLocation(
+      name: 'Banashankari',
+      district: 'Bengaluru South',
+      lat: 12.9255,
+      lng: 77.5468,
+      aliases: ['BSK', 'Banashankari 2nd Stage', 'Banashankari 3rd Stage'],
+    ),
+    NearbyLocation(
+      name: 'Basavanagudi',
+      district: 'Bengaluru South',
+      lat: 12.9406,
+      lng: 77.5738,
+      aliases: ['Gandhi Bazaar', 'NR Colony'],
+    ),
+    NearbyLocation(
+      name: 'Kumaraswamy Layout',
+      district: 'Bengaluru South',
+      lat: 12.9042,
+      lng: 77.5625,
+      aliases: ['KS Layout'],
+    ),
+    NearbyLocation(
+      name: 'Padmanabhanagar',
+      district: 'Bengaluru South',
+      lat: 12.9167,
+      lng: 77.5567,
+      aliases: ['Padmanabha Nagar'],
+    ),
+    NearbyLocation(
+      name: 'Uttarahalli',
+      district: 'Bengaluru South',
+      lat: 12.9070,
+      lng: 77.5430,
+    ),
+    NearbyLocation(
+      name: 'Girinagar',
+      district: 'Bengaluru South',
+      lat: 12.9396,
+      lng: 77.5450,
+    ),
+    NearbyLocation(
+      name: 'HSR Layout',
+      district: 'Bengaluru South-East',
+      lat: 12.9116,
+      lng: 77.6389,
+      aliases: ['HSR', 'H S R Layout', 'Agara', 'HSR Sector 1', 'HSR Sector 2'],
+    ),
+    NearbyLocation(
+      name: 'Bellandur',
+      district: 'Bengaluru South-East',
+      lat: 12.9260,
+      lng: 77.6762,
+      aliases: ['Ecospace', 'Eco Space', 'Iblur'],
+    ),
+    NearbyLocation(
+      name: 'Sarjapur Road',
+      district: 'Bengaluru South-East',
+      lat: 12.9102,
+      lng: 77.6848,
+      aliases: ['Sarjapur', 'Sarjapura', 'Kaikondrahalli', 'Carmelaram', 'Wipro Gate'],
+    ),
+    NearbyLocation(
+      name: 'Haralur',
+      district: 'Bengaluru South-East',
+      lat: 12.9006,
+      lng: 77.6512,
+      aliases: ['Harlur'],
+    ),
+    NearbyLocation(
+      name: 'Kudlu Gate',
+      district: 'Bengaluru South-East',
+      lat: 12.8902,
+      lng: 77.6410,
+      aliases: ['Kudlu'],
+    ),
+    NearbyLocation(
+      name: 'Bommanahalli',
+      district: 'Bengaluru South-East',
+      lat: 12.9012,
+      lng: 77.6248,
+      aliases: ['Roopena Agrahara'],
+    ),
+    NearbyLocation(
+      name: 'Hongasandra',
+      district: 'Bengaluru South-East',
+      lat: 12.8975,
+      lng: 77.6285,
+    ),
+    NearbyLocation(
+      name: 'Begur',
+      district: 'Bengaluru South-East',
+      lat: 12.8787,
+      lng: 77.6272,
+      aliases: ['Begur Road'],
+    ),
+    NearbyLocation(
+      name: 'Electronic City',
+      district: 'Bengaluru South-East',
+      lat: 12.8452,
+      lng: 77.6602,
+      aliases: [
+        'E-City',
+        'ECity',
+        'E City',
+        'Electronic City Phase 1',
+        'Neeladri Nagar',
+        'Konappana Agrahara',
+      ],
+    ),
+    NearbyLocation(
+      name: 'Electronic City Phase 2',
+      district: 'Bengaluru South-East',
+      lat: 12.8406,
+      lng: 77.6764,
+      aliases: ['E-City Phase 2', 'ECity Phase 2', 'Veerasandra'],
+    ),
+    NearbyLocation(
+      name: 'Bommasandra',
+      district: 'Bengaluru South-East',
+      lat: 12.8165,
+      lng: 77.6940,
+      aliases: ['Bommasandra Industrial Area'],
+    ),
+    NearbyLocation(
+      name: 'Chandapura',
+      district: 'Bengaluru South-East',
+      lat: 12.8012,
+      lng: 77.7037,
+    ),
+    NearbyLocation(
+      name: 'Attibele',
+      district: 'Bengaluru South-East',
+      lat: 12.7782,
+      lng: 77.7706,
+    ),
+    NearbyLocation(
+      name: 'Jigani',
+      district: 'Bengaluru South',
+      lat: 12.7824,
+      lng: 77.6437,
+    ),
+    NearbyLocation(
+      name: 'Hulimavu',
+      district: 'Bengaluru South',
+      lat: 12.8778,
+      lng: 77.6020,
+    ),
+    NearbyLocation(
+      name: 'Gottigere',
+      district: 'Bengaluru South',
+      lat: 12.8565,
+      lng: 77.5882,
+    ),
+    NearbyLocation(
+      name: 'Arekere',
+      district: 'Bengaluru South',
+      lat: 12.8856,
+      lng: 77.5963,
+    ),
+    NearbyLocation(
+      name: 'Konanakunte',
+      district: 'Bengaluru South',
+      lat: 12.8794,
+      lng: 77.5681,
+      aliases: ['Konanakunte Cross'],
+    ),
+    NearbyLocation(
+      name: 'Kanakapura Road',
+      district: 'Bengaluru South',
+      lat: 12.8750,
+      lng: 77.5470,
+      aliases: ['Talaghattapura', 'Vajarahalli'],
+    ),
+    NearbyLocation(
+      name: 'Anjanapura',
+      district: 'Bengaluru South',
+      lat: 12.8558,
+      lng: 77.5612,
+    ),
+    NearbyLocation(
+      name: 'Silk Board',
+      district: 'Bengaluru South-East',
+      lat: 12.9177,
+      lng: 77.6238,
+      aliases: ['Central Silk Board', 'CSB', 'Silkboard'],
+    ),
+    NearbyLocation(
+      name: 'Madiwala',
+      district: 'Bengaluru South-East',
+      lat: 12.9226,
+      lng: 77.6174,
+      aliases: ['Madiwala Market'],
+    ),
 
-    // ── KANCHIPURAM ─────────────────────────────────────────────────────────
-    NearbyLocation(name: 'Kanchipuram', district: 'Kanchipuram', lat: 12.8342, lng: 79.7036),
-    NearbyLocation(name: 'Sriperumbudur', district: 'Kanchipuram', lat: 12.9675, lng: 79.9436),
-    NearbyLocation(name: 'Oragadam', district: 'Kanchipuram', lat: 12.8396, lng: 79.9535),
-    NearbyLocation(name: 'Walajabad', district: 'Kanchipuram', lat: 12.7944, lng: 79.8164),
-    NearbyLocation(name: 'Sunguvarchatram', district: 'Kanchipuram', lat: 12.9420, lng: 79.8450),
-    NearbyLocation(name: 'Enathur', district: 'Kanchipuram', lat: 12.8550, lng: 79.7420),
-    NearbyLocation(name: 'Uthiramerur', district: 'Kanchipuram', lat: 12.6144, lng: 79.7578),
-    NearbyLocation(name: 'Padappai', district: 'Kanchipuram', lat: 12.8860, lng: 80.0190),
-    NearbyLocation(name: 'Kundrathur', district: 'Kanchipuram', lat: 12.9977, lng: 80.0972),
-    NearbyLocation(name: 'Somangalam', district: 'Kanchipuram', lat: 12.9350, lng: 80.0400),
-    NearbyLocation(name: 'Manimangalam', district: 'Kanchipuram', lat: 12.9050, lng: 80.0450),
+    // ── EAST & IT CORRIDOR ──────────────────────────────────────────────────
+    NearbyLocation(
+      name: 'Whitefield',
+      district: 'Bengaluru East',
+      lat: 12.9698,
+      lng: 77.7500,
+      aliases: ['White Field', 'Phoenix Marketcity'],
+    ),
+    NearbyLocation(
+      name: 'ITPL',
+      district: 'Bengaluru East',
+      lat: 12.9855,
+      lng: 77.7366,
+      aliases: ['ITPB', 'International Tech Park', 'Pattandur Agrahara'],
+    ),
+    NearbyLocation(
+      name: 'Marathahalli',
+      district: 'Bengaluru East',
+      lat: 12.9592,
+      lng: 77.6974,
+      aliases: ['Marathalli', 'Marathahalli Bridge'],
+    ),
+    NearbyLocation(
+      name: 'Brookefield',
+      district: 'Bengaluru East',
+      lat: 12.9657,
+      lng: 77.7186,
+      aliases: ['Brookfield', 'AECS Layout'],
+    ),
+    NearbyLocation(
+      name: 'Kundalahalli',
+      district: 'Bengaluru East',
+      lat: 12.9675,
+      lng: 77.7155,
+      aliases: ['Kundalahalli Gate'],
+    ),
+    NearbyLocation(
+      name: 'Kadugodi',
+      district: 'Bengaluru East',
+      lat: 12.9987,
+      lng: 77.7606,
+      aliases: ['Kadugodi Tree Park'],
+    ),
+    NearbyLocation(
+      name: 'Hope Farm',
+      district: 'Bengaluru East',
+      lat: 12.9838,
+      lng: 77.7530,
+      aliases: ['Hopefarm', 'Hope Farm Junction'],
+    ),
+    NearbyLocation(
+      name: 'Varthur',
+      district: 'Bengaluru East',
+      lat: 12.9406,
+      lng: 77.7469,
+      aliases: ['Varthur Kodi'],
+    ),
+    NearbyLocation(
+      name: 'Panathur',
+      district: 'Bengaluru East',
+      lat: 12.9367,
+      lng: 77.7043,
+    ),
+    NearbyLocation(
+      name: 'Mahadevapura',
+      district: 'Bengaluru East',
+      lat: 12.9875,
+      lng: 77.6920,
+      aliases: ['Bagmane Constellation'],
+    ),
+    NearbyLocation(
+      name: 'Hoodi',
+      district: 'Bengaluru East',
+      lat: 12.9918,
+      lng: 77.7160,
+      aliases: ['Hoodi Circle'],
+    ),
+    NearbyLocation(
+      name: 'KR Puram',
+      district: 'Bengaluru East',
+      lat: 13.0012,
+      lng: 77.6961,
+      aliases: ['K R Puram', 'Krishnarajapuram'],
+    ),
+    NearbyLocation(
+      name: 'Ramamurthy Nagar',
+      district: 'Bengaluru East',
+      lat: 13.0155,
+      lng: 77.6775,
+      aliases: ['RM Nagar'],
+    ),
+    NearbyLocation(
+      name: 'CV Raman Nagar',
+      district: 'Bengaluru East',
+      lat: 12.9854,
+      lng: 77.6638,
+      aliases: ['C V Raman Nagar', 'Bagmane Tech Park'],
+    ),
+    NearbyLocation(
+      name: 'Old Airport Road',
+      district: 'Bengaluru East',
+      lat: 12.9592,
+      lng: 77.6578,
+      aliases: ['HAL Old Airport Road', 'Kodihalli'],
+    ),
+    NearbyLocation(
+      name: 'HAL',
+      district: 'Bengaluru East',
+      lat: 12.9585,
+      lng: 77.6660,
+      aliases: ['HAL Airport', 'Vimanapura'],
+    ),
+    NearbyLocation(
+      name: 'Murugeshpalya',
+      district: 'Bengaluru East',
+      lat: 12.9562,
+      lng: 77.6513,
+      aliases: ['Murugesh Palya'],
+    ),
+    NearbyLocation(
+      name: 'Jeevan Bima Nagar',
+      district: 'Bengaluru East',
+      lat: 12.9652,
+      lng: 77.6537,
+      aliases: ['JB Nagar', 'Jeevanbheema Nagar'],
+    ),
+    NearbyLocation(
+      name: 'Tin Factory',
+      district: 'Bengaluru East',
+      lat: 12.9958,
+      lng: 77.6606,
+      aliases: ['Benniganahalli'],
+    ),
+    NearbyLocation(
+      name: 'Banaswadi',
+      district: 'Bengaluru East',
+      lat: 13.0104,
+      lng: 77.6531,
+      aliases: ['Chikkabanaswadi', 'Dodda Banaswadi'],
+    ),
+    NearbyLocation(
+      name: 'Kasturi Nagar',
+      district: 'Bengaluru East',
+      lat: 13.0033,
+      lng: 77.6626,
+      aliases: ['OMBR Layout'],
+    ),
+    NearbyLocation(
+      name: 'Horamavu',
+      district: 'Bengaluru East',
+      lat: 13.0285,
+      lng: 77.6615,
+    ),
+    NearbyLocation(
+      name: 'Hennur',
+      district: 'Bengaluru East',
+      lat: 13.0385,
+      lng: 77.6435,
+      aliases: ['Hennur Cross', 'Hennur Main Road'],
+    ),
+    NearbyLocation(
+      name: 'Kalyan Nagar',
+      district: 'Bengaluru East',
+      lat: 13.0221,
+      lng: 77.6403,
+    ),
+    NearbyLocation(
+      name: 'Kammanahalli',
+      district: 'Bengaluru East',
+      lat: 13.0159,
+      lng: 77.6381,
+    ),
+    NearbyLocation(
+      name: 'HRBR Layout',
+      district: 'Bengaluru East',
+      lat: 13.0218,
+      lng: 77.6462,
+      aliases: ['HRBR'],
+    ),
+    NearbyLocation(
+      name: 'Nagavara',
+      district: 'Bengaluru North',
+      lat: 13.0422,
+      lng: 77.6194,
+      aliases: ['Nagawara'],
+    ),
+    NearbyLocation(
+      name: 'Manyata Tech Park',
+      district: 'Bengaluru North',
+      lat: 13.0458,
+      lng: 77.6203,
+      aliases: ['Manyata', 'Embassy Manyata'],
+    ),
+    NearbyLocation(
+      name: 'Thanisandra',
+      district: 'Bengaluru North',
+      lat: 13.0630,
+      lng: 77.6345,
+      aliases: ['Bhartiya City'],
+    ),
+    NearbyLocation(
+      name: 'Jakkur',
+      district: 'Bengaluru North',
+      lat: 13.0762,
+      lng: 77.6064,
+      aliases: ['Jakkur Aerodrome'],
+    ),
+    NearbyLocation(
+      name: 'Kogilu',
+      district: 'Bengaluru North',
+      lat: 13.1003,
+      lng: 77.6128,
+      aliases: ['Kogilu Cross'],
+    ),
+    NearbyLocation(
+      name: 'Bagalur',
+      district: 'Bengaluru North',
+      lat: 13.1337,
+      lng: 77.6744,
+      aliases: ['Bagalur Cross'],
+    ),
+    NearbyLocation(
+      name: 'Budigere Cross',
+      district: 'Bengaluru East',
+      lat: 13.0596,
+      lng: 77.7435,
+      aliases: ['Budigere'],
+    ),
+    NearbyLocation(
+      name: 'Hoskote',
+      district: 'Bengaluru Rural',
+      lat: 13.0707,
+      lng: 77.7981,
+    ),
 
-    // ── TIRUVALLUR ──────────────────────────────────────────────────────────
-    NearbyLocation(name: 'Tiruvallur', district: 'Tiruvallur', lat: 13.1432, lng: 79.9079),
-    NearbyLocation(name: 'Avadi', district: 'Tiruvallur', lat: 13.1147, lng: 80.1018),
-    NearbyLocation(name: 'Poonamallee', district: 'Tiruvallur', lat: 13.0489, lng: 80.0945),
-    NearbyLocation(name: 'Pattabiram', district: 'Tiruvallur', lat: 13.1180, lng: 80.0630),
-    NearbyLocation(name: 'Thiruninravur', district: 'Tiruvallur', lat: 13.1150, lng: 80.0260),
-    NearbyLocation(name: 'Thirumazhisai', district: 'Tiruvallur', lat: 13.0560, lng: 80.0600),
-    NearbyLocation(name: 'Red Hills', district: 'Tiruvallur', lat: 13.1990, lng: 80.1950),
-    NearbyLocation(name: 'Kattupakkam', district: 'Tiruvallur', lat: 13.0430, lng: 80.1280),
-    NearbyLocation(name: 'Iyyappanthangal', district: 'Tiruvallur', lat: 13.0370, lng: 80.1380),
-    NearbyLocation(name: 'Mangadu', district: 'Tiruvallur', lat: 13.0440, lng: 80.1170),
-    NearbyLocation(name: 'Manali', district: 'Tiruvallur', lat: 13.1670, lng: 80.2600),
-    NearbyLocation(name: 'Ponneri', district: 'Tiruvallur', lat: 13.3283, lng: 80.1972),
-    NearbyLocation(name: 'Gummidipoondi', district: 'Tiruvallur', lat: 13.4072, lng: 80.1289),
-    NearbyLocation(name: 'Minjur', district: 'Tiruvallur', lat: 13.2780, lng: 80.2600),
-    NearbyLocation(name: 'Tiruttani', district: 'Tiruvallur', lat: 13.1764, lng: 79.6236),
+    // ── NORTH & AIRPORT CORRIDOR ────────────────────────────────────────────
+    NearbyLocation(
+      name: 'Hebbal',
+      district: 'Bengaluru North',
+      lat: 13.0358,
+      lng: 77.5970,
+      aliases: ['Hebbal Flyover', 'Esteem Mall'],
+    ),
+    NearbyLocation(
+      name: 'Yelahanka',
+      district: 'Bengaluru North',
+      lat: 13.1007,
+      lng: 77.5963,
+    ),
+    NearbyLocation(
+      name: 'Yelahanka New Town',
+      district: 'Bengaluru North',
+      lat: 13.0968,
+      lng: 77.5818,
+    ),
+    NearbyLocation(
+      name: 'Sahakarnagar',
+      district: 'Bengaluru North',
+      lat: 13.0623,
+      lng: 77.5871,
+      aliases: ['Sahakar Nagar'],
+    ),
+    NearbyLocation(
+      name: 'Kodigehalli',
+      district: 'Bengaluru North',
+      lat: 13.0604,
+      lng: 77.5776,
+      aliases: ['Byatarayanapura'],
+    ),
+    NearbyLocation(
+      name: 'Vidyaranyapura',
+      district: 'Bengaluru North',
+      lat: 13.0766,
+      lng: 77.5577,
+    ),
+    NearbyLocation(
+      name: 'RT Nagar',
+      district: 'Bengaluru North',
+      lat: 13.0206,
+      lng: 77.5979,
+      aliases: ['R T Nagar', 'Ganganagar'],
+    ),
+    NearbyLocation(
+      name: 'Sanjay Nagar',
+      district: 'Bengaluru North',
+      lat: 13.0345,
+      lng: 77.5750,
+      aliases: ['Sanjaynagar'],
+    ),
+    NearbyLocation(
+      name: 'Mathikere',
+      district: 'Bengaluru North',
+      lat: 13.0334,
+      lng: 77.5568,
+      aliases: ['MS Ramaiah'],
+    ),
+    NearbyLocation(
+      name: 'Malleswaram',
+      district: 'Bengaluru North',
+      lat: 13.0068,
+      lng: 77.5692,
+      aliases: ['Malleshwaram', 'Mantri Square'],
+    ),
+    NearbyLocation(
+      name: 'Sadashivanagar',
+      district: 'Bengaluru North',
+      lat: 13.0080,
+      lng: 77.5799,
+      aliases: ['Sadashiva Nagar', 'Mekhri Circle'],
+    ),
+    NearbyLocation(
+      name: 'Yeshwanthpur',
+      district: 'Bengaluru North',
+      lat: 13.0250,
+      lng: 77.5498,
+      aliases: ['Yesvantpur', 'YPR', 'Orion Mall'],
+    ),
+    NearbyLocation(
+      name: 'Peenya',
+      district: 'Bengaluru North',
+      lat: 13.0285,
+      lng: 77.5197,
+      aliases: ['Peenya Industrial Area'],
+    ),
+    NearbyLocation(
+      name: 'Jalahalli',
+      district: 'Bengaluru North',
+      lat: 13.0472,
+      lng: 77.5471,
+      aliases: ['Jalahalli Cross'],
+    ),
+    NearbyLocation(
+      name: 'Dasarahalli',
+      district: 'Bengaluru North',
+      lat: 13.0439,
+      lng: 77.5126,
+      aliases: ['T Dasarahalli'],
+    ),
+    NearbyLocation(
+      name: 'Hesaraghatta',
+      district: 'Bengaluru North',
+      lat: 13.1391,
+      lng: 77.4793,
+    ),
+    NearbyLocation(
+      name: 'Devanahalli',
+      district: 'Bengaluru Rural',
+      lat: 13.2470,
+      lng: 77.7138,
+    ),
+    NearbyLocation(
+      name: 'Kempegowda International Airport',
+      district: 'Bengaluru Rural',
+      lat: 13.1986,
+      lng: 77.7066,
+      aliases: ['KIA', 'BLR', 'Bangalore Airport', 'Bengaluru Airport', 'Kempegowda Airport', 'KIAL'],
+    ),
+    NearbyLocation(
+      name: 'Chikkajala',
+      district: 'Bengaluru North',
+      lat: 13.1669,
+      lng: 77.6305,
+      aliases: ['Sadahalli Gate'],
+    ),
+    NearbyLocation(
+      name: 'Doddaballapur Road',
+      district: 'Bengaluru Rural',
+      lat: 13.1536,
+      lng: 77.5706,
+      aliases: ['Doddaballapur', 'Rajanukunte'],
+    ),
 
-    // ── COIMBATORE ──────────────────────────────────────────────────────────
-    NearbyLocation(name: 'Gandhipuram', district: 'Coimbatore', lat: 11.0183, lng: 76.9634),
-    NearbyLocation(name: 'RS Puram', district: 'Coimbatore', lat: 11.0093, lng: 76.9507),
-    NearbyLocation(name: 'Peelamedu', district: 'Coimbatore', lat: 11.0311, lng: 77.0186),
-    NearbyLocation(name: 'Singanallur', district: 'Coimbatore', lat: 10.9994, lng: 77.0253),
-    NearbyLocation(name: 'Ukkadam', district: 'Coimbatore', lat: 10.9890, lng: 76.9600),
-    NearbyLocation(name: 'Saravanampatti', district: 'Coimbatore', lat: 11.0797, lng: 76.9997),
-    NearbyLocation(name: 'Saibaba Colony', district: 'Coimbatore', lat: 11.0269, lng: 76.9450),
-    NearbyLocation(name: 'Ganapathy', district: 'Coimbatore', lat: 11.0370, lng: 76.9800),
-    NearbyLocation(name: 'Hopes College', district: 'Coimbatore', lat: 11.0260, lng: 77.0100),
-    NearbyLocation(name: 'Kuniyamuthur', district: 'Coimbatore', lat: 10.9575, lng: 76.9535),
-    NearbyLocation(name: 'Sundarapuram', district: 'Coimbatore', lat: 10.9490, lng: 76.9740),
-    NearbyLocation(name: 'Thudiyalur', district: 'Coimbatore', lat: 11.0820, lng: 76.9380),
-    NearbyLocation(name: 'Kovaipudur', district: 'Coimbatore', lat: 10.9320, lng: 76.9420),
-    NearbyLocation(name: 'Vadavalli', district: 'Coimbatore', lat: 11.0250, lng: 76.9030),
-    NearbyLocation(name: 'Sulur', district: 'Coimbatore', lat: 11.0265, lng: 77.1264),
-    NearbyLocation(name: 'Ondipudur', district: 'Coimbatore', lat: 11.0020, lng: 77.0500),
-    NearbyLocation(name: 'Ramanathapuram', district: 'Coimbatore', lat: 10.9960, lng: 76.9850),
-    NearbyLocation(name: 'Kurichi', district: 'Coimbatore', lat: 10.9400, lng: 76.9700),
-    NearbyLocation(name: 'Malumichampatti', district: 'Coimbatore', lat: 10.9080, lng: 76.9930),
-    NearbyLocation(name: 'Perur', district: 'Coimbatore', lat: 10.9780, lng: 76.9200),
-    NearbyLocation(name: 'Kinathukadavu', district: 'Coimbatore', lat: 10.8210, lng: 77.0180),
-    NearbyLocation(name: 'Pollachi', district: 'Coimbatore', lat: 10.6580, lng: 77.0080),
-    NearbyLocation(name: 'Karumathampatti', district: 'Coimbatore', lat: 11.1060, lng: 77.1820),
-    NearbyLocation(name: 'Kalapatti', district: 'Coimbatore', lat: 11.0730, lng: 77.0420),
-    NearbyLocation(name: 'Podanur', district: 'Coimbatore', lat: 10.9630, lng: 76.9850),
-    NearbyLocation(name: 'Town Hall', district: 'Coimbatore', lat: 10.9970, lng: 76.9610),
-    NearbyLocation(name: 'Race Course', district: 'Coimbatore', lat: 11.0010, lng: 76.9750),
-    NearbyLocation(name: 'Avarampalayam', district: 'Coimbatore', lat: 11.0270, lng: 76.9830),
-    NearbyLocation(name: 'Kavundampalayam', district: 'Coimbatore', lat: 11.0470, lng: 76.9400),
-    NearbyLocation(name: 'Narasimhanaickenpalayam', district: 'Coimbatore', lat: 11.1150, lng: 76.9360),
-    NearbyLocation(name: 'Chinnavedampatti', district: 'Coimbatore', lat: 11.0660, lng: 76.9880),
-    NearbyLocation(name: 'Vellalore', district: 'Coimbatore', lat: 10.9680, lng: 77.0220),
-    NearbyLocation(name: 'Madukkarai', district: 'Coimbatore', lat: 10.9030, lng: 76.9630),
-    NearbyLocation(name: 'Eachanari', district: 'Coimbatore', lat: 10.9280, lng: 76.9780),
-    NearbyLocation(name: 'Neelambur', district: 'Coimbatore', lat: 11.0580, lng: 77.0850),
-    NearbyLocation(name: 'Karamadai', district: 'Coimbatore', lat: 11.2430, lng: 76.9580),
-    NearbyLocation(name: 'Mettupalayam', district: 'Coimbatore', lat: 11.3000, lng: 76.9500),
-    NearbyLocation(name: 'Annur', district: 'Coimbatore', lat: 11.2330, lng: 77.1330),
+    // ── WEST & SOUTH-WEST ───────────────────────────────────────────────────
+    NearbyLocation(
+      name: 'Rajajinagar',
+      district: 'Bengaluru West',
+      lat: 12.9982,
+      lng: 77.5530,
+      aliases: ['Rajaji Nagar', 'Dr Rajkumar Road'],
+    ),
+    NearbyLocation(
+      name: 'Vijayanagar',
+      district: 'Bengaluru West',
+      lat: 12.9719,
+      lng: 77.5327,
+      aliases: ['Vijaya Nagar', 'Attiguppe'],
+    ),
+    NearbyLocation(
+      name: 'Basaveshwaranagar',
+      district: 'Bengaluru West',
+      lat: 12.9896,
+      lng: 77.5378,
+      aliases: ['Basaveshwara Nagar'],
+    ),
+    NearbyLocation(
+      name: 'Nagarbhavi',
+      district: 'Bengaluru West',
+      lat: 12.9616,
+      lng: 77.5094,
+      aliases: ['Nagarabhavi'],
+    ),
+    NearbyLocation(
+      name: 'Chandra Layout',
+      district: 'Bengaluru West',
+      lat: 12.9579,
+      lng: 77.5273,
+    ),
+    NearbyLocation(
+      name: 'Mahalakshmi Layout',
+      district: 'Bengaluru West',
+      lat: 13.0124,
+      lng: 77.5453,
+    ),
+    NearbyLocation(
+      name: 'Nandini Layout',
+      district: 'Bengaluru West',
+      lat: 13.0176,
+      lng: 77.5343,
+    ),
+    NearbyLocation(
+      name: 'Magadi Road',
+      district: 'Bengaluru West',
+      lat: 12.9776,
+      lng: 77.5432,
+      aliases: ['Tollgate'],
+    ),
+    NearbyLocation(
+      name: 'Mysore Road',
+      district: 'Bengaluru West',
+      lat: 12.9522,
+      lng: 77.5317,
+      aliases: ['Mysuru Road', 'Satellite Bus Stand'],
+    ),
+    NearbyLocation(
+      name: 'Nayandahalli',
+      district: 'Bengaluru West',
+      lat: 12.9441,
+      lng: 77.5236,
+    ),
+    NearbyLocation(
+      name: 'Rajarajeshwari Nagar',
+      district: 'Bengaluru South-West',
+      lat: 12.9173,
+      lng: 77.5210,
+      aliases: ['RR Nagar', 'R R Nagar', 'Global Village'],
+    ),
+    NearbyLocation(
+      name: 'Kengeri',
+      district: 'Bengaluru South-West',
+      lat: 12.9087,
+      lng: 77.4828,
+    ),
+    NearbyLocation(
+      name: 'Kengeri Satellite Town',
+      district: 'Bengaluru South-West',
+      lat: 12.9154,
+      lng: 77.4793,
+      aliases: ['Kengeri Upanagara'],
+    ),
+    NearbyLocation(
+      name: 'Bidadi',
+      district: 'Bengaluru Rural',
+      lat: 12.7975,
+      lng: 77.3849,
+    ),
+    NearbyLocation(
+      name: 'Nelamangala',
+      district: 'Bengaluru Rural',
+      lat: 13.0996,
+      lng: 77.3948,
+    ),
+    NearbyLocation(
+      name: 'Sunkadakatte',
+      district: 'Bengaluru West',
+      lat: 12.9935,
+      lng: 77.5005,
+    ),
+    NearbyLocation(
+      name: 'Kamakshipalya',
+      district: 'Bengaluru West',
+      lat: 12.9845,
+      lng: 77.5231,
+    ),
+    NearbyLocation(
+      name: 'Chamarajpet',
+      district: 'Bengaluru West',
+      lat: 12.9587,
+      lng: 77.5618,
+      aliases: ['Chamrajpet'],
+    ),
+    NearbyLocation(
+      name: 'Chickpet',
+      district: 'Bengaluru West',
+      lat: 12.9693,
+      lng: 77.5772,
+      aliases: ['Chikpete'],
+    ),
+    NearbyLocation(
+      name: 'KR Market',
+      district: 'Bengaluru West',
+      lat: 12.9636,
+      lng: 77.5758,
+      aliases: ['K R Market', 'Kalasipalya'],
+    ),
+    NearbyLocation(
+      name: 'City Market',
+      district: 'Bengaluru West',
+      lat: 12.9648,
+      lng: 77.5762,
+    ),
+    NearbyLocation(
+      name: 'Cottonpet',
+      district: 'Bengaluru West',
+      lat: 12.9718,
+      lng: 77.5685,
+    ),
+    NearbyLocation(
+      name: 'Okalipuram',
+      district: 'Bengaluru West',
+      lat: 12.9818,
+      lng: 77.5665,
+    ),
+    NearbyLocation(
+      name: 'Seshadripuram',
+      district: 'Bengaluru West',
+      lat: 12.9891,
+      lng: 77.5765,
+    ),
   ];
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -206,6 +949,39 @@ class LocationNearbyService {
     return 12742 * asin(sqrt(a)); // 2 * R * asin... 12742 = Diameter of Earth in km
   }
 
+  static NearbyLocation? _findOfflineMatch(String cleanQuery) {
+    // 1. Exact match on canonical name or aliases
+    for (final loc in _db) {
+      if (loc.name.toLowerCase() == cleanQuery ||
+          loc.aliases.any((a) => a.toLowerCase() == cleanQuery)) {
+        return loc;
+      }
+    }
+
+    // 2. Prefix match on canonical name or aliases
+    for (final loc in _db) {
+      if (loc.name.toLowerCase().startsWith(cleanQuery) ||
+          loc.aliases.any((a) => a.toLowerCase().startsWith(cleanQuery))) {
+        return loc;
+      }
+    }
+
+    // 3. Partial match (contains) on canonical name or aliases
+    for (final loc in _db) {
+      final nameLower = loc.name.toLowerCase();
+      if (nameLower.contains(cleanQuery) ||
+          cleanQuery.contains(nameLower) ||
+          loc.aliases.any((a) {
+            final aliasLower = a.toLowerCase();
+            return aliasLower.contains(cleanQuery) || cleanQuery.contains(aliasLower);
+          })) {
+        return loc;
+      }
+    }
+
+    return null;
+  }
+
   // ───────────────────────────────────────────────────────────────────────────
   // Search Method: Offline First -> Online OSM Fallback (Both 100% Free!)
   // ───────────────────────────────────────────────────────────────────────────
@@ -213,35 +989,23 @@ class LocationNearbyService {
     final cleanQuery = query.trim().toLowerCase();
     if (cleanQuery.isEmpty || cleanQuery.length < 3) return [];
 
-    // Step 1: Check Offline DB for exact or partial match
-    NearbyLocation? centerPoint;
-    for (final loc in _db) {
-      final nameLower = loc.name.toLowerCase();
-      if (nameLower == cleanQuery) {
-        centerPoint = loc;
-        break;
-      }
-    }
-
-    if (centerPoint == null) {
-      for (final loc in _db) {
-        final nameLower = loc.name.toLowerCase();
-        if (nameLower.contains(cleanQuery) || cleanQuery.contains(nameLower)) {
-          centerPoint = loc;
-          break;
-        }
-      }
-    }
+    // Step 1: Check Offline DB for exact, prefix, or partial match (name + aliases)
+    final centerPoint = _findOfflineMatch(cleanQuery);
 
     // Step 2: If found in Offline DB, calculate nearby areas instantly (0ms!)
     if (centerPoint != null) {
-      return _computeNearbyFromPoint(centerPoint.lat, centerPoint.lng, excludeName: centerPoint.name, limit: limit);
+      return _computeNearbyFromPoint(
+        centerPoint.lat,
+        centerPoint.lng,
+        excludeName: centerPoint.name,
+        limit: limit,
+      );
     }
 
     // Step 3: If NOT in Offline DB, use Free OpenStreetMap Nominatim API (Online Fallback)
     try {
       final uri = Uri.parse(
-        'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent("$cleanQuery, Tamil Nadu, India")}&format=json&limit=1',
+        'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent("$cleanQuery, Bengaluru, Karnataka, India")}&format=json&limit=1',
       );
       final response = await http.get(uri, headers: {
         'User-Agent': 'SikkithuApp/1.0',
@@ -262,7 +1026,12 @@ class LocationNearbyService {
     return [];
   }
 
-  static List<NearbyLocation> _computeNearbyFromPoint(double lat, double lng, {required String excludeName, int limit = 15}) {
+  static List<NearbyLocation> _computeNearbyFromPoint(
+    double lat,
+    double lng, {
+    required String excludeName,
+    int limit = 15,
+  }) {
     final results = <NearbyLocation>[];
     final excludeLower = excludeName.toLowerCase();
 
@@ -270,7 +1039,7 @@ class LocationNearbyService {
       if (loc.name.toLowerCase() == excludeLower) continue;
 
       final dist = calculateDistance(lat, lng, loc.lat, loc.lng);
-      // Include places within reasonable radius (up to 40 km for suburban/district hubs)
+      // Include places within reasonable radius (up to 40 km for Bengaluru metro & surrounding hubs)
       if (dist <= 40.0) {
         results.add(loc.withDistance(dist));
       }

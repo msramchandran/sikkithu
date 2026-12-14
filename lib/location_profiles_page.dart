@@ -301,7 +301,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                         addArea(val.recognizedWords);
                       }
                     },
-                    localeId: widget.isTamil ? 'ta_IN' : 'en_IN',
+                    localeId: widget.isTamil ? 'kn_IN' : 'en_IN',
                   );
                 }
               } else {
@@ -366,7 +366,7 @@ class _LocationProfilesPageState extends State<LocationProfilesPage> {
                         decoration: InputDecoration(
                           labelText: _t('Add Drop Location (type & put comma)', 'ಸ್ಥಳವನ್ನು ಟೈಪ್ ಮಾಡಿ ಕಾಮಾ (,) ಹಾಕಿ'),
                           labelStyle: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF4B5563)),
-                          hintText: 'e.g. Vadapalani, Tambaram, Avadi',
+                          hintText: 'e.g. Koramangala, Indiranagar, Whitefield',
                           hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
                           enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
                           focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Color(0xFFFFCC00))),
